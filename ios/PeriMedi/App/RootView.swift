@@ -9,6 +9,7 @@ struct RootView: View {
     @EnvironmentObject private var locale: LocaleController
     @Environment(\.accessibilityLanguage) private var a11yLang
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var launchBeatVisible = LaunchBeat.shouldPlay
 
     var body: some View {
@@ -106,10 +107,17 @@ struct RootView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-            app.focusTodayAfterForeground()
+            app.refreshSelectedDay()
             store.refresh()
             DoseReminderCenter.shared.refresh()
             DoseWidgetBridge.publish()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            app.refreshSelectedDay()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            app.refreshSelectedDay()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             DoseWidgetBridge.publish()
@@ -157,7 +165,7 @@ struct RootView: View {
         }
         if let today = pinnedToday(from: args) {
             DateKeys.pinnedTodayKey = today
-            app.selectedDate = today
+            app.selectDay(today)
         }
         if args.contains("-clear") {
             try? store.clearAll()
@@ -175,7 +183,7 @@ struct RootView: View {
         }
         if let step = journeyStep(from: args) {
             let snap = JourneyScript.apply(store: store, step: step)
-            app.selectedDate = snap.selectedDate
+            app.selectDay(snap.selectedDate)
             app.selectedTab = snap.tab
             app.launchSheet = snap.launchSheet
             app.launchPeriodEditor = snap.openPeriodEditor

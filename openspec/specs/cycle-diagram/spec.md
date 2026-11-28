@@ -55,6 +55,14 @@ The system SHALL anchor the visible cycle window to the period that defines cycl
 - **WHEN** period tracking is on and no period start on or before the selected date exists
 - **THEN** the day row starts on the first day of the selected date’s month
 
+#### Scenario: Selected day before a new period stays on the earlier cycle
+- **WHEN** period tracking is on, logged periods start on 28 October 2026 and 27 November 2026, and the selected day is 24 November 2026
+- **THEN** the visible cycle starts on 28 October 2026 and the selected day is cycle day 28
+
+#### Scenario: Selected day on or after a new period shows that cycle
+- **WHEN** period tracking is on, logged periods start on 28 October 2026 and 27 November 2026, and the selected day is 28 November 2026
+- **THEN** the visible cycle starts on 27 November 2026 and the selected day is cycle day 2
+
 ### Requirement: Period and symptom marks on cycle strip
 The system SHALL show blood-drop icons for period days on one row of the cycle strip (solid for logged period, lighter for predicted) and symptom marks on a separate row below.
 
@@ -144,7 +152,9 @@ The system SHALL mark today’s calendar-day number on the cycle strip the same 
 - **THEN** that date’s calendar day of month appears in a filled blush circle with white type
 
 ### Requirement: Today scrolls the selected day into view
-When the user activates **Today** on the Cycle screen, the system SHALL select today’s date and SHALL horizontally scroll the cycle plot so today’s day column is visible when the plot overflows. On first open of Cycle with a plot, and again when the app returns from the background, the system SHALL select today and SHALL scroll so today’s column is fully visible without the user activating Today.
+When the user activates **Today** on the Cycle screen, the system SHALL select today’s date and SHALL horizontally scroll the cycle plot so today’s day column is visible when the plot overflows. On first open of Cycle with a plot, the system SHALL select today and SHALL scroll so today’s column is fully visible.
+
+When the app becomes active on the same calendar day, the system SHALL move the selected day to today when she was on today, and SHALL scroll so today’s column is fully visible. A day she chose from the day pager, the cycle strip, or Month SHALL stay selected for that same calendar day, including a return from the background, and the plot SHALL NOT jump to today. When the calendar day changes, the system SHALL select the new today, move the today mark to that day, and scroll so that column is fully visible, including when she had chosen another day. Saving a period SHALL NOT by itself change the selected day. The visible cycle is the one for the selected day, so a new period start is visible once that day is the current today.
 
 #### Scenario: Today while scrolled away
 - **WHEN** the cycle plot is scrolled so today is off-screen and the user activates Today
@@ -158,9 +168,21 @@ When the user activates **Today** on the Cycle screen, the system SHALL select t
 - **WHEN** the user selects a day that is not today
 - **THEN** the plot does not snap back to today
 
-#### Scenario: Return from Home
-- **WHEN** the app was in the background and the user opens it again
+#### Scenario: Return from Home while she is on today
+- **WHEN** the selected day is today, the app was in the background, and the user opens it again on the same calendar day
 - **THEN** today is the selected day and the plot is scrolled so today’s column is fully visible
+
+#### Scenario: Calendar day changes while she was on today
+- **WHEN** the selected day is today and the calendar day then changes, with the app in the background or still open
+- **THEN** the selected day becomes the new today, the today mark is on that day, and the plot is scrolled so that column is fully visible
+
+#### Scenario: A chosen day survives the same calendar day
+- **WHEN** the user selects a day other than today from the day pager, the cycle strip, or Month, and the app then returns from the background on that same calendar day
+- **THEN** that same day stays selected and the plot does not jump to today
+
+#### Scenario: Calendar day changes after she chose another day
+- **WHEN** the user selects a day other than today and the calendar day then changes, with the app in the background or still open
+- **THEN** the selected day becomes the new today, the today mark is on that day, and the plot scrolls so that column is fully visible
 
 ### Requirement: Compact cycle-days strip
 The system SHALL keep the cycle-days strip shorter in height than a full med lane so more of the chart fits on a small viewport while still showing day numbers and period/symptom marks.

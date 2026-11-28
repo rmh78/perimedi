@@ -283,7 +283,7 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func present(_ slot: ReminderSlot) {
-        app?.selectedDate = slot.date
+        app?.selectDay(slot.date)
         app?.selectedTab = .cycle
         app?.pendingReminder = PendingReminder(
             medicationId: slot.medicationId,
@@ -634,7 +634,7 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         case Self.snoozeAction:
             await snooze(response.notification)
         default:
-            app?.selectedDate = date
+            app?.selectDay(date)
             app?.selectedTab = .cycle
         }
         refresh()

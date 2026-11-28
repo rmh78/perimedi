@@ -241,7 +241,7 @@ struct CycleView: View {
                                 scrollState: plotScroll.state,
                                 onSelectDayIndex: { index in
                                     guard snap.days.indices.contains(index) else { return }
-                                    app.selectedDate = snap.days[index]
+                                    app.selectDay(snap.days[index])
                                 }
                             ) {
                                 plotCanvas(snap, width: plotWidth, columnWidth: colW, height: plotHeight)
@@ -546,7 +546,7 @@ struct CycleView: View {
 
     private func page(_ snap: CycleSnapshot, _ delta: Int) {
         let nextKey = DateKeys.addDaysKey(snap.selectedDate, delta)
-        app.selectedDate = nextKey
+        app.selectDay(nextKey)
         if let next = snap.days.firstIndex(of: nextKey) {
             plotScroll.centerIfAtBoundary(next)
         }
