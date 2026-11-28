@@ -109,7 +109,7 @@ struct MonthView: View {
         let date = item.date
 
         return Button {
-            app.selectedDate = key
+            app.selectDay(key)
         } label: {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 2) {

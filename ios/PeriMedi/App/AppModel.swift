@@ -19,7 +19,7 @@ enum VisitStep: Equatable {
 
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var selectedDate: String
+    @Published private(set) var selectedDate: String
     @Published var selectedTab: Tab = .cycle
     @Published var launchSheet: String?
     @Published var launchPeriodEditor = false
@@ -30,7 +30,6 @@ final class AppModel: ObservableObject {
     @Published private(set) var visit: VisitStep?
     @Published var confirm: ConfirmPrompt?
     @Published var pendingReminder: PendingReminder?
-    /// Bumped when Cycle should snap the plot to today (launch / return from background).
     @Published private(set) var todayFocusNonce = 0
     /// Launch flags (`-clear`, `-en`, …) apply once. Language change recreates RootView.
     var didApplyLaunchFlags = false
@@ -41,20 +40,33 @@ final class AppModel: ObservableObject {
 
     let store: Store
     let locale: LocaleController
+    private var selectedDay: SelectedDay
 
     init(store: Store, locale: LocaleController) {
         self.store = store
         self.locale = locale
-        self.selectedDate = DateKeys.todayKey()
+        let today = DateKeys.todayKey()
+        self.selectedDay = SelectedDay(today: today)
+        self.selectedDate = today
     }
 
-    func goToToday() {
-        selectedDate = DateKeys.todayKey()
+    func selectDay(_ dateKey: String, now: Date = Date()) {
+        selectedDay.pick(dateKey, today: DateKeys.todayKey(now))
+        selectedDate = selectedDay.date
     }
 
-    func focusTodayAfterForeground() {
-        goToToday()
-        todayFocusNonce += 1
+    func goToToday(now: Date = Date()) {
+        selectDay(DateKeys.todayKey(now), now: now)
+    }
+
+    func refreshSelectedDay(now: Date = Date()) {
+        let focus = selectedDay.resume(today: DateKeys.todayKey(now))
+        if selectedDate != selectedDay.date {
+            selectedDate = selectedDay.date
+        }
+        if focus == .today {
+            todayFocusNonce += 1
+        }
     }
 
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
