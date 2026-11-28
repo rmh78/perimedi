@@ -28,7 +28,7 @@ final class StaleSelectedDayTests: XCTestCase {
     }
 
     @MainActor
-    func testAppModelMovesToTheNewTodayUnlessShePickedAnotherDay() throws {
+    func testAppModelReturnsToTodayOnAnyCalendarDayChange() throws {
         XCTAssertNil(DateKeys.pinnedTodayKey)
         let suite = "perimedi.stale-selected-day"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -59,15 +59,21 @@ final class StaleSelectedDayTests: XCTestCase {
         app.selectDay("2026-11-20", now: later)
         let held = app.todayFocusNonce
         app.refreshSelectedDay(now: later)
-        app.refreshSelectedDay(now: dayAfter)
         XCTAssertEqual(app.selectedDate, "2026-11-20")
         XCTAssertEqual(app.todayFocusNonce, held)
+
+        app.refreshSelectedDay(now: dayAfter)
+        XCTAssertEqual(app.selectedDate, "2026-11-29")
+        XCTAssertGreaterThan(app.todayFocusNonce, held)
+        let marked = snapshot(selected: app.selectedDate, today: DateKeys.todayKey(dayAfter))
+        XCTAssertEqual(marked.today, marked.selectedDate)
+        XCTAssertEqual(marked.strip.first { $0.dateKey == marked.today }?.dateKey, "2026-11-29" as String?)
     }
 
-    private func snapshot(selected: String) -> CycleSnapshot {
+    private func snapshot(selected: String, today: String = "2026-11-28") -> CycleSnapshot {
         CycleSnapshot.build(
             selectedDate: selected,
-            today: "2026-11-28",
+            today: today,
             medications: [],
             schedules: [],
             doseLogs: [],

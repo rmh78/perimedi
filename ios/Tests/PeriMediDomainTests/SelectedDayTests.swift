@@ -13,32 +13,35 @@ final class SelectedDayTests: XCTestCase {
         super.tearDown()
     }
 
-    func testNewCalendarDayWhileBackgroundedMovesToTodayUnlessShePickedAnotherDay() {
+    func testPickedDaySurvivesOnlyTheCalendarDayItWasChosen() {
         XCTAssertNil(DateKeys.pinnedTodayKey)
-        let launchedToday = DateKeys.todayKey(clock("2026-11-24"))
-        let foregroundToday = DateKeys.todayKey(clock("2026-11-28"))
-        XCTAssertEqual(launchedToday, "2026-11-24")
-        XCTAssertEqual(foregroundToday, "2026-11-28")
+        let chosenOn = DateKeys.todayKey(clock("2026-11-24"))
+        let nextDay = DateKeys.todayKey(clock("2026-11-25"))
+        let dayAfter = DateKeys.todayKey(clock("2026-11-26"))
+        XCTAssertEqual(chosenOn, "2026-11-24")
+        XCTAssertEqual(nextDay, "2026-11-25")
+        XCTAssertEqual(dayAfter, "2026-11-26")
 
-        var following = SelectedDay(today: launchedToday)
+        var following = SelectedDay(today: chosenOn)
+        XCTAssertEqual(following.resume(today: chosenOn), .today)
         XCTAssertEqual(following.date, "2026-11-24")
-        XCTAssertEqual(following.resume(today: launchedToday), .today)
-        XCTAssertEqual(following.date, "2026-11-24")
-        XCTAssertEqual(following.resume(today: foregroundToday), .today)
-        XCTAssertEqual(following.date, "2026-11-28")
+        XCTAssertEqual(following.resume(today: nextDay), .today)
+        XCTAssertEqual(following.date, "2026-11-25")
 
-        var picked = SelectedDay(today: launchedToday)
-        picked.pick("2026-11-20", today: launchedToday)
-        XCTAssertEqual(picked.resume(today: launchedToday), .kept)
+        var picked = SelectedDay(today: chosenOn)
+        picked.pick("2026-11-20", today: chosenOn)
+        XCTAssertEqual(picked.resume(today: chosenOn), .kept)
         XCTAssertEqual(picked.date, "2026-11-20")
-        XCTAssertEqual(picked.resume(today: foregroundToday), .kept)
-        XCTAssertEqual(picked.date, "2026-11-20")
+        XCTAssertEqual(picked.resume(today: nextDay), .today)
+        XCTAssertEqual(picked.date, "2026-11-25")
+        XCTAssertEqual(picked.resume(today: dayAfter), .today)
+        XCTAssertEqual(picked.date, "2026-11-26")
 
-        var backOnToday = SelectedDay(today: launchedToday)
-        backOnToday.pick("2026-11-20", today: launchedToday)
-        backOnToday.pick(launchedToday, today: launchedToday)
-        XCTAssertEqual(backOnToday.resume(today: foregroundToday), .today)
-        XCTAssertEqual(backOnToday.date, "2026-11-28")
+        var backOnToday = SelectedDay(today: chosenOn)
+        backOnToday.pick("2026-11-20", today: chosenOn)
+        backOnToday.pick(chosenOn, today: chosenOn)
+        XCTAssertEqual(backOnToday.resume(today: nextDay), .today)
+        XCTAssertEqual(backOnToday.date, "2026-11-25")
     }
 
     func testAddingAPeriodThatStartsANewCycleShowsThatCycleWithoutRestart() {
