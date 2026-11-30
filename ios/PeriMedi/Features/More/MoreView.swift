@@ -74,14 +74,10 @@ struct MoreView: View {
                         SectionLabel(text: app.t("more.reminders"))
                         HStack(alignment: .center, spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(app.t("more.reminders"))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(PeriColor.ink)
-                                Text(app.t("more.remindersBody"))
-                                    .font(.caption)
-                                    .foregroundStyle(PeriColor.inkMuted)
+                                MoreRowText(text: app.t("more.reminders"), role: .title)
+                                MoreRowText(text: app.t("more.remindersBody"), role: .subtitle)
                             }
-                            Spacer(minLength: 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             Toggle("", isOn: $remindersOn)
                                 .labelsHidden()
                                 .tint(PeriColor.blush600)
@@ -294,12 +290,12 @@ struct MoreView: View {
     }
 
     private func backupRow(title: String, body: String, label: String, identifier: String, destructive: Bool = false, action: @escaping () -> Void) -> some View {
-        HStack(alignment: .center, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(PeriColor.ink)
-                Text(body).font(.caption).foregroundStyle(PeriColor.inkMuted)
+                MoreRowText(text: title, role: .title)
+                MoreRowText(text: body, role: .subtitle)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             PillButton(title: label, kind: destructive ? .destructive : .secondary, identifier: identifier, action: action)
         }
         .padding(.horizontal, 14)
@@ -319,6 +315,191 @@ struct MoreView: View {
         } catch {
             self.error = app.t("more.importFailed")
         }
+    }
+}
+
+struct MoreRowText: UIViewRepresentable {
+    enum Role {
+        case title
+        case subtitle
+
+        var textStyle: UIFont.TextStyle {
+            switch self {
+            case .title: .subheadline
+            case .subtitle: .caption1
+            }
+        }
+
+        var weight: UIFont.Weight {
+            switch self {
+            case .title: .semibold
+            case .subtitle: .regular
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .title: PeriColor.ink
+            case .subtitle: PeriColor.inkMuted
+            }
+        }
+    }
+
+    var text: String
+    var role: Role
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func makeUIView(context: Context) -> MoreRowLabel {
+        MoreRowLabel()
+    }
+
+    func updateUIView(_ label: MoreRowLabel, context: Context) {
+        let traits = UITraitCollection(preferredContentSizeCategory: category(dynamicTypeSize))
+        let base = UIFont.preferredFont(forTextStyle: role.textStyle, compatibleWith: traits)
+        let font = role.weight == .regular
+            ? base
+            : UIFont.systemFont(ofSize: base.pointSize, weight: role.weight)
+        label.apply(text: text, font: font, color: UIColor(role.color))
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: MoreRowLabel, context: Context) -> CGSize? {
+        let proposed = proposal.width ?? 0
+        if proposed.isFinite && proposed > 0 {
+            return CGSize(width: proposed, height: uiView.height(for: proposed))
+        }
+        return uiView.measuredSize(for: 10_000)
+    }
+
+    private func category(_ size: DynamicTypeSize) -> UIContentSizeCategory {
+        switch size {
+        case .xSmall: .extraSmall
+        case .small: .small
+        case .medium: .medium
+        case .large: .large
+        case .xLarge: .extraLarge
+        case .xxLarge: .extraExtraLarge
+        case .xxxLarge: .extraExtraExtraLarge
+        case .accessibility1: .accessibilityMedium
+        case .accessibility2: .accessibilityLarge
+        case .accessibility3: .accessibilityExtraLarge
+        case .accessibility4: .accessibilityExtraExtraLarge
+        case .accessibility5: .accessibilityExtraExtraExtraLarge
+        @unknown default: .large
+        }
+    }
+}
+
+final class MoreRowLabel: UIView {
+    private var text = ""
+    private var font = UIFont.preferredFont(forTextStyle: .body)
+    private var color = UIColor.label
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+        backgroundColor = .clear
+        isUserInteractionEnabled = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func apply(text: String, font: UIFont, color: UIColor) {
+        self.text = text
+        self.font = font
+        self.color = color
+        accessibilityLabel = text
+        invalidateIntrinsicContentSize()
+        setNeedsDisplay()
+    }
+
+    func lineStrings(width: CGFloat) -> [String] {
+        let ns = text as NSString
+        return wrapRanges(width: width).map { ns.substring(with: $0) }
+    }
+
+    func height(for width: CGFloat) -> CGFloat {
+        measuredSize(for: width).height
+    }
+
+    func measuredSize(for width: CGFloat) -> CGSize {
+        let ranges = wrapRanges(width: width)
+        let used = ranges.map { lineWidth($0) }.max() ?? 0
+        return CGSize(width: ceil(used), height: ceil(font.lineHeight * CGFloat(ranges.count)))
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard bounds.width > 0, bounds.height > 0, let ctx = UIGraphicsGetCurrentContext() else { return }
+        let ns = text as NSString
+        ctx.saveGState()
+        ctx.textMatrix = .identity
+        ctx.translateBy(x: 0, y: bounds.height)
+        ctx.scaleBy(x: 1, y: -1)
+        var baseline = bounds.height - font.ascender
+        for range in wrapRanges(width: bounds.width) {
+            let line = CTLineCreateWithAttributedString(
+                NSAttributedString(string: ns.substring(with: range), attributes: drawingAttributes)
+            )
+            ctx.textPosition = CGPoint(x: 0, y: baseline)
+            CTLineDraw(line, ctx)
+            baseline -= font.lineHeight
+        }
+        ctx.restoreGState()
+    }
+
+    private var drawingAttributes: [NSAttributedString.Key: Any] {
+        [
+            .font: font,
+            .foregroundColor: color,
+        ]
+    }
+
+    private func lineWidth(_ range: NSRange) -> CGFloat {
+        let slice = (text as NSString).substring(with: range)
+        guard !slice.isEmpty else { return 0 }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: slice, attributes: drawingAttributes))
+        return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+
+    private func wrapRanges(width: CGFloat) -> [NSRange] {
+        let ns = text as NSString
+        let count = ns.length
+        guard count > 0 else { return [] }
+        let limit = width.isFinite && width > 0 ? width : 10_000
+        var ranges: [NSRange] = []
+        var index = 0
+        while index < count {
+            var lastFit = index
+            var lastSpace: Int?
+            var cursor = index
+            while cursor < count {
+                let length = cursor - index + 1
+                let character = ns.character(at: cursor)
+                if lineWidth(NSRange(location: index, length: length)) <= limit {
+                    lastFit = index + length
+                    if character == 0x20 { lastSpace = lastFit }
+                    cursor += 1
+                    continue
+                }
+                if character == 0x20 {
+                    lastFit = index + length
+                    lastSpace = lastFit
+                }
+                break
+            }
+            let end: Int
+            if cursor >= count {
+                end = count
+            } else if let lastSpace, lastSpace > index {
+                end = lastSpace
+            } else {
+                end = max(lastFit, index + 1)
+            }
+            ranges.append(NSRange(location: index, length: end - index))
+            index = end
+        }
+        return ranges
     }
 }
 
