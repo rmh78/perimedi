@@ -52,6 +52,32 @@ final class MoreRowTextTests: XCTestCase {
         XCTAssertFalse(narrow.contains { $0.contains("-") }, narrow.joined(separator: " | "))
     }
 
+    func testAWordSplitsOnlyWhenItIsWiderThanTheCard() {
+        let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        let base = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+        let font = UIFont.systemFont(ofSize: base.pointSize, weight: .semibold)
+        let title = "Erinnerungen"
+        let visit = "Besuchszusammenfassung"
+        let label = MoreRowLabel()
+        label.apply(text: title, font: font, color: .label)
+        let titleWidth = label.measuredSize(for: 10_000).width
+        label.apply(text: visit, font: font, color: .label)
+        let visitWidth = label.measuredSize(for: 10_000).width
+        XCTAssertGreaterThan(visitWidth, titleWidth + 1)
+        let card = titleWidth + (visitWidth - titleWidth) / 2
+        label.apply(text: title, font: font, color: .label)
+        XCTAssertEqual(label.lineStrings(width: card), [title])
+        label.apply(text: visit, font: font, color: .label)
+        let broken = label.lineStrings(width: card)
+        XCTAssertGreaterThan(broken.count, 1, broken.joined(separator: " | "))
+        XCTAssertEqual(broken.joined(), visit)
+        XCTAssertFalse(broken.contains { $0.contains("-") }, broken.joined(separator: " | "))
+        let narrower = label.lineStrings(width: visitWidth - 1)
+        XCTAssertGreaterThan(narrower.count, 1)
+        XCTAssertEqual(narrower.joined(), visit)
+        XCTAssertFalse(narrower.contains { $0.contains("-") }, narrower.joined(separator: " | "))
+    }
+
     func testVisitTitleStaysOneLineWhenTheWordFits() {
         let word = VisitStrings.de["more.visitTitle"] ?? ""
         XCTAssertEqual(word, "Besuchszusammenfassung")

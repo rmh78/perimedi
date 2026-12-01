@@ -72,12 +72,9 @@ struct MoreView: View {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionLabel(text: app.t("more.reminders"))
-                        HStack(alignment: .center, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                MoreRowText(text: app.t("more.reminders"), role: .title)
-                                MoreRowText(text: app.t("more.remindersBody"), role: .subtitle)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        RemindersSwitchLayout(textSpacing: 2, switchSpacing: 10) {
+                            MoreRowText(text: app.t("more.reminders"), role: .title)
+                            MoreRowText(text: app.t("more.remindersBody"), role: .subtitle)
                             Toggle("", isOn: $remindersOn)
                                 .labelsHidden()
                                 .tint(PeriColor.blush600)
@@ -318,6 +315,66 @@ struct MoreView: View {
     }
 }
 
+private struct RemindersSwitchLayout: Layout {
+    var textSpacing: CGFloat
+    var switchSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        arrangement(proposal: proposal, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        let placed = arrangement(proposal: proposal, subviews: subviews)
+        for (index, frame) in placed.frames.enumerated() {
+            subviews[index].place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                proposal: ProposedViewSize(width: frame.width, height: frame.height)
+            )
+        }
+    }
+
+    private func arrangement(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        let title = subviews[0]
+        let subtitle = subviews[1]
+        let toggle = subviews[2]
+        let titleIdeal = title.sizeThatFits(.unspecified)
+        let toggleIdeal = toggle.sizeThatFits(.unspecified)
+        let offered = proposal.width
+        let finite = offered?.isFinite == true && (offered ?? 0) > 0
+        let rowWidth = finite ? offered! : titleIdeal.width + switchSpacing + toggleIdeal.width
+        let stacks = finite && titleIdeal.width + switchSpacing + toggleIdeal.width > rowWidth
+        if stacks {
+            let titleSize = title.sizeThatFits(ProposedViewSize(width: rowWidth, height: nil))
+            let subtitleSize = subtitle.sizeThatFits(ProposedViewSize(width: rowWidth, height: nil))
+            let subtitleY = titleSize.height + textSpacing
+            let toggleY = subtitleY + subtitleSize.height + switchSpacing
+            let frames = [
+                CGRect(x: 0, y: 0, width: rowWidth, height: titleSize.height),
+                CGRect(x: 0, y: subtitleY, width: rowWidth, height: subtitleSize.height),
+                CGRect(x: 0, y: toggleY, width: toggleIdeal.width, height: toggleIdeal.height),
+            ]
+            return (CGSize(width: rowWidth, height: toggleY + toggleIdeal.height), frames)
+        }
+        let textWidth = max(0, rowWidth - switchSpacing - toggleIdeal.width)
+        let titleSize = title.sizeThatFits(ProposedViewSize(width: textWidth, height: nil))
+        let subtitleSize = subtitle.sizeThatFits(ProposedViewSize(width: textWidth, height: nil))
+        let textHeight = titleSize.height + textSpacing + subtitleSize.height
+        let height = max(textHeight, toggleIdeal.height)
+        let textY = (height - textHeight) / 2
+        let frames = [
+            CGRect(x: 0, y: textY, width: textWidth, height: titleSize.height),
+            CGRect(x: 0, y: textY + titleSize.height + textSpacing, width: textWidth, height: subtitleSize.height),
+            CGRect(
+                x: rowWidth - toggleIdeal.width,
+                y: (height - toggleIdeal.height) / 2,
+                width: toggleIdeal.width,
+                height: toggleIdeal.height
+            ),
+        ]
+        return (CGSize(width: rowWidth, height: height), frames)
+    }
+}
+
 struct MoreRowText: UIViewRepresentable {
     enum Role {
         case title
@@ -364,11 +421,12 @@ struct MoreRowText: UIViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MoreRowLabel, context: Context) -> CGSize? {
+        let oneLine = uiView.measuredSize(for: 10_000)
         let proposed = proposal.width ?? 0
-        if proposed.isFinite && proposed > 0 {
-            return CGSize(width: proposed, height: uiView.height(for: proposed))
+        if !proposed.isFinite || proposed <= 0 || proposed >= oneLine.width {
+            return oneLine
         }
-        return uiView.measuredSize(for: 10_000)
+        return CGSize(width: proposed, height: uiView.height(for: proposed))
     }
 
     private func category(_ size: DynamicTypeSize) -> UIContentSizeCategory {

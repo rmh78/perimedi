@@ -26,6 +26,20 @@ struct ScreenCatalogWriter {
         XCTAssertTrue(robot.element("more.reminderFollowUps").buttons["Off"].isHittable)
         try write("more-sample-xxxl-en")
 
+        robot.launch(arguments: [
+            "-de",
+            "-clear",
+            "-uiTesting",
+            "-today=2026-03-15",
+            "-loadSample",
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL",
+        ])
+        robot.tap("tab.more")
+        robot.waitFor(id: "more.reminders")
+        XCTAssertTrue(robot.app.staticTexts["Erinnerungen"].waitForExistence(timeout: 2))
+        try write("more-sample-xxxl-de")
+
         let expected = ScreenCatalog.expectedNames
         XCTAssertFalse(expected.isEmpty, "ios/internal/screens/expected.txt")
         for name in expected {

@@ -105,11 +105,15 @@ The Month screen SHALL use these regions: month title with previous / Today / ne
 - **THEN** the pager, legend, seven-column grid, cycle-day badges, and period/symptom/taken marks are visible and the selected day is outlined
 
 ### Requirement: More layout
-The More screen SHALL present a Language block (English and German as selectable pills), a Reminders block with a master switch for dose reminders and a sound picker, a Doctor visit block with one action that opens a cycle picker then an in-app visit PDF preview, a Backup block with sample, export, import, and clear, and a Privacy Policy control that opens the published privacy policy in the system browser. The visit, sample, export, import, and clear rows SHALL show the title and subtitle across the full row, with the action on the next line. The reminders title and subtitle SHALL stay beside the master switch. Those titles and subtitles SHALL wrap on word boundaries in one layout at every text size. The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
+The More screen SHALL present a Language block (English and German as selectable pills), a Reminders block with a master switch for dose reminders and a sound picker, a Doctor visit block with one action that opens a cycle picker then an in-app visit PDF preview, a Backup block with sample, export, import, and clear, and a Privacy Policy control that opens the published privacy policy in the system browser. The visit, sample, export, import, and clear rows SHALL show the title and subtitle across the full row, with the action on the next line. The reminders title and subtitle SHALL stay beside the master switch when that title fits on one line beside the switch. When the title does not fit, the switch SHALL move to the next line under the subtitle so the title uses the full row width. Those titles and subtitles SHALL wrap on word boundaries in one layout at every text size. The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
 
 #### Scenario: More sections
-- **WHEN** the user opens More
+- **WHEN** the user opens More at the default text size
 - **THEN** language pills appear first, then the reminders switch beside its title and subtitle, then the visit PDF action under its title and subtitle, then backup rows with each action under its title and subtitle, then a Privacy Policy control
+
+#### Scenario: Reminders switch at the largest text size
+- **WHEN** the active language is German and the user reads More at the largest text size
+- **THEN** the reminders title Erinnerungen stays on one line and the master switch sits on a line below the reminders subtitle
 
 #### Scenario: German More rows at default size
 - **WHEN** the active language is German and the user reads More at the default text size
