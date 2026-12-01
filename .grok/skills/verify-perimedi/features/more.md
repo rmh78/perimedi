@@ -43,6 +43,8 @@ If notification permission is denied and the master switch is on, More shows `mo
 
 ## Gotchas
 
+- Visit, sample, export, import, and clear put the title and subtitle on their own lines and the pill on the next line. The reminders switch stays beside its title and subtitle when that title fits on one line beside the switch. When it does not, the switch moves under the subtitle.
+- Those titles and subtitles wrap at spaces. They do not add a hyphen. A word splits only when it is wider than that text.
 - Backup row IDs and journey rules live in [backup.md](backup.md).
 - Language control lives here, not in Cycle. User-entered text is never translated.
 - Reminder delivery proof is the in-app banner on Cycle (`reminders.md`), not this toggle alone.
