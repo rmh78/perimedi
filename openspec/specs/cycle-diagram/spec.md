@@ -115,7 +115,7 @@ The system SHALL keep the selected-day highlight aligned with the selected day�
 - **THEN** the selection indicator remains on that day’s column relative to the plot content
 
 ### Requirement: Header day paging and selected-day context
-The system SHALL show the selected calendar date in the Cycle card header on one row in this order: Today, previous, next, then the date text. When a logged period defines a cycle day for that date, the header SHALL include that cycle day as well. When no period defines a cycle day, the header SHALL show only the calendar date and SHALL NOT invent a day number from the window index. The header SHALL also show period/symptom status. Day actions (add medication, cycle settings, add symptom) SHALL appear on the medications-and-doses title row, aligned to the trailing edge—not as a separate floating badge over the plot.
+The system SHALL show the selected calendar date in the Cycle card header on one row in this order: Today, previous, next, then the date text. When a logged period defines a cycle day for that date, the header SHALL include that cycle day as well. When no period defines a cycle day, the header SHALL show only the calendar date and SHALL NOT invent a day number from the window index. The header SHALL also show period/symptom status.
 
 #### Scenario: Page to next day
 - **WHEN** the user activates next day and a later day with a date exists in the cycle window
@@ -132,6 +132,13 @@ The system SHALL show the selected calendar date in the Cycle card header on one
 #### Scenario: No floating day chip on the plot
 - **WHEN** a day is selected
 - **THEN** the selected day text is not shown as a separate floating chip over the selection column (header carries the day text)
+
+### Requirement: Day actions on the medications title row
+Day actions (add medication, cycle settings, add symptom) SHALL appear on the medications-and-doses title row, aligned to the trailing edge—not as a separate floating badge over the plot.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Day actions (add medication, cycle settings, add symptom) SHALL appear on the medications-and-doses title row, aligned to the trailing edge—not as a separate floating badge over the plot.
 
 ### Requirement: Calendar day numbers on the cycle strip
 The system SHALL label each cycle-strip column with that date’s calendar day of month. The strip SHALL NOT use cycle day or window index as the visible number. The sticky heading for the strip SHALL name the columns as days, not as cycle days.
@@ -152,9 +159,7 @@ The system SHALL mark today’s calendar-day number on the cycle strip the same 
 - **THEN** that date’s calendar day of month appears in a filled blush circle with white type
 
 ### Requirement: Today scrolls the selected day into view
-When the user activates **Today** on the Cycle screen, the system SHALL select today’s date and SHALL horizontally scroll the cycle plot so today’s day column is visible when the plot overflows. On first open of Cycle with a plot, the system SHALL select today and SHALL scroll so today’s column is fully visible.
-
-When the app becomes active on the same calendar day, the system SHALL move the selected day to today when she was on today, and SHALL scroll so today’s column is fully visible. A day she chose from the day pager, the cycle strip, or Month SHALL stay selected for that same calendar day, including a return from the background, and the plot SHALL NOT jump to today. When the calendar day changes, the system SHALL select the new today, move the today mark to that day, and scroll so that column is fully visible, including when she had chosen another day. Saving a period SHALL NOT by itself change the selected day. The visible cycle is the one for the selected day, so a new period start is visible once that day is the current today.
+When the user activates **Today** on the Cycle screen, the system SHALL select today’s date and SHALL horizontally scroll the cycle plot so today’s day column is visible when the plot overflows. On first open of Cycle with a plot, the system SHALL select today and SHALL scroll so today’s column is fully visible. When the app becomes active on the same calendar day, the system SHALL move the selected day to today when she was on today, and SHALL scroll so today’s column is fully visible.
 
 #### Scenario: Today while scrolled away
 - **WHEN** the cycle plot is scrolled so today is off-screen and the user activates Today
@@ -183,6 +188,20 @@ When the app becomes active on the same calendar day, the system SHALL move the 
 #### Scenario: Calendar day changes after she chose another day
 - **WHEN** the user selects a day other than today and the calendar day then changes, with the app in the background or still open
 - **THEN** the selected day becomes the new today, the today mark is on that day, and the plot scrolls so that column is fully visible
+
+### Requirement: A chosen day stays for that calendar day
+A day she chose from the day pager, the cycle strip, or Month SHALL stay selected for that same calendar day, including a return from the background, and the plot SHALL NOT jump to today. When the calendar day changes, the system SHALL select the new today, move the today mark to that day, and scroll so that column is fully visible, including when she had chosen another day. Saving a period SHALL NOT by itself change the selected day.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** A day she chose from the day pager, the cycle strip, or Month SHALL stay selected for that same calendar day, including a return from the background, and the plot SHALL NOT jump to today. When the calendar day changes, the system SHALL select the new today, move the today mark to that day, and scroll so that column is fully visible, including when she had chosen another day. Saving a period SHALL NOT by itself change the selected day.
+
+### Requirement: Visible cycle follows the selected day
+The visible cycle SHALL be the one for the selected day, so a new period start is visible once that day is the current today.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The visible cycle SHALL be the one for the selected day, so a new period start is visible once that day is the current today.
 
 ### Requirement: Compact cycle-days strip
 The system SHALL keep the cycle-days strip shorter in height than a full med lane so more of the chart fits on a small viewport while still showing day numbers and period/symptom marks.

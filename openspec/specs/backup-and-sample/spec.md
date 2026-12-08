@@ -45,7 +45,7 @@ New exports SHALL include the dose/schedule change-event list. Import SHALL rest
 - **THEN** the JSON includes both change events
 
 ### Requirement: Sample data
-The system SHALL provide a loadable sample dataset for a typical woman about 40 (35–45) in perimenopause: transdermal estradiol, cyclic micronized progesterone, local vaginal estradiol, common supplements, non-overlapping irregular periods (mixed short and long gaps, mixed flow), recent dose logs, and structured symptom scores. The sample SHALL include at least four logged cycles that each have symptom scores so Trends can show a multi-cycle picture. The sample SHALL include at least two stored dose changes. Sample dates SHALL be anchored on the app’s current today so Cycle shows the sample immediately. Loading sample SHALL move the selected day to today.
+The system SHALL provide a loadable sample dataset for a typical woman about 40 (35–45) in perimenopause: transdermal estradiol, cyclic micronized progesterone, local vaginal estradiol, common supplements, non-overlapping irregular periods (mixed short and long gaps, mixed flow), recent dose logs, and structured symptom scores. The sample SHALL include at least four logged cycles that each have symptom scores so Trends can show a multi-cycle picture.
 
 #### Scenario: Load sample
 - **WHEN** the user confirms loading sample data
@@ -66,6 +66,13 @@ The system SHALL provide a loadable sample dataset for a typical woman about 40 
 #### Scenario: Sample and clear use a confirm card
 - **WHEN** the user activates load sample or clear data
 - **THEN** an inset cream confirm card appears over a light veil of the app (not a system action sheet), with Cancel on the left and one confirm action on the right. Clear uses the destructive confirm. Load sample uses the primary confirm.
+
+### Requirement: Sample dose changes and dates on today
+The sample SHALL include at least two stored dose changes. Sample dates SHALL be anchored on the app’s current today so Cycle shows the sample immediately. Loading sample SHALL move the selected day to today.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The sample SHALL include at least two stored dose changes. Sample dates SHALL be anchored on the app’s current today so Cycle shows the sample immediately. Loading sample SHALL move the selected day to today.
 
 ### Requirement: Clear data
 The system SHALL allow the user to clear local app data and restore default cycle settings.

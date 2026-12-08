@@ -7,7 +7,7 @@ Let the user log structured symptom scores for a date (easy today, analyzable la
 ## Requirements
 
 ### Requirement: Structured log for a date
-The system SHALL present one symptom log screen for the selected date with eleven rows in three visible groups and no extra taps to reach a group: Body (Hot flushes, Heart, Sleep, Joints), Mood (Low mood, Irritability, Anxiety, Exhaustion), Intimacy (Sexual, Bladder, Dryness). German group labels SHALL be Körper, Stimmung, Intim, Heart SHALL be labeled Herzstolpern in German, Low mood SHALL be labeled Niedrige Stimmung so the group and the symptom do not share a name, Sexual SHALL be labeled Lust auf Sex, and Bladder SHALL be labeled Harndrang. Each row SHALL use a 1–4 scale in the same direction (higher is worse). Leaving a row blank SHALL mean none for that symptom. The four steps SHALL use short words that fit that symptom (for example Sleep uses English restless / poor / very poor / awful and German unruhig / schlecht / sehr schlecht / miserabel, not strong). The system SHALL NOT paste official MRS questionnaire wording; symptom names SHALL be the short product names above. The log screen SHALL NOT include a free-text note on a score. After the three groups, the log screen SHALL show a Custom group (German: Eigene). Each saved custom name SHALL be underlined. A control labeled “New symptom” (German: “Neues Symptom”) SHALL sit below those names. Activating it SHALL open one dialog on top of the log screen titled “New symptom” (German: “Neues Symptom”), with an empty name field whose placeholder is “New symptom” (German: “Neues Symptom”) and that shows no separate visible Name label. Activating an underlined name SHALL open that same dialog titled “Edit symptom” (German: “Symptom bearbeiten”), already filled with the name, so the user can rename it or delete it. While that field is focused, the field SHALL remain visible above the keyboard. At eight custom symptoms that control SHALL be absent and the screen SHALL say “Up to 8 custom symptoms” (German: “Höchstens 8 eigene Symptome”). A name longer than 40 characters SHALL be refused with “Up to 40 characters” (German: “Höchstens 40 Zeichen”). The save control in that dialog SHALL read Save (German: Speichern). Cancel SHALL sit on the left of that row. When editing, Delete SHALL sit between Cancel and Save. Delete SHALL replace that dialog’s contents with “Delete {{name}} and all its past scores?” (German: “{{name}} und alle bisherigen Werte löschen?”) and the confirm button SHALL stay Delete (German: Löschen), with Cancel on the left and Delete on the right. A saved custom symptom SHALL appear under that headline and SHALL use the same 1–4 scale. Custom names and catalog names SHALL share one column, and their 1–4 numbers SHALL share one column. Each group headline SHALL have the same hairline above it as the line under the sheet title. Custom steps SHALL use one shared set of words (English mild / mid / strong / intense, German leicht / mittel / stark / extrem). The user MAY keep at most eight custom symptoms by adding. A name SHALL be at most 40 characters, SHALL NOT be blank, and SHALL NOT repeat another custom name when compared without regard to case. The typed name SHALL NOT be translated. Rename SHALL keep the same id so past scores stay attached and SHALL show the new name. Delete SHALL ask for confirmation, then remove that custom symptom and every score with its id on every date. Other symptoms on those dates SHALL stay. The eleven default rows SHALL stay in the same order.
+The system SHALL present one symptom log screen for the selected date with eleven rows in three visible groups and no extra taps to reach a group: Body (Hot flushes, Heart, Sleep, Joints), Mood (Low mood, Irritability, Anxiety, Exhaustion), Intimacy (Sexual, Bladder, Dryness).
 
 #### Scenario: Open log from day card
 - **WHEN** the user activates + Symptom for the selected date
@@ -17,8 +17,64 @@ The system SHALL present one symptom log screen for the selected date with eleve
 - **WHEN** the user adds the name Brain fog, scores it 2, renames it to Fog, then confirms delete
 - **THEN** the add dialog is titled New symptom (German: Neues Symptom) and the edit dialog is titled Edit symptom (German: Symptom bearbeiten), both commit with Save (German: Speichern), the row appears under Custom, the score is stored under a stable id, the rename keeps that id and shows Fog, and delete removes that symptom and its scores while other symptoms on those dates remain
 
+### Requirement: German symptom labels and the 1–4 scale
+German group labels SHALL be Körper, Stimmung, Intim, Heart SHALL be labeled Herzstolpern in German, Low mood SHALL be labeled Niedrige Stimmung so the group and the symptom do not share a name, Sexual SHALL be labeled Lust auf Sex, and Bladder SHALL be labeled Harndrang. Each row SHALL use a 1–4 scale in the same direction (higher is worse). Leaving a row blank SHALL mean none for that symptom.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** German group labels SHALL be Körper, Stimmung, Intim, Heart SHALL be labeled Herzstolpern in German, Low mood SHALL be labeled Niedrige Stimmung so the group and the symptom do not share a name, Sexual SHALL be labeled Lust auf Sex, and Bladder SHALL be labeled Harndrang. Each row SHALL use a 1–4 scale in the same direction (higher is worse). Leaving a row blank SHALL mean none for that symptom.
+
+### Requirement: Step words and the Custom group
+The four steps SHALL use short words that fit that symptom (for example Sleep uses English restless / poor / very poor / awful and German unruhig / schlecht / sehr schlecht / miserabel, not strong). The system SHALL NOT paste official MRS questionnaire wording; symptom names SHALL be the short product names above. The log screen SHALL NOT include a free-text note on a score. After the three groups, the log screen SHALL show a Custom group (German: Eigene).
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The four steps SHALL use short words that fit that symptom (for example Sleep uses English restless / poor / very poor / awful and German unruhig / schlecht / sehr schlecht / miserabel, not strong). The system SHALL NOT paste official MRS questionnaire wording; symptom names SHALL be the short product names above. The log screen SHALL NOT include a free-text note on a score. After the three groups, the log screen SHALL show a Custom group (German: Eigene).
+
+### Requirement: New symptom control
+Each saved custom name SHALL be underlined. A control labeled “New symptom” (German: “Neues Symptom”) SHALL sit below those names. Activating it SHALL open one dialog on top of the log screen titled “New symptom” (German: “Neues Symptom”), with an empty name field whose placeholder is “New symptom” (German: “Neues Symptom”) and that shows no separate visible Name label.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Each saved custom name SHALL be underlined. A control labeled “New symptom” (German: “Neues Symptom”) SHALL sit below those names. Activating it SHALL open one dialog on top of the log screen titled “New symptom” (German: “Neues Symptom”), with an empty name field whose placeholder is “New symptom” (German: “Neues Symptom”) and that shows no separate visible Name label.
+
+### Requirement: Edit symptom dialog
+Activating an underlined name SHALL open that same dialog titled “Edit symptom” (German: “Symptom bearbeiten”), already filled with the name, so the user can rename it or delete it. While that field is focused, the field SHALL remain visible above the keyboard. At eight custom symptoms that control SHALL be absent and the screen SHALL say “Up to 8 custom symptoms” (German: “Höchstens 8 eigene Symptome”).
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Activating an underlined name SHALL open that same dialog titled “Edit symptom” (German: “Symptom bearbeiten”), already filled with the name, so the user can rename it or delete it. While that field is focused, the field SHALL remain visible above the keyboard. At eight custom symptoms that control SHALL be absent and the screen SHALL say “Up to 8 custom symptoms” (German: “Höchstens 8 eigene Symptome”).
+
+### Requirement: Custom name length and dialog buttons
+A name longer than 40 characters SHALL be refused with “Up to 40 characters” (German: “Höchstens 40 Zeichen”). The save control in that dialog SHALL read Save (German: Speichern). Cancel SHALL sit on the left of that row. When editing, Delete SHALL sit between Cancel and Save.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** A name longer than 40 characters SHALL be refused with “Up to 40 characters” (German: “Höchstens 40 Zeichen”). The save control in that dialog SHALL read Save (German: Speichern). Cancel SHALL sit on the left of that row. When editing, Delete SHALL sit between Cancel and Save.
+
+### Requirement: Delete custom symptom confirmation
+Delete SHALL replace that dialog’s contents with “Delete {{name}} and all its past scores?” (German: “{{name}} und alle bisherigen Werte löschen?”) and the confirm button SHALL stay Delete (German: Löschen), with Cancel on the left and Delete on the right. A saved custom symptom SHALL appear under that headline and SHALL use the same 1–4 scale. Custom names and catalog names SHALL share one column, and their 1–4 numbers SHALL share one column.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Delete SHALL replace that dialog’s contents with “Delete {{name}} and all its past scores?” (German: “{{name}} und alle bisherigen Werte löschen?”) and the confirm button SHALL stay Delete (German: Löschen), with Cancel on the left and Delete on the right. A saved custom symptom SHALL appear under that headline and SHALL use the same 1–4 scale. Custom names and catalog names SHALL share one column, and their 1–4 numbers SHALL share one column.
+
+### Requirement: Group headlines and custom step words
+Each group headline SHALL have the same hairline above it as the line under the sheet title. Custom steps SHALL use one shared set of words (English mild / mid / strong / intense, German leicht / mittel / stark / extrem). The user MAY keep at most eight custom symptoms by adding. A name SHALL be at most 40 characters, SHALL NOT be blank, and SHALL NOT repeat another custom name when compared without regard to case. The typed name SHALL NOT be translated.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Each group headline SHALL have the same hairline above it as the line under the sheet title. Custom steps SHALL use one shared set of words (English mild / mid / strong / intense, German leicht / mittel / stark / extrem). The user MAY keep at most eight custom symptoms by adding. A name SHALL be at most 40 characters, SHALL NOT be blank, and SHALL NOT repeat another custom name when compared without regard to case. The typed name SHALL NOT be translated.
+
+### Requirement: Rename and delete keep the eleven defaults
+Rename SHALL keep the same id so past scores stay attached and SHALL show the new name. Delete SHALL ask for confirmation, then remove that custom symptom and every score with its id on every date. Other symptoms on those dates SHALL stay. The eleven default rows SHALL stay in the same order.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Rename SHALL keep the same id so past scores stay attached and SHALL show the new name. Delete SHALL ask for confirmation, then remove that custom symptom and every score with its id on every date. Other symptoms on those dates SHALL stay. The eleven default rows SHALL stay in the same order.
+
 ### Requirement: Missing is not zero
-The system SHALL treat a row the user does not touch as none and SHALL NOT store it (missing, not a stored 0). The user SHALL NOT be required to fill all eleven rows. Choosing a 1–4 value SHALL store that row immediately. A new choice for an id on that calendar day SHALL replace that id’s score for the day. At most one scored record exists per id per calendar day. There SHALL NOT be a 0 control. The sheet SHALL show Done. Done and the header close control dismiss the sheet and SHALL NOT revert a score already stored. The sheet SHALL NOT have a Save control for the day’s scores. Adding or renaming a custom name uses its own control and does not rewrite other scores.
+The system SHALL treat a row the user does not touch as none and SHALL NOT store it (missing, not a stored 0). The user SHALL NOT be required to fill all eleven rows. Choosing a 1–4 value SHALL store that row immediately. A new choice for an id on that calendar day SHALL replace that id’s score for the day. At most one scored record exists per id per calendar day. There SHALL NOT be a 0 control. The sheet SHALL show Done.
 
 #### Scenario: Partial day
 - **WHEN** the user sets today Hot flushes to 3, Sleep to 2, and Joints to 1 and leaves the other eight rows untouched
@@ -27,6 +83,13 @@ The system SHALL treat a row the user does not touch as none and SHALL NOT store
 #### Scenario: Replace same id same day
 - **WHEN** the user later sets today’s Hot flushes to 4
 - **THEN** today’s Hot flushes score is 4 and no second Hot flushes record exists for that date
+
+### Requirement: Done does not revert a stored score
+Done and the header close control dismiss the sheet and SHALL NOT revert a score already stored. The sheet SHALL NOT have a Save control for the day’s scores. Adding or renaming a custom name uses its own control and does not rewrite other scores.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Done and the header close control dismiss the sheet and SHALL NOT revert a score already stored. The sheet SHALL NOT have a Save control for the day’s scores. Adding or renaming a custom name uses its own control and does not rewrite other scores.
 
 ### Requirement: Stable ids and higher-is-worse
 Each scored record SHALL use a stable id that is never translated: `hot_flash`, `heart`, `sleep`, `joints`, `mood`, `irritability`, `anxiety`, `exhaustion`, `sexual`, `bladder`, `vaginal_dryness`. Every id SHALL be `higher_is_worse`. Each record SHALL include the calendar date, severity 1–4, and `loggedAt` with time. New saves SHALL omit episode count and SHALL omit a free-text note. Older backups MAY still carry an optional note field; the log screen SHALL NOT edit it.
@@ -61,14 +124,21 @@ Later analysis SHALL compute means from scored records only. Missing ids SHALL N
 - **THEN** that date is omitted from a Hot flushes mean (it is not treated as 0)
 
 ### Requirement: Backup stays compatible
-The system SHALL keep version-1 JSON export and import working. Older backups that have remarks and no symptom score list SHALL import. New exports SHALL include the symptom score list and the custom symptom list (id, name, and order). A version-1 backup with no custom symptom list SHALL import with no custom symptoms. The system SHALL NOT require a PeriMedi server to store scores. Import SHALL drop a score whose id is a custom symptom id that is not in the imported custom symptom list. Catalog scores and scores for custom symptoms that are in that list SHALL remain.
+The system SHALL keep version-1 JSON export and import working. Older backups that have remarks and no symptom score list SHALL import. New exports SHALL include the symptom score list and the custom symptom list (id, name, and order). A version-1 backup with no custom symptom list SHALL import with no custom symptoms. The system SHALL NOT require a PeriMedi server to store scores. Import SHALL drop a score whose id is a custom symptom id that is not in the imported custom symptom list.
 
 #### Scenario: Import older backup
 - **WHEN** the user imports a valid version-1 backup that has remarks and no symptom scores
 - **THEN** medications, periods, remarks, and other payload fields restore and symptom scores are empty
 
+### Requirement: Import keeps listed custom scores
+Catalog scores and scores for custom symptoms that are in that list SHALL remain.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Catalog scores and scores for custom symptoms that are in that list SHALL remain.
+
 ### Requirement: Synced custom symptoms stay one list
-When custom symptom rows are combined, the system SHALL keep one row for each name compared without regard to case. The kept row SHALL be the earlier order, and the lower id when the order is the same. Scores that used a removed row's id SHALL remain on the kept id. A score that arrives after a duplicate this device combined was removed SHALL stay on the kept symptom while that symptom remains, SHALL mark that day on Cycle and Month, and SHALL appear in an export on the kept id. This device stores that pair under the key perimedi.rememberedScoreRewrites. A device that never combined the pair SHALL leave the score hidden, SHALL NOT mark the day, and SHALL omit the score from the export. When a kept id later loses to another row this device combines, a score for the earlier removed id SHALL stay on the symptom that remains. When that kept symptom is also gone, the score SHALL NOT mark the day and SHALL be absent from the export. A calendar day SHALL keep one score for that id: the later logged time, then the higher severity, then the higher episode count (a missing count loses), then the note that sorts later (a missing note loses), then the lower original id. The system SHALL NOT remove a custom symptom with a distinct name because the list is past eight. A score whose custom id was never a removed duplicate and is not in the combined list SHALL NOT mark a symptom day on Cycle or Month and SHALL NOT appear in an export. An export of the combined rows SHALL contain the same custom symptoms and the same scores that an import of that export would keep.
+When custom symptom rows are combined, the system SHALL keep one row for each name compared without regard to case. The kept row SHALL be the earlier order, and the lower id when the order is the same. Scores that used a removed row's id SHALL remain on the kept id. A score that arrives after a duplicate this device combined was removed SHALL stay on the kept symptom while that symptom remains, SHALL mark that day on Cycle and Month, and SHALL appear in an export on the kept id.
 
 #### Scenario: Two devices add the same name
 - **WHEN** combined rows include Fog with a score on 15 March and fog with a score on 16 March
@@ -113,3 +183,24 @@ When custom symptom rows are combined, the system SHALL keep one row for each na
 #### Scenario: Import of that export
 - **WHEN** the user imports the export of the combined rows
 - **THEN** the custom symptoms and scores match the export
+
+### Requirement: Remembered score rewrites
+This device stores that pair under the key perimedi.rememberedScoreRewrites. A device that never combined the pair SHALL leave the score hidden, SHALL NOT mark the day, and SHALL omit the score from the export. When a kept id later loses to another row this device combines, a score for the earlier removed id SHALL stay on the symptom that remains. When that kept symptom is also gone, the score SHALL NOT mark the day and SHALL be absent from the export.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** This device stores that pair under the key perimedi.rememberedScoreRewrites. A device that never combined the pair SHALL leave the score hidden, SHALL NOT mark the day, and SHALL omit the score from the export. When a kept id later loses to another row this device combines, a score for the earlier removed id SHALL stay on the symptom that remains. When that kept symptom is also gone, the score SHALL NOT mark the day and SHALL be absent from the export.
+
+### Requirement: One score per id per day
+A calendar day SHALL keep one score for that id: the later logged time, then the higher severity, then the higher episode count (a missing count loses), then the note that sorts later (a missing note loses), then the lower original id. The system SHALL NOT remove a custom symptom with a distinct name because the list is past eight.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** A calendar day SHALL keep one score for that id: the later logged time, then the higher severity, then the higher episode count (a missing count loses), then the note that sorts later (a missing note loses), then the lower original id. The system SHALL NOT remove a custom symptom with a distinct name because the list is past eight.
+
+### Requirement: Unknown custom scores stay off the export
+A score whose custom id was never a removed duplicate and is not in the combined list SHALL NOT mark a symptom day on Cycle or Month and SHALL NOT appear in an export. An export of the combined rows SHALL contain the same custom symptoms and the same scores that an import of that export would keep.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** A score whose custom id was never a removed duplicate and is not in the combined list SHALL NOT mark a symptom day on Cycle or Month and SHALL NOT appear in an export. An export of the combined rows SHALL contain the same custom symptoms and the same scores that an import of that export would keep.
