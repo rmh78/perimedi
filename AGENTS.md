@@ -192,6 +192,8 @@ Coverage sits inside `python3 ios/scripts/check-features.py` (`ids` and `verify`
 
 Product behavior is specified under `openspec/specs/<capability>/spec.md`.
 
+`/openspec` routes this workflow to the matching skill.
+
 **Workflow**
 
 1. For behavior changes: update the relevant main specs, **or** open an OpenSpec **change** with delta specs and archive/sync when the change completes.
