@@ -4,7 +4,7 @@
 
 Data stays on the device (SwiftData). Optional iCloud uses the same Apple ID; if iCloud is unavailable, the app stays local-only. There is no PeriMedi account, server, analytics, or website. PeriMedi does not diagnose, treat, or recommend a medication change. It is not a medical device.
 
-The source is public to read. It is not open source. See [LICENSE](LICENSE).
+PeriMedi is open source under the MIT License. See [LICENSE](LICENSE).
 
 ## Screens
 
@@ -66,4 +66,4 @@ Open `ios/PeriMedi.xcodeproj` and Run. In the app, **More → Load sample** fill
 
 ## License
 
-Proprietary. All rights reserved. See [`LICENSE`](LICENSE). A free App Store listing does not make this project open source.
+PeriMedi is open source under the MIT License. See [`LICENSE`](LICENSE). The name "PeriMedi", the app icon and the App Store listing are not licensed under MIT and stay with the owner.
