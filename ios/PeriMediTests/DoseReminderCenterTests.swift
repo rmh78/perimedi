@@ -89,7 +89,7 @@ final class DoseReminderCenterTests: XCTestCase {
     }
 
     func testTakeReturnsWhileNotificationRemovalIsStillRunning() async throws {
-        let (center, _, identity, _) = try await heldDose()
+        let (center, store, identity, _) = try await heldDose()
         let release = DispatchSemaphore(value: 0)
         let finished = Finished()
         let test = name
@@ -120,10 +120,11 @@ final class DoseReminderCenterTests: XCTestCase {
         release.signal()
         await finishNotificationWork(what: "notification removal")
         XCTAssertTrue(finished.isMarked())
+        withExtendedLifetime(store) {}
     }
 
     func testPutBackReturnsWhileNotificationRemovalIsStillRunning() async throws {
-        let (center, _, identity, _) = try await heldDose()
+        let (center, store, identity, _) = try await heldDose()
         let release = DispatchSemaphore(value: 0)
         let finished = Finished()
         let test = name
@@ -158,6 +159,7 @@ final class DoseReminderCenterTests: XCTestCase {
         release.signal()
         await finishNotificationWork(what: "notification removal")
         XCTAssertTrue(finished.isMarked())
+        withExtendedLifetime(store) {}
     }
 
     func testPutBackThenTakeAgainKeepsTheSlotRetired() async throws {
@@ -213,7 +215,7 @@ final class DoseReminderCenterTests: XCTestCase {
     }
 
     func testSnoozeCancelsThePendingDoseAndSchedulesSnooze() async throws {
-        let (center, _, identity, _) = try await heldDose()
+        let (center, store, identity, _) = try await heldDose()
         held.release()
         await finishNotificationWork(what: "notification work after the held adds were released")
         let doseId = ReminderSlot.doseId(
@@ -244,6 +246,7 @@ final class DoseReminderCenterTests: XCTestCase {
             timeOfDay: identity.timeOfDay
         )
         XCTAssertTrue(held.requestIdentifiers().contains(snoozeId))
+        withExtendedLifetime(store) {}
     }
 
     func testLookupTakeIsSavedWhileTheAddIsHeld() async throws {
