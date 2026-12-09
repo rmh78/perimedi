@@ -31,3 +31,4 @@ operations:
   archive:
     guidance:
       - Ensure main specs stay free of delta headers (ADDED/MODIFIED/REMOVED).
+skillsScope: project

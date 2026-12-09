@@ -7,7 +7,7 @@ Give the user a cycle-to-cycle payoff sentence on Cycle, using logged symptom sc
 ## Requirements
 
 ### Requirement: Cycle-aligned comparison windows
-The system SHALL compare **this cycle so far** with the **same cycle days of the previous cycle**. A cycle SHALL be the first day of a logged period through the day before the next logged period start. The current window SHALL be cycle days 1 through the cycle day of today (or the last day of the current cycle if today is after that cycle). The previous window SHALL be the same cycle-day numbers in the immediately previous logged cycle. The system SHALL NOT use a rolling calendar-day window (for example the last 7 days) for this comparison. Predicted period starts SHALL NOT define comparison cycles.
+The system SHALL compare **this cycle so far** with the **same cycle days of the previous cycle**. A cycle SHALL be the first day of a logged period through the day before the next logged period start. The current window SHALL be cycle days 1 through the cycle day of today (or the last day of the current cycle if today is after that cycle). The previous window SHALL be the same cycle-day numbers in the immediately previous logged cycle.
 
 #### Scenario: Same cycle days
 - **WHEN** today is cycle day 11 of the current logged cycle and a previous logged cycle exists
@@ -16,6 +16,13 @@ The system SHALL compare **this cycle so far** with the **same cycle days of the
 #### Scenario: No rolling week
 - **WHEN** the user has scores in the last seven calendar days that fall on unmatched cycle days
 - **THEN** those unmatched days are not treated as the comparison windows
+
+### Requirement: No rolling week window
+The system SHALL NOT use a rolling calendar-day window (for example the last 7 days) for this comparison. Predicted period starts SHALL NOT define comparison cycles.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The system SHALL NOT use a rolling calendar-day window (for example the last 7 days) for this comparison. Predicted period starts SHALL NOT define comparison cycles.
 
 ### Requirement: Effect sentence on Cycle
 The system SHALL show one Effect sentence on the Cycle screen. The sentence SHALL use only symptom ids, catalog or custom, that have at least one score in both comparison windows. Missing ids and missing days SHALL NOT be treated as 0. Higher severity SHALL mean worse. Copy SHALL be English and German according to the active language. The sentence SHALL NOT recommend changing a dose or otherwise give medical advice.
@@ -52,7 +59,7 @@ When a stored dose or schedule change has an effective date in the current compa
 - **THEN** the Effect line does not mention that change
 
 ### Requirement: Record dose and schedule changes
-When the user saves a medication and the default dose label or the primary schedule actually changed, the system SHALL append one on-device change event per changed field. Starting a new medication SHALL count as a change with an empty previous value. Saving without a dose or schedule difference SHALL NOT write an event. The system SHALL NOT invent events from sample load except as part of that sample payload. Each event SHALL record medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date SHALL be the save day unless the user chose another date on that save. Changing a value and later changing it back SHALL write two events.
+When the user saves a medication and the default dose label or the primary schedule actually changed, the system SHALL append one on-device change event per changed field. Starting a new medication SHALL count as a change with an empty previous value. Saving without a dose or schedule difference SHALL NOT write an event. The system SHALL NOT invent events from sample load except as part of that sample payload.
 
 #### Scenario: Change dose then change it back
 - **WHEN** the user saves a medication with a new default dose and later saves the previous dose again
@@ -69,3 +76,10 @@ When the user saves a medication and the default dose label or the primary sched
 #### Scenario: Delete medication keeps change history
 - **WHEN** the user deletes a medication that has stored dose or schedule changes
 - **THEN** those change events remain (name snapshot still available) until clear or import replaces the store
+
+### Requirement: Change event fields
+Each event SHALL record medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date SHALL be the save day unless the user chose another date on that save. Changing a value and later changing it back SHALL write two events.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Each event SHALL record medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date SHALL be the save day unless the user chose another date on that save. Changing a value and later changing it back SHALL write two events.

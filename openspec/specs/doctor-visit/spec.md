@@ -7,7 +7,7 @@ Give the user an on-device PDF she can share from More before a gynecologist vis
 ## Requirements
 
 ### Requirement: Share visit PDF from More
-The system SHALL provide one action on the More screen that opens a cycle picker, then an in-app preview of the generated PDF. The cycle picker SHALL show Cancel on the left and Continue on the right. Cancel SHALL dismiss the picker and show More. Continue SHALL open the preview. Share SHALL be a control on that preview that opens the platform share sheet (for example Mail, Files, or Print). The user SHALL stay in the app until they choose Share. The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
+The system SHALL provide one action on the More screen that opens a cycle picker, then an in-app preview of the generated PDF. The cycle picker SHALL show Cancel on the left and Continue on the right. Cancel SHALL dismiss the picker and show More. Continue SHALL open the preview. Share SHALL be a control on that preview that opens the platform share sheet (for example Mail, Files, or Print). The user SHALL stay in the app until they choose Share.
 
 #### Scenario: Preview from More
 - **WHEN** the user activates the visit PDF action on More, chooses a range, and continues
@@ -16,6 +16,13 @@ The system SHALL provide one action on the More screen that opens a cycle picker
 #### Scenario: Share from the preview
 - **WHEN** the user activates Share on the visit PDF preview
 - **THEN** the system share sheet is shown
+
+### Requirement: Visit action stays on More
+The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
 
 ### Requirement: Choose historical cycles
 The system SHALL let the user choose which completed cycle (and optionally the completed cycle before it) the PDF covers, including cycles earlier than the latest. When no completed cycle exists, the system SHALL keep the four-week / twelve-week fallback.
@@ -52,7 +59,7 @@ The visit preview SHALL offer Back on the left and Share on the right of one foo
 - **THEN** the picker shows the empty-cycle sentence and the bottom navigation is still Cycle, Month, Trends, and More
 
 ### Requirement: Cycle-aligned range
-The system SHALL choose the PDF date range from logged period starts, not from a rolling seven-day window. A completed cycle SHALL be a logged period start through the day before the next logged period start. Predicted period starts SHALL NOT define the range. When two or more completed cycles exist, the range SHALL be the last two completed cycles. When only one completed cycle exists, the range SHALL be that cycle. When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
+The system SHALL choose the PDF date range from logged period starts, not from a rolling seven-day window. A completed cycle SHALL be a logged period start through the day before the next logged period start. Predicted period starts SHALL NOT define the range. When two or more completed cycles exist, the range SHALL be the last two completed cycles. When only one completed cycle exists, the range SHALL be that cycle.
 
 #### Scenario: Two completed cycles
 - **WHEN** logged periods start on 1 January, 1 February, and 1 March and today is 15 March
@@ -74,6 +81,13 @@ The system SHALL choose the PDF date range from logged period starts, not from a
 - **WHEN** period tracking is off
 - **THEN** the PDF range is the last twelve weeks ending today even if period rows still exist
 
+### Requirement: Thin history and no period history
+When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
+
 ### Requirement: Chosen cycles match completed windows
 The system SHALL resolve a chosen PDF cycle range against completed-cycle windows by period-start date. A chosen start that matches a completed cycle SHALL use that completed cycle's start and end. A chosen start that is not a completed cycle SHALL be ignored. When no chosen start remains, the system SHALL use the same four-week / twelve-week fallback as when no cycle was chosen. The system SHALL NOT let a caller-supplied end date move a completed window.
 
@@ -90,7 +104,7 @@ The system SHALL resolve a chosen PDF cycle range against completed-cycle window
 - **THEN** the PDF uses the four-week or twelve-week fallback
 
 ### Requirement: Visit PDF contents
-The PDF SHALL include: the date it was generated; the date range used; medications that had planned doses in that range and how often those planned doses were marked taken; stored dose or schedule changes whose effective date falls in that range, presented as context only; periods that overlap that range; the current Effect sentence when Cycle would show one; and a visible disclaimer that the PDF is not a medical record and not medical advice. Change context SHALL NOT claim a dose or schedule change caused a symptom difference and SHALL NOT advise a treatment change. JSON backup and iCloud behavior SHALL remain unchanged.
+The PDF SHALL include: the date it was generated; the date range used; medications that had planned doses in that range and how often those planned doses were marked taken; stored dose or schedule changes whose effective date falls in that range, presented as context only; periods that overlap that range; the current Effect sentence when Cycle would show one; and a visible disclaimer that the PDF is not a medical record and not medical advice.
 
 #### Scenario: Dummy range with scores, periods, meds, and a dose change
 - **WHEN** the chosen range contains dummy symptom scores, a logged period, planned doses with some marked taken, and one stored dose change
@@ -116,8 +130,15 @@ The PDF SHALL include: the date it was generated; the date range used; medicatio
 - **WHEN** a stored dose change falls in the range
 - **THEN** the PDF names the medication and new value as context and does not claim the change caused symptoms
 
+### Requirement: Change context is not treatment advice
+Change context SHALL NOT claim a dose or schedule change caused a symptom difference and SHALL NOT advise a treatment change. JSON backup and iCloud behavior SHALL remain unchanged.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Change context SHALL NOT claim a dose or schedule change caused a symptom difference and SHALL NOT advise a treatment change. JSON backup and iCloud behavior SHALL remain unchanged.
+
 ### Requirement: Symptom table, not a Trends chart
-The PDF SHALL list only symptom ids, catalog or custom, that have at least one score in the range, each with the count of days scored and the mean intensity of those scores (1–4). A custom name SHALL be the name the user typed. Missing days and missing ids SHALL NOT be treated as 0. For `hot_flash`, the count SHALL be days scored until a separate episode log exists; the system SHALL NOT invent episode counts from 1–4 scores or from an optional count field. The system SHALL NOT paste the Trends chart into the PDF or draw all catalog symptoms as a graphic. The system SHALL NOT paste official MRS questionnaire wording.
+The PDF SHALL list only symptom ids, catalog or custom, that have at least one score in the range, each with the count of days scored and the mean intensity of those scores (1–4). A custom name SHALL be the name the user typed. Missing days and missing ids SHALL NOT be treated as 0. For `hot_flash`, the count SHALL be days scored until a separate episode log exists; the system SHALL NOT invent episode counts from 1–4 scores or from an optional count field.
 
 #### Scenario: Scored ids only
 - **WHEN** two catalog ids have scores in the range and the others do not
@@ -134,6 +155,13 @@ The PDF SHALL list only symptom ids, catalog or custom, that have at least one s
 #### Scenario: No Trends chart copy
 - **WHEN** the PDF is generated
 - **THEN** it does not include the Trends plot or a graphic of all eleven symptoms
+
+### Requirement: PDF symptom list is not a Trends chart
+The system SHALL NOT paste the Trends chart into the PDF or draw all catalog symptoms as a graphic. The system SHALL NOT paste official MRS questionnaire wording.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The system SHALL NOT paste the Trends chart into the PDF or draw all catalog symptoms as a graphic. The system SHALL NOT paste official MRS questionnaire wording.
 
 ### Requirement: English and German visit copy
 Visit action labels on More and the PDF chrome (headings, range labels, table headers, disclaimer) SHALL follow the active language (English or German). User-entered medication names and dose strings SHALL stay as stored.

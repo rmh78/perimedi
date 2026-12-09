@@ -54,7 +54,7 @@ The system SHALL keep a shared selected calendar date across Cycle and Month so 
 - **THEN** the cycle chart and day-context area reflect that selected date
 
 ### Requirement: iPhone layout and safe areas
-The system SHALL keep Cycle, Month, More, and sheets usable on an iPhone-class Simulator viewport, including the home-indicator and status-bar safe areas, without requiring the user to pan the whole screen horizontally to reach primary controls. The brand header SHALL extend into the status-bar region and the bottom navigation SHALL extend into the home-indicator region so those bands are app chrome, not empty margins. Tappable controls SHALL stay clear of the status-bar island and the home indicator.
+The system SHALL keep Cycle, Month, More, and sheets usable on an iPhone-class Simulator viewport, including the home-indicator and status-bar safe areas, without requiring the user to pan the whole screen horizontally to reach primary controls. The brand header SHALL extend into the status-bar region and the bottom navigation SHALL extend into the home-indicator region so those bands are app chrome, not empty margins.
 
 #### Scenario: iPhone SE-class Simulator
 - **WHEN** the user uses the app on a narrow iPhone Simulator
@@ -67,6 +67,13 @@ The system SHALL keep Cycle, Month, More, and sheets usable on an iPhone-class S
 #### Scenario: Keyboard over a dialog
 - **WHEN** the user types in a dialog field on an iPhone
 - **THEN** the dialog panel sits above the software keyboard so the field and close control remain usable
+
+### Requirement: Controls clear the status bar and home indicator
+Tappable controls SHALL stay clear of the status-bar island and the home indicator.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Tappable controls SHALL stay clear of the status-bar island and the home indicator.
 
 ### Requirement: English and German chrome
 The system SHALL provide English and German product chrome on iOS and SHALL keep user-entered text untranslated.
@@ -105,7 +112,7 @@ The Month screen SHALL use these regions: month title with previous / Today / ne
 - **THEN** the pager, legend, seven-column grid, cycle-day badges, and period/symptom/taken marks are visible and the selected day is outlined
 
 ### Requirement: More layout
-The More screen SHALL present a Language block (English and German as selectable pills), a Reminders block with a master switch for dose reminders and a sound picker, a Doctor visit block with one action that opens a cycle picker then an in-app visit PDF preview, a Backup block with sample, export, import, and clear, and a Privacy Policy control that opens the published privacy policy in the system browser. The visit, sample, export, import, and clear rows SHALL show the title and subtitle across the full row, with the action on the next line. The reminders title and subtitle SHALL stay beside the master switch when that title fits on one line beside the switch. When the title does not fit, the switch SHALL move to the next line under the subtitle so the title uses the full row width. Those titles and subtitles SHALL wrap on word boundaries in one layout at every text size. The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
+The More screen SHALL present a Language block (English and German as selectable pills), a Reminders block with a master switch for dose reminders and a sound picker, a Doctor visit block with one action that opens a cycle picker then an in-app visit PDF preview, a Backup block with sample, export, import, and clear, and a Privacy Policy control that opens the published privacy policy in the system browser.
 
 #### Scenario: More sections
 - **WHEN** the user opens More at the default text size
@@ -123,8 +130,22 @@ The More screen SHALL present a Language block (English and German as selectable
 - **WHEN** the user reads those titles and subtitles at the largest text size
 - **THEN** each word stays whole unless that word is wider than the text, and a split word has no added hyphen
 
+### Requirement: Visit row on More
+The visit, sample, export, import, and clear rows SHALL show the title and subtitle across the full row, with the action on the next line. The reminders title and subtitle SHALL stay beside the master switch when that title fits on one line beside the switch. When the title does not fit, the switch SHALL move to the next line under the subtitle so the title uses the full row width. Those titles and subtitles SHALL wrap on word boundaries in one layout at every text size.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The visit, sample, export, import, and clear rows SHALL show the title and subtitle across the full row, with the action on the next line. The reminders title and subtitle SHALL stay beside the master switch when that title fits on one line beside the switch. When the title does not fit, the switch SHALL move to the next line under the subtitle so the title uses the full row width. Those titles and subtitles SHALL wrap on word boundaries in one layout at every text size.
+
+### Requirement: Words do not split across a hyphen
+The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
+
 ### Requirement: Dialog layout
-The medication, period-settings, and symptom editors SHALL use an inset rounded panel over the current screen (not a full-bleed gray system form as the primary look), a header with a fully visible title (not truncated) and a dedicated close control, and grouped fields. The add-medication dialog title SHALL read New medication in English and Neues Medikament in German. Its create action SHALL read Save in English and Speichern in German. The edit title SHALL stay Edit medication (German: Medikament bearbeiten) and its save action SHALL read Save (German: Speichern), the same label as the create action. The medication dialog SHALL NOT repeat a second medication heading under the title. The medication color palette SHALL be a single row of swatches with no horizontal scrolling. Take times SHALL sit on a compact row with the Take at label and SHALL wrap onto additional rows when they no longer fit, without shrinking a time chip so its digits stack. Field order under the schedule heading SHALL be start and end dates, then take times, then the reminder switch, then a labeled Type dropdown (every day, specific days, cyclic) that is only as wide as its selected label. Explanations of outside reminder blocks SHALL sit directly under that switch, not in the footer. The app-reminders action SHALL turn app reminders on and SHALL leave the dialog open. Cancel SHALL NOT turn app reminders back off. Mode-specific extras SHALL appear only after that dropdown: weekday chips for specific days, and apply/pause day counts for cyclic (no cyclic preset list). A closed menu in the medication or period dialog SHALL show ink, not system blue. A chosen weekday chip SHALL be reported as selected, and its label SHALL stay the weekday name. The medication dialog SHALL pin Cancel on the left and Save on the right in a footer that stays in place while the fields scroll. Cancel SHALL dismiss without saving. When editing, Delete SHALL sit between Cancel and Save and SHALL open the delete confirmation.
+The medication, period-settings, and symptom editors SHALL use an inset rounded panel over the current screen (not a full-bleed gray system form as the primary look), a header with a fully visible title (not truncated) and a dedicated close control, and grouped fields. The add-medication dialog title SHALL read New medication in English and Neues Medikament in German. Its create action SHALL read Save in English and Speichern in German.
 
 #### Scenario: Add medication dialog
 - **WHEN** the user opens add medication
@@ -177,6 +198,34 @@ The medication, period-settings, and symptom editors SHALL use an inset rounded 
 #### Scenario: Dialog backdrop
 - **WHEN** a medication, period, or symptom dialog is open
 - **THEN** the screen behind the panel is dimmed by a light veil so the Cycle screen remains faintly recognizable, the panel is only as tall as its content (up to a maximum), and there is no solid gray rounded sheet behind it
+
+### Requirement: Edit medication title and dose-from date
+The edit title SHALL stay Edit medication (German: Medikament bearbeiten) and its save action SHALL read Save (German: Speichern), the same label as the create action. The medication dialog SHALL NOT repeat a second medication heading under the title. The medication color palette SHALL be a single row of swatches with no horizontal scrolling.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The edit title SHALL stay Edit medication (German: Medikament bearbeiten) and its save action SHALL read Save (German: Speichern), the same label as the create action. The medication dialog SHALL NOT repeat a second medication heading under the title. The medication color palette SHALL be a single row of swatches with no horizontal scrolling.
+
+### Requirement: Take times wrap
+Take times SHALL sit on a compact row with the Take at label and SHALL wrap onto additional rows when they no longer fit, without shrinking a time chip so its digits stack. Field order under the schedule heading SHALL be start and end dates, then take times, then the reminder switch, then a labeled Type dropdown (every day, specific days, cyclic) that is only as wide as its selected label. Explanations of outside reminder blocks SHALL sit directly under that switch, not in the footer.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Take times SHALL sit on a compact row with the Take at label and SHALL wrap onto additional rows when they no longer fit, without shrinking a time chip so its digits stack. Field order under the schedule heading SHALL be start and end dates, then take times, then the reminder switch, then a labeled Type dropdown (every day, specific days, cyclic) that is only as wide as its selected label. Explanations of outside reminder blocks SHALL sit directly under that switch, not in the footer.
+
+### Requirement: App-reminders action in the dialog
+The app-reminders action SHALL turn app reminders on and SHALL leave the dialog open. Cancel SHALL NOT turn app reminders back off. Mode-specific extras SHALL appear only after that dropdown: weekday chips for specific days, and apply/pause day counts for cyclic (no cyclic preset list). A closed menu in the medication or period dialog SHALL show ink, not system blue. A chosen weekday chip SHALL be reported as selected, and its label SHALL stay the weekday name.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The app-reminders action SHALL turn app reminders on and SHALL leave the dialog open. Cancel SHALL NOT turn app reminders back off. Mode-specific extras SHALL appear only after that dropdown: weekday chips for specific days, and apply/pause day counts for cyclic (no cyclic preset list). A closed menu in the medication or period dialog SHALL show ink, not system blue. A chosen weekday chip SHALL be reported as selected, and its label SHALL stay the weekday name.
+
+### Requirement: Dialog Cancel and Save
+The medication dialog SHALL pin Cancel on the left and Save on the right in a footer that stays in place while the fields scroll. Cancel SHALL dismiss without saving. When editing, Delete SHALL sit between Cancel and Save and SHALL open the delete confirmation.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** The medication dialog SHALL pin Cancel on the left and Save on the right in a footer that stays in place while the fields scroll. Cancel SHALL dismiss without saving. When editing, Delete SHALL sit between Cancel and Save and SHALL open the delete confirmation.
 
 ### Requirement: Empty-to-tracking journey
 The iOS app SHALL support a first-use empty-to-tracking journey: start empty, log a recent period, add mixed medications, mark a dose taken, look back through the week and return to today, add a symptom, and confirm Month agrees. Instrumented UI-element verification from a cleared store SHALL be the proof that a user can perform those steps.

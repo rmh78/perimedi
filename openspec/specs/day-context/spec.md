@@ -7,7 +7,7 @@ Summarize the selected day (period and symptoms) on the Cycle screen and expose 
 ## Requirements
 
 ### Requirement: Selected day summary
-The system SHALL show the selected calendar date, period status (logged, predicted, or none), and symptom summary on the Cycle screen header. The header SHALL include a cycle-day number only when a logged period defines one for that date. Period chips SHALL use a blood-drop mark in the period-drop color. Symptom chips SHALL use the lightning-bolt color and mark, SHALL show logged scores as compact values (short name and the matching strength word), SHALL open the symptom sheet, and SHALL NOT delete a score.
+The system SHALL show the selected calendar date, period status (logged, predicted, or none), and symptom summary on the Cycle screen header. The header SHALL include a cycle-day number only when a logged period defines one for that date. Period chips SHALL use a blood-drop mark in the period-drop color.
 
 #### Scenario: Selected day with period
 - **WHEN** the selected day is a logged period day
@@ -16,6 +16,13 @@ The system SHALL show the selected calendar date, period status (logged, predict
 #### Scenario: Selected day without a logged period
 - **WHEN** no period defines a cycle day for the selected date
 - **THEN** the Cycle header shows the calendar date and does not show a cycle-day number
+
+### Requirement: Symptom chips
+Symptom chips SHALL use the lightning-bolt color and mark, SHALL show logged scores as compact values (short name and the matching strength word), SHALL open the symptom sheet, and SHALL NOT delete a score.
+
+#### Scenario: Stated behavior
+- **WHEN** the case this requirement names occurs
+- **THEN** Symptom chips SHALL use the lightning-bolt color and mark, SHALL show logged scores as compact values (short name and the matching strength word), SHALL open the symptom sheet, and SHALL NOT delete a score.
 
 ### Requirement: Day primary actions
 The system SHALL provide add-medication, cycle-settings, and add-symptom actions on the Cycle header when the corresponding capabilities are available.
