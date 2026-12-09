@@ -3,21 +3,10 @@ import XCTest
 @testable import PeriMedi
 
 final class MoreRowTextTests: XCTestCase {
-    func testHyphenationAPITurnsOffOnTheDeploymentTarget() {
-        let style = NSMutableParagraphStyle()
-        style.hyphenationFactor = 0
-        style.usesDefaultHyphenation = false
-        let stored = NSAttributedString(string: "Besuchszusammenfassung", attributes: [
-            .paragraphStyle: style,
-        ]).attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
-        XCTAssertEqual(stored?.hyphenationFactor, 0)
-        XCTAssertEqual(stored?.usesDefaultHyphenation, false)
-    }
-
     func testSampleBodyKeepsErfundenenWhole() {
         let sample = L10n.de["more.sampleBody"] ?? ""
         let font = UIFont.preferredFont(forTextStyle: .caption1)
-        let label = MoreRowLabel()
+        let label = WholeWordLabel()
         label.apply(text: sample, font: font, color: .label)
         let whole = label.lineStrings(width: 180)
         XCTAssertTrue(whole.contains { $0.contains("erfundenen") }, whole.joined(separator: " | "))
@@ -30,7 +19,7 @@ final class MoreRowTextTests: XCTestCase {
         let bodyFont = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
         let body = L10n.de["more.remindersBody"] ?? ""
         XCTAssertEqual(body, "Hinweis zu jeder geplanten Einnahme.")
-        let label = MoreRowLabel()
+        let label = WholeWordLabel()
         label.apply(text: body, font: bodyFont, color: .label)
         for word in ["geplanten", "Einnahme."] {
             let wordWidth = (word as NSString).size(withAttributes: [.font: bodyFont]).width
@@ -58,7 +47,7 @@ final class MoreRowTextTests: XCTestCase {
         let font = UIFont.systemFont(ofSize: base.pointSize, weight: .semibold)
         let title = "Erinnerungen"
         let visit = "Besuchszusammenfassung"
-        let label = MoreRowLabel()
+        let label = WholeWordLabel()
         label.apply(text: title, font: font, color: .label)
         let titleWidth = label.measuredSize(for: 10_000).width
         label.apply(text: visit, font: font, color: .label)
@@ -105,8 +94,142 @@ final class MoreRowTextTests: XCTestCase {
         let base = UIFont.preferredFont(forTextStyle: .subheadline)
         let font = UIFont.systemFont(ofSize: base.pointSize, weight: .semibold)
         let wordWidth = (word as NSString).size(withAttributes: [.font: font]).width
-        let label = MoreRowLabel()
+        let label = WholeWordLabel()
         label.apply(text: word, font: font, color: .label)
         XCTAssertEqual(label.lineStrings(width: wordWidth + 8).count, 1)
+    }
+
+    func testHyphenatedWordDoesNotBreakAtTheHyphen() {
+        let word = "JSON-Sicherung"
+        let font = UIFont.preferredFont(forTextStyle: .caption1)
+        let label = WholeWordLabel()
+        label.apply(text: word, font: font, color: .label)
+        let full = label.measuredSize(for: 10_000).width
+        XCTAssertEqual(label.lineStrings(width: full), [word])
+        label.apply(text: "JSON-", font: font, color: .label)
+        let hyphenWidth = label.measuredSize(for: 10_000).width
+        label.apply(text: word, font: font, color: .label)
+        XCTAssertGreaterThan(full, hyphenWidth + 1)
+        let mid = hyphenWidth + (full - hyphenWidth) / 2
+        let lines = label.lineStrings(width: mid)
+        XCTAssertGreaterThan(lines.count, 1, lines.joined(separator: " | "))
+        XCTAssertEqual(lines.joined(), word)
+        XCTAssertGreaterThan(lines[0].count, "JSON-".count, lines.joined(separator: " | "))
+        XCTAssertFalse(lines.contains { $0.contains("\u{2010}") })
+    }
+
+    func testForcedSplitStaysOnGraphemeBoundaries() {
+        let cluster = "e\u{0301}"
+        XCTAssertEqual(cluster.count, 1)
+        XCTAssertGreaterThan(cluster.utf16.count, 1)
+        let word = String(repeating: cluster, count: 20)
+        let font = UIFont.systemFont(ofSize: 18)
+        let label = WholeWordLabel()
+        assertGraphemeLines(label, text: word, font: font)
+
+        let emoji = "😀"
+        XCTAssertEqual(emoji.count, 1)
+        XCTAssertEqual(emoji.utf16.count, 2)
+        assertGraphemeLines(label, text: String(repeating: emoji, count: 12), font: font)
+
+        let family = "👨\u{200D}👩\u{200D}👧"
+        XCTAssertEqual(family.count, 1)
+        XCTAssertGreaterThan(family.utf16.count, 2)
+        assertGraphemeLines(label, text: String(repeating: family, count: 4), font: font)
+    }
+
+    func testWrapMeasuresEachStringOnce() {
+        let sentence = Array(repeating: "Wort", count: 30).joined(separator: " ")
+        let label = WholeWordLabel()
+        label.apply(text: sentence, font: UIFont.systemFont(ofSize: 17), color: .label)
+        label.measurementLayouts = 0
+        _ = label.lineStrings(width: 10_000)
+        _ = label.measuredSize(for: 10_000)
+        _ = label.height(for: 10_000)
+        XCTAssertEqual(label.measurementLayouts, 1)
+        _ = label.lineStrings(width: 9_000)
+        XCTAssertEqual(label.measurementLayouts, 1)
+    }
+
+    func testForcedSplitDoesNotMeasureEveryPrefix() {
+        let word = String(repeating: "W", count: 80)
+        let label = WholeWordLabel()
+        label.apply(text: word, font: UIFont.systemFont(ofSize: 17), color: .label)
+        let full = label.measuredSize(for: 10_000).width
+        label.measurementLayouts = 0
+        let lines = label.lineStrings(width: max(1, full / 3))
+        XCTAssertGreaterThan(lines.count, 1)
+        XCTAssertEqual(lines.joined(), word)
+        XCTAssertLessThan(label.measurementLayouts, word.count)
+    }
+
+    func testPlainTraitsMatchThePreviousFont() {
+        let traits = UITraitCollection(preferredContentSizeCategory: .extraExtraExtraLarge)
+        let titleBase = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+        let title = WholeWordFont.uiFont(textStyle: .subheadline, weight: .semibold, compatibleWith: traits)
+        let legacyTitle = UIFont.systemFont(ofSize: titleBase.pointSize, weight: .semibold)
+        XCTAssertEqual(title.pointSize, legacyTitle.pointSize)
+        XCTAssertEqual(title.fontName, legacyTitle.fontName)
+        let body = WholeWordFont.uiFont(textStyle: .caption1, weight: .regular, compatibleWith: traits)
+        let legacyBody = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
+        XCTAssertEqual(body.pointSize, legacyBody.pointSize)
+        XCTAssertEqual(body.fontName, legacyBody.fontName)
+    }
+
+    func testBoldTextMakesTheRowFontHeavier() {
+        let plain = UITraitCollection(preferredContentSizeCategory: .large)
+        let bold = UITraitCollection(traitsFrom: [plain, UITraitCollection(legibilityWeight: .bold)])
+        let regular = WholeWordFont.uiFont(textStyle: .caption1, weight: .regular, compatibleWith: plain)
+        let regularBold = WholeWordFont.uiFont(textStyle: .caption1, weight: .regular, compatibleWith: bold)
+        XCTAssertTrue(isEmphasized(regularBold, comparedTo: regular))
+        let semi = WholeWordFont.uiFont(textStyle: .subheadline, weight: .semibold, compatibleWith: plain)
+        let semiBold = WholeWordFont.uiFont(textStyle: .subheadline, weight: .semibold, compatibleWith: bold)
+        XCTAssertTrue(isEmphasized(semiBold, comparedTo: semi))
+    }
+
+    func testTraitChangeRebuildsTheFontAndRedraws() {
+        let label = WholeWordLabel(frame: CGRect(x: 0, y: 0, width: 180, height: 44))
+        let window = UIWindow(frame: label.bounds)
+        window.addSubview(label)
+        window.makeKeyAndVisible()
+        label.applyTraits(
+            text: "Erinnerungen",
+            textStyle: .subheadline,
+            weight: .semibold,
+            color: .label,
+            contentSize: .large,
+            legibility: .regular
+        )
+        let beforeFont = label.resolvedFont
+        let beforeRedraws = label.traitRedraws
+        label.traitOverrides.legibilityWeight = .bold
+        XCTAssertGreaterThan(label.traitRedraws, beforeRedraws)
+        XCTAssertTrue(isEmphasized(label.resolvedFont, comparedTo: beforeFont))
+    }
+
+    private func assertGraphemeLines(_ label: WholeWordLabel, text: String, font: UIFont) {
+        label.apply(text: text, font: font, color: .label)
+        let full = label.measuredSize(for: 10_000).width
+        let lines = label.lineStrings(width: max(1, full / 3))
+        XCTAssertGreaterThan(lines.count, 1, lines.joined(separator: " | "))
+        var remaining = Substring(text)
+        for line in lines {
+            XCTAssertFalse(line.isEmpty)
+            XCTAssertTrue(remaining.hasPrefix(line), line)
+            let first = line.unicodeScalars.first
+            XCTAssertFalse(first?.properties.isGraphemeExtend == true)
+            XCTAssertNotEqual(first?.value, 0x200D)
+            remaining = remaining.dropFirst(line.count)
+        }
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
+    private func isEmphasized(_ font: UIFont, comparedTo other: UIFont) -> Bool {
+        if WholeWordFont.axisWeight(font) > WholeWordFont.axisWeight(other) + 0.01 {
+            return true
+        }
+        let bold = font.fontDescriptor.symbolicTraits.contains(.traitBold)
+        let otherBold = other.fontDescriptor.symbolicTraits.contains(.traitBold)
+        return bold && !otherBold
     }
 }
