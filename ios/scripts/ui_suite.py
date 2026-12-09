@@ -8,6 +8,7 @@ import sys
 SUITES = {
     "smoke": [
         "-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow",
+        "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
     ],
     "full": [],
 }

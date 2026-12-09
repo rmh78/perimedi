@@ -178,6 +178,42 @@ jobs:
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
           PERIMEDI_UI_SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
         run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
+      - name: Export UI screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          src="ios/DerivedData/PeriMedi.xcresult"
+          raw="ui-screenshots-raw"
+          named="ui-screenshots"
+          rm -rf "$raw" "$named"
+          mkdir -p "$named"
+          if [[ ! -d "$src" ]]; then
+            echo "no xcresult at $src"
+            exit 1
+          fi
+          xcrun xcresulttool export attachments --path "$src" --output-path "$raw"
+          find "$raw" -type f -print
+          expected="reminders-off-en reminders-2x-en reminders-sound-en reminders-off-de reminders-2x-de reminders-sound-de"
+          missing=0
+          for name in $expected; do
+            found="$(find "$raw" -type f -name "${name}*" | head -n 1 || true)"
+            if [[ -z "$found" ]]; then
+              echo "missing attachment $name"
+              missing=1
+              continue
+            fi
+            cp "$found" "$named/${name}.png"
+          done
+          find "$named" -type f -print
+          exit "$missing"
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: ui-screenshots
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload xcresult on failure
         if: failure()
         uses: actions/upload-artifact@v4
