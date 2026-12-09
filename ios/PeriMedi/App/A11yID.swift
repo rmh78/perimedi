@@ -109,6 +109,7 @@ enum A11yID {
     static let symptomSave = "symptom.save"
     static let symptomCustomAdd = "symptom.custom.add"
     static let symptomCustomCreate = "symptom.custom.create"
+    static let symptomCustomCap = "symptom.custom.cap"
 
     static func symptomCustomName(_ id: String) -> String {
         "symptom.custom.name.\(id)"

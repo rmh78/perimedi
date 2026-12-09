@@ -140,6 +140,8 @@ final class AppRobot {
             return [.textField]
         case "symptom.custom.add":
             return [.textField, .button]
+        case "symptom.custom.cap":
+            return [.staticText]
         case "more.reminders", "visit.range.previous":
             return [.switch]
         case "med.remind.appOff", "med.remind.iosDenied":
