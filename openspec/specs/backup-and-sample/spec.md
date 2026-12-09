@@ -55,10 +55,6 @@ The system SHALL provide a loadable sample dataset for a typical woman about 40 
 - **WHEN** the user loads sample data
 - **THEN** at least four logged cycles contain symptom scores so Trends can plot more than two points
 
-#### Scenario: Sample has two dose changes
-- **WHEN** the user loads sample data
-- **THEN** at least two stored dose-change events are present
-
 #### Scenario: Sample visit range has taken doses
 - **WHEN** the user loads sample data and opens the default visit range
 - **THEN** each medication listed for that range has at least one taken dose
@@ -70,9 +66,9 @@ The system SHALL provide a loadable sample dataset for a typical woman about 40 
 ### Requirement: Sample dose changes and dates on today
 The sample SHALL include at least two stored dose changes. Sample dates SHALL be anchored on the app’s current today so Cycle shows the sample immediately. Loading sample SHALL move the selected day to today.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The sample SHALL include at least two stored dose changes. Sample dates SHALL be anchored on the app’s current today so Cycle shows the sample immediately. Loading sample SHALL move the selected day to today.
+#### Scenario: Sample has two dose changes
+- **WHEN** the user loads sample data
+- **THEN** at least two stored dose-change events are present
 
 ### Requirement: Clear data
 The system SHALL allow the user to clear local app data and restore default cycle settings.

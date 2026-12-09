@@ -28,16 +28,12 @@ The system SHALL plot one point per **logged cycle**. A cycle SHALL be the first
 - **WHEN** a predicted period start falls between two logged period starts
 - **THEN** that predicted start does not split or label a Trends cycle
 
-#### Scenario: Extra cycles scroll
-- **WHEN** more scored cycles are visible than fit the chart width
-- **THEN** the user can pan the plot horizontally and the latest cycles are in view until they pan back
-
 ### Requirement: Chart scrolls when cycles do not fit
 When those cycles do not fit the chart width, the plot SHALL scroll horizontally and keep the most recent cycles in view first. The current cycle SHALL end on today when no later logged period start exists.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** When those cycles do not fit the chart width, the plot SHALL scroll horizontally and keep the most recent cycles in view first. The current cycle SHALL end on today when no later logged period start exists.
+#### Scenario: Extra cycles scroll
+- **WHEN** more scored cycles are visible than fit the chart width
+- **THEN** the user can pan the plot horizontally and the latest cycles are in view until they pan back
 
 ### Requirement: Count on Y, mean intensity as size
 For each selected catalog symptom id, the system SHALL encode **Y as count** of days scored for that id in that cycle and **dot size as the mean intensity** (1–4) of those scores. Mean SHALL be used, not the raw sum of scores. Missing days and missing ids SHALL NOT be treated as 0. If that id has no scores in a cycle, the system SHALL omit the dot (a gap) and SHALL NOT plot a zero.
@@ -50,10 +46,6 @@ For each selected catalog symptom id, the system SHALL encode **Y as count** of 
 - **WHEN** a selected symptom has scores in the first and third visible cycles and none in the second
 - **THEN** the second cycle has no dot for that series (a gap), not a point at count 0
 
-#### Scenario: Hot flush uses days scored
-- **WHEN** `hot_flash` rows in a cycle include an optional episode-count field
-- **THEN** the Y value is still the number of days scored that cycle, not those episode counts
-
 #### Scenario: One cycle only
 - **WHEN** only one logged cycle has scores for a selected symptom
 - **THEN** Trends shows that one point and does not draw a trend line yet
@@ -65,9 +57,9 @@ For each selected catalog symptom id, the system SHALL encode **Y as count** of 
 ### Requirement: Hot flush count and the connecting line
 For `hot_flash`, count SHALL be days scored until a separate episode log exists; the system SHALL NOT invent episode counts from 1–4 severity scores. A thin line SHALL connect consecutive dots of the same series and SHALL break across a gap. A single cycle SHALL show one point and no trend line.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** For `hot_flash`, count SHALL be days scored until a separate episode log exists; the system SHALL NOT invent episode counts from 1–4 severity scores. A thin line SHALL connect consecutive dots of the same series and SHALL break across a gap. A single cycle SHALL show one point and no trend line.
+#### Scenario: Hot flush uses days scored
+- **WHEN** `hot_flash` rows in a cycle include an optional episode-count field
+- **THEN** the Y value is still the number of days scored that cycle, not those episode counts
 
 ### Requirement: Chart first, catalog in a Choose Symptoms sheet
 The system SHALL draw at most three symptom series. The default series SHALL be the three symptom ids, catalog or custom, logged on the most days in the visible span (not the highest mean). A tie SHALL keep the earlier id in log order, so a default id beats a custom id with the same day count.
@@ -76,13 +68,23 @@ The system SHALL draw at most three symptom series. The default series SHALL be 
 - **WHEN** four ids have scores in the visible span and their day counts differ
 - **THEN** the three with the most scored days are selected, even if a fourth has a higher mean
 
-#### Scenario: Select replaces one series
-- **WHEN** three series are selected and the user selects a catalog id that is not among them in the Choose Symptoms sheet
-- **THEN** that id becomes selected, the previously selected series with the fewest scored days becomes not selected, and at most three series remain
+#### Scenario: Turning off every selected symptom keeps the chart
+- **WHEN** the user turns off every selected symptom in Choose Symptoms
+- **THEN** the chart and Choose Symptoms stay up, no point is drawn for that symptom, a point caption is not shown, and the no-scores explanation is not shown
+
+### Requirement: Chart card contents
+When a chart can be drawn, Trends SHALL show one chart card with nothing between the header and the plot: Y labeled as days scored, X as cycle start dates, then a stacked list of the selected names each with a color dot matching that line, a short size key, and a button labeled “Choose Symptoms” (German: “Symptome wählen”). The default view SHALL NOT show the full catalog, group titles, or copy that symptoms must be selected.
 
 #### Scenario: Default chart has no chip cloud
 - **WHEN** Trends can draw a chart
 - **THEN** the card shows the plot, the three selected names stacked with matching color dots, a size key, and Choose Symptoms, and does not show group titles or a full catalog
+
+### Requirement: Choose Symptoms sheet
+Choose Symptoms SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. Selecting a fourth SHALL replace the selected series with the fewest scored days so at most three remain. The sheet SHALL close from the top-left close control and SHALL NOT require a Done button. Empty states SHALL hide Choose Symptoms and the catalog.
+
+#### Scenario: Select replaces one series
+- **WHEN** three series are selected and the user selects a catalog id that is not among them in the Choose Symptoms sheet
+- **THEN** that id becomes selected, the previously selected series with the fewest scored days becomes not selected, and at most three series remain
 
 #### Scenario: Empty hides selection
 - **WHEN** Trends cannot draw a chart
@@ -92,27 +94,9 @@ The system SHALL draw at most three symptom series. The default series SHALL be 
 - **WHEN** the Choose Symptoms sheet is open
 - **THEN** the top-left close control dismisses it, the sheet has no Cancel and no Done, and the symptoms selected for the chart stay as they were when that control was used
 
-#### Scenario: Turning off every selected symptom keeps the chart
-- **WHEN** the user turns off every selected symptom in Choose Symptoms
-- **THEN** the chart and Choose Symptoms stay up, no point is drawn for that symptom, a point caption is not shown, and the no-scores explanation is not shown
-
 #### Scenario: Sheet choices match the language pills
 - **WHEN** the Choose Symptoms sheet is open
 - **THEN** a selected name uses the same filled pill as the active language, an unselected name uses the same outlined pill as an inactive language choice, and the sheet does not paint a series color or a status dot
-
-### Requirement: Chart card contents
-When a chart can be drawn, Trends SHALL show one chart card with nothing between the header and the plot: Y labeled as days scored, X as cycle start dates, then a stacked list of the selected names each with a color dot matching that line, a short size key, and a button labeled “Choose Symptoms” (German: “Symptome wählen”). The default view SHALL NOT show the full catalog, group titles, or copy that symptoms must be selected.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** When a chart can be drawn, Trends SHALL show one chart card with nothing between the header and the plot: Y labeled as days scored, X as cycle start dates, then a stacked list of the selected names each with a color dot matching that line, a short size key, and a button labeled “Choose Symptoms” (German: “Symptome wählen”). The default view SHALL NOT show the full catalog, group titles, or copy that symptoms must be selected.
-
-### Requirement: Choose Symptoms sheet
-Choose Symptoms SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. Selecting a fourth SHALL replace the selected series with the fewest scored days so at most three remain. The sheet SHALL close from the top-left close control and SHALL NOT require a Done button. Empty states SHALL hide Choose Symptoms and the catalog.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Choose Symptoms SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. Selecting a fourth SHALL replace the selected series with the fewest scored days so at most three remain. The sheet SHALL close from the top-left close control and SHALL NOT require a Done button. Empty states SHALL hide Choose Symptoms and the catalog.
 
 ### Requirement: Tap shows cycle numbers
 Activating a dot SHALL show that symptom’s name, the cycle’s date range, the day count, and the mean intensity as numbers, and SHALL highlight the selected circle with a strong ring. The user-facing word for that intensity SHALL be “average” in English and “Mittel” in German. A German mean SHALL use a decimal comma. Copy SHALL be English and German according to the active language. When several circles sit on the same point, activating that point again SHALL cycle through those series.
@@ -125,16 +109,12 @@ Activating a dot SHALL show that symptom’s name, the cycle’s date range, the
 - **WHEN** two selected series have the same day count in the same cycle and the user activates that point twice
 - **THEN** the detail switches from one series to the other
 
-#### Scenario: Tap empty plot clears
-- **WHEN** a point is selected and the user taps the plot away from any circle
-- **THEN** the selection highlight and detail are gone
-
 ### Requirement: Tap empty plot clears the selection
 Activating empty plot area SHALL clear the selection.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Activating empty plot area SHALL clear the selection.
+#### Scenario: Tap empty plot clears
+- **WHEN** a point is selected and the user taps the plot away from any circle
+- **THEN** the selection highlight and detail are gone
 
 ### Requirement: Dose-change ticks are context only
 When a stored dose or schedule change has an effective date in a visible cycle, the system SHALL mark that cycle with a triangle on the plot, not a sentence under the chart. The triangle SHALL have the same padding as the symptom circle and SHALL stay on that cycle’s horizontal position. Selecting the triangle SHALL draw the same strong ring as a selected symptom circle. Activating the mark SHALL show the medication name snapshot and the new value.
@@ -148,11 +128,11 @@ When a stored dose or schedule change has an effective date in a visible cycle, 
 - **THEN** Trends does not mark a cycle for that change
 
 ### Requirement: Dose-change mark is not treatment advice
-That mark SHALL NOT claim the change caused a symptom difference and SHALL NOT advise a treatment change. German copy SHALL use Hub for a pump unit; the medication name may stay as stored.
+The dose-change mark SHALL NOT claim the change caused a symptom difference and SHALL NOT advise a treatment change. German copy SHALL use Hub for a pump unit; the medication name may stay as stored.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** That mark SHALL NOT claim the change caused a symptom difference and SHALL NOT advise a treatment change. German copy SHALL use Hub for a pump unit; the medication name may stay as stored.
+#### Scenario: German pump unit on the mark
+- **WHEN** the active language is German and the user activates a dose-change mark for a pump medication
+- **THEN** the mark does not claim the change caused a symptom difference and does not advise a treatment change. The unit reads Hub. The medication name may stay as stored
 
 ### Requirement: Empty states without medical advice
 The system SHALL show a title and then short English and German copy when Trends cannot draw a useful chart. With no logged period history, copy SHALL say that Trends needs at least two logged cycles.
@@ -160,10 +140,6 @@ The system SHALL show a title and then short English and German copy when Trends
 #### Scenario: No period history
 - **WHEN** no logged period start exists
 - **THEN** Trends shows a title, then short copy that it needs at least two logged cycles, in the same full-width card as the chart, and does not draw axes with zero dots
-
-#### Scenario: No scores in range
-- **WHEN** at least one logged cycle exists and none of those cycles have symptom scores
-- **THEN** Trends shows a title, then copy equivalent to “No symptom scores in these cycles yet.” in the same full-width card as the chart
 
 #### Scenario: No treatment advice
 - **WHEN** Trends is shown with or without scores
@@ -176,6 +152,7 @@ The system SHALL show a title and then short English and German copy when Trends
 ### Requirement: No scores in the visible span
 With logged cycles but no scores in the visible span, copy SHALL be equivalent to “No symptom scores in these cycles yet.” (German: “Noch keine Symptomwerte in diesen Zyklen.”) Trends SHALL NOT recommend changing a dose, starting or stopping HRT, or otherwise give medical advice in the chart or its copy. Period tracking off SHALL keep the Trends destination and show the same need-cycles copy.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** With logged cycles but no scores in the visible span, copy SHALL be equivalent to “No symptom scores in these cycles yet.” (German: “Noch keine Symptomwerte in diesen Zyklen.”) Trends SHALL NOT recommend changing a dose, starting or stopping HRT, or otherwise give medical advice in the chart or its copy. Period tracking off SHALL keep the Trends destination and show the same need-cycles copy.
+#### Scenario: No scores in range
+- **WHEN** at least one logged cycle exists and none of those cycles have symptom scores
+- **THEN** Trends shows a title, then copy equivalent to “No symptom scores in these cycles yet.” in the same full-width card as the chart
+

@@ -20,9 +20,13 @@ The system SHALL provide one action on the More screen that opens a cycle picker
 ### Requirement: Visit action stays on More
 The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
+#### Scenario: Not a new tab
+- **WHEN** the user views the bottom navigation
+- **THEN** the destinations remain Cycle, Month, Trends, and More only
+
+#### Scenario: Not on Cycle
+- **WHEN** the user is on Cycle
+- **THEN** there is no control whose only purpose is to generate the visit PDF
 
 ### Requirement: Choose historical cycles
 The system SHALL let the user choose which completed cycle (and optionally the completed cycle before it) the PDF covers, including cycles earlier than the latest. When no completed cycle exists, the system SHALL keep the four-week / twelve-week fallback.
@@ -34,14 +38,6 @@ The system SHALL let the user choose which completed cycle (and optionally the c
 #### Scenario: Thin history still has a fallback
 - **WHEN** no completed cycle exists and the user continues from the range picker
 - **THEN** the PDF uses the four-week or twelve-week fallback
-
-#### Scenario: Not a new tab
-- **WHEN** the user views the bottom navigation
-- **THEN** the destinations remain Cycle, Month, Trends, and More only
-
-#### Scenario: Not on Cycle
-- **WHEN** the user is on Cycle
-- **THEN** there is no control whose only purpose is to generate the visit PDF
 
 ### Requirement: Back returns the same cycle choice
 The visit preview SHALL offer Back on the left and Share on the right of one footer row. Activating Back SHALL return the cycle picker with the same choice Continue just used. Close and a tap on the dimmed backdrop SHALL dismiss both the preview and the picker and show More. When no completed cycle exists, the picker SHALL show the empty-cycle sentence. This SHALL NOT add a new tab.
@@ -69,6 +65,9 @@ The system SHALL choose the PDF date range from logged period starts, not from a
 - **WHEN** logged periods start on 1 February and 1 March and today is 15 March
 - **THEN** the PDF range is 1 February through 28 February
 
+### Requirement: Thin history and no period history
+When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
+
 #### Scenario: Thin history uses four weeks
 - **WHEN** the only logged period start is 1 March and today is 15 March
 - **THEN** the PDF range is the last four weeks ending 15 March
@@ -80,13 +79,6 @@ The system SHALL choose the PDF date range from logged period starts, not from a
 #### Scenario: Period tracking off uses twelve weeks
 - **WHEN** period tracking is off
 - **THEN** the PDF range is the last twelve weeks ending today even if period rows still exist
-
-### Requirement: Thin history and no period history
-When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** When no completed cycle exists and at least one logged period start exists, the range SHALL be the last four weeks ending today. When no logged period start exists, or period tracking is off, the range SHALL be the last twelve weeks ending today.
 
 ### Requirement: Chosen cycles match completed windows
 The system SHALL resolve a chosen PDF cycle range against completed-cycle windows by period-start date. A chosen start that matches a completed cycle SHALL use that completed cycle's start and end. A chosen start that is not a completed cycle SHALL be ignored. When no chosen start remains, the system SHALL use the same four-week / twelve-week fallback as when no cycle was chosen. The system SHALL NOT let a caller-supplied end date move a completed window.
@@ -126,16 +118,12 @@ The PDF SHALL include: the date it was generated; the date range used; medicatio
 - **WHEN** the PDF includes an Effect sentence that names a stored change
 - **THEN** that change is listed under dose and schedule changes as context only, and the PDF does not say there were no changes in the range
 
-#### Scenario: Change is context only
-- **WHEN** a stored dose change falls in the range
-- **THEN** the PDF names the medication and new value as context and does not claim the change caused symptoms
-
 ### Requirement: Change context is not treatment advice
 Change context SHALL NOT claim a dose or schedule change caused a symptom difference and SHALL NOT advise a treatment change. JSON backup and iCloud behavior SHALL remain unchanged.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Change context SHALL NOT claim a dose or schedule change caused a symptom difference and SHALL NOT advise a treatment change. JSON backup and iCloud behavior SHALL remain unchanged.
+#### Scenario: Change is context only
+- **WHEN** a stored dose change falls in the range
+- **THEN** the PDF names the medication and new value as context and does not claim the change caused symptoms
 
 ### Requirement: Symptom table, not a Trends chart
 The PDF SHALL list only symptom ids, catalog or custom, that have at least one score in the range, each with the count of days scored and the mean intensity of those scores (1–4). A custom name SHALL be the name the user typed. Missing days and missing ids SHALL NOT be treated as 0. For `hot_flash`, the count SHALL be days scored until a separate episode log exists; the system SHALL NOT invent episode counts from 1–4 scores or from an optional count field.
@@ -152,16 +140,12 @@ The PDF SHALL list only symptom ids, catalog or custom, that have at least one s
 - **WHEN** `hot_flash` rows in the range include an optional episode-count field
 - **THEN** the table count for that id is still the number of days scored, not those episode counts
 
-#### Scenario: No Trends chart copy
-- **WHEN** the PDF is generated
-- **THEN** it does not include the Trends plot or a graphic of all eleven symptoms
-
 ### Requirement: PDF symptom list is not a Trends chart
 The system SHALL NOT paste the Trends chart into the PDF or draw all catalog symptoms as a graphic. The system SHALL NOT paste official MRS questionnaire wording.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The system SHALL NOT paste the Trends chart into the PDF or draw all catalog symptoms as a graphic. The system SHALL NOT paste official MRS questionnaire wording.
+#### Scenario: No Trends chart copy
+- **WHEN** the PDF is generated
+- **THEN** it does not include the Trends plot or a graphic of all eleven symptoms
 
 ### Requirement: English and German visit copy
 Visit action labels on More and the PDF chrome (headings, range labels, table headers, disclaimer) SHALL follow the active language (English or German). User-entered medication names and dose strings SHALL stay as stored.
