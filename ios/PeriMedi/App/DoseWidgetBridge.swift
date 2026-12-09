@@ -16,34 +16,21 @@ enum DoseWidgetBridge {
         MarkTodayMedicationTakenRuntime.run = { medicationId in
             try takeFromWidget(medicationId)
         }
-        TakeTrace.record("bridge install")
         applyInbox()
         publish()
     }
 
     static func applyInbox() {
-        let day = DateKeys.todayKey()
-        let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: day)
-        TakeTrace.record("applyInbox day=\(day) due=\(due.count)")
+        let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: DateKeys.todayKey())
         var failed: [WidgetTakeReceipt] = []
         for receipt in due {
             do {
-                let result = try DoseReminderCenter.shared.markMedicationTaken(medicationId: receipt.medicationId)
-                TakeTrace.record("applyInbox \(receipt.medicationId) \(trace(result))")
+                _ = try DoseReminderCenter.shared.markMedicationTaken(medicationId: receipt.medicationId)
             } catch {
-                TakeTrace.record("applyInbox \(receipt.medicationId) error \(error)")
                 failed.append(receipt)
             }
         }
         WidgetTakeInbox.store(failed)
-    }
-
-    private static func trace(_ result: MarkMedicationTakenResult) -> String {
-        switch result {
-        case .taken: return "taken"
-        case .alreadyTaken: return "alreadyTaken"
-        case .notPlanned: return "notPlanned"
-        }
     }
 
     static func takeFromWidget(_ medicationId: String) throws -> MarkMedicationTakenResult {

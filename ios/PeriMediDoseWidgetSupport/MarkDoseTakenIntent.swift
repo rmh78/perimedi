@@ -45,29 +45,12 @@ struct MarkTodayMedicationTakenIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        let hosted = MarkTodayMedicationTakenRuntime.run != nil
-        TakeTrace.record("perform enter hosted=\(hosted) medication=\(medicationId)")
         if let run = MarkTodayMedicationTakenRuntime.run {
-            do {
-                let result = try run(medicationId)
-                TakeTrace.record("perform app \(Self.trace(result)) medication=\(medicationId)")
-                return .result()
-            } catch {
-                TakeTrace.record("perform app error \(error) medication=\(medicationId)")
-                throw error
-            }
+            _ = try run(medicationId)
+            return .result()
         }
-        TakeTrace.record("perform extension no-store medication=\(medicationId)")
         WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
         return .result()
-    }
-
-    private static func trace(_ result: MarkMedicationTakenResult) -> String {
-        switch result {
-        case .taken: return "taken"
-        case .alreadyTaken: return "alreadyTaken"
-        case .notPlanned: return "notPlanned"
-        }
     }
 }
 

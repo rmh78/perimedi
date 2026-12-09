@@ -123,7 +123,7 @@ jobs:
   ui:
     if: (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && (github.event.inputs.force_red == true || github.event.inputs.force_red == 'true')))) && (github.event.inputs.check_sha == '' || github.event.inputs.check_sha == null)
     runs-on: xcode-27
-    timeout-minutes: 70
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: write
@@ -179,7 +179,6 @@ jobs:
           UI_BUILD_CACHE_HIT: ${{ steps.ui-build-cache.outputs.cache-hit }}
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
           PERIMEDI_UI_SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
-          PERIMEDI_TEST_ITERATIONS: "10"
         run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
       - name: Export UI screenshots
         if: always()

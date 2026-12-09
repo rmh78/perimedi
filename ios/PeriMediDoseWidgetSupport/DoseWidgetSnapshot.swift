@@ -84,27 +84,6 @@ enum DoseWidgetSnapshotFile {
 #endif
 }
 
-enum TakeTrace {
-    static func record(_ step: String) {
-        #if DEBUG
-        let stamp = ISO8601DateFormatter().string(from: Date())
-        let proc = Bundle.main.bundleIdentifier ?? "unknown"
-        let line = "\(stamp) \(proc) \(step)\n"
-        guard let dir = DoseWidgetSnapshotFile.containerURL() else { return }
-        let url = dir.appendingPathComponent("take-trace.log")
-        let data = Data(line.utf8)
-        if FileManager.default.fileExists(atPath: url.path),
-           let handle = try? FileHandle(forWritingTo: url) {
-            defer { try? handle.close() }
-            handle.seekToEndOfFile()
-            handle.write(data)
-        } else {
-            try? data.write(to: url)
-        }
-        #endif
-    }
-}
-
 enum WidgetTakeInbox {
     private static let key = "widget-take-inbox"
 
@@ -112,20 +91,12 @@ enum WidgetTakeInbox {
         guard
             let data = DoseWidgetSnapshotFile.suite()?.data(forKey: key),
             let queued = try? JSONDecoder().decode([WidgetTakeReceipt].self, from: data)
-        else {
-            TakeTrace.record("inbox read empty")
-            return []
-        }
-        TakeTrace.record("inbox read \(Self.describe(queued))")
+        else { return [] }
         return queued
     }
 
     static func store(_ queued: [WidgetTakeReceipt]) {
-        TakeTrace.record("inbox write \(Self.describe(queued))")
-        guard let suite = DoseWidgetSnapshotFile.suite() else {
-            TakeTrace.record("inbox write no-suite")
-            return
-        }
+        guard let suite = DoseWidgetSnapshotFile.suite() else { return }
         if queued.isEmpty {
             suite.removeObject(forKey: key)
         } else if let data = try? JSONEncoder().encode(queued) {
@@ -135,14 +106,7 @@ enum WidgetTakeInbox {
     }
 
     static func drop(medicationId: String, day: String) {
-        let left = load().filter { $0.medicationId != medicationId || $0.day != day }
-        store(left)
-        TakeTrace.record("inbox drop \(medicationId) \(day)")
-    }
-
-    private static func describe(_ queued: [WidgetTakeReceipt]) -> String {
-        if queued.isEmpty { return "empty" }
-        return queued.map { "\($0.medicationId)@\($0.day)" }.joined(separator: ",")
+        store(load().filter { $0.medicationId != medicationId || $0.day != day })
     }
 
     static func commit(medicationId: String, day: String, at now: Date) {

@@ -346,7 +346,6 @@ final class Store: ObservableObject {
             )
             row.apply(log)
         }
-        TakeTrace.record("dose-log \(status.rawValue) med=\(medicationId) schedule=\(scheduleId) date=\(date) time=\(timeOfDay)")
     }
 
     func addRemark(_ remark: Remark) throws {
