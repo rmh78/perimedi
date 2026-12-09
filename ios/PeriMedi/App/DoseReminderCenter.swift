@@ -38,7 +38,7 @@ enum ReminderSound: String, CaseIterable, Identifiable {
 }
 
 @MainActor
-final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate {
+final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate, AVAudioPlayerDelegate {
     static let shared = DoseReminderCenter()
     static let masterKey = "perimedi.reminders"
     static let categoryId = "dose"
@@ -146,10 +146,22 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         if let fileName = sound.fileName {
             let stem = (fileName as NSString).deletingPathExtension
             guard let url = Bundle.main.url(forResource: stem, withExtension: "caf") else { return }
-            previewPlayer = try? AVAudioPlayer(contentsOf: url)
-            previewPlayer?.play()
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.ambient, options: [.mixWithOthers])
+            try? session.setActive(true)
+            let player = try? AVAudioPlayer(contentsOf: url)
+            player?.delegate = self
+            previewPlayer = player
+            player?.play()
         } else {
             AudioServicesPlaySystemSound(1007)
+        }
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            guard player === previewPlayer else { return }
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
         }
     }
 

@@ -180,6 +180,7 @@ jobs:
         run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
       - name: Export UI screenshots
         if: always()
+        continue-on-error: true
         run: |
           set -euo pipefail
           src="ios/DerivedData/PeriMedi.xcresult"

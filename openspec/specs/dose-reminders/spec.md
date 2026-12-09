@@ -85,11 +85,11 @@ The system SHALL let the user choose the reminder sound in More from a small lis
 - **THEN** that tone plays immediately without logging a dose
 
 ### Requirement: Sound plays when chosen
-Selecting a sound in the More menu SHALL play that sound once, including the system default, and SHALL NOT log a dose. The speaker control SHALL remain and SHALL play the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
+Selecting a sound in the More menu SHALL play that sound once, including the system default, and SHALL NOT log a dose. The preview SHALL mix with audio that is already playing and SHALL NOT pause it. The speaker control SHALL remain and SHALL play the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
 
 #### Scenario: Preview on selection
 - **WHEN** the user selects a reminder sound in the menu, including the system default
-- **THEN** that sound plays once immediately and no dose is logged
+- **THEN** that sound plays once immediately, no dose is logged, and audio that was already playing keeps playing
 
 #### Scenario: Replay from the speaker
 - **WHEN** the user taps the speaker control
@@ -164,19 +164,15 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 - **THEN** denied permission adds no other alert
 
 ### Requirement: Extra reminder helper
-The helper under Remind me again SHALL describe only the selected choice. Off SHALL say one reminder at each dose time. A choice of 2 or 3 SHALL say that many more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze. The space between 10 and the unit SHALL be a non-breaking space.
+When extra reminders are Off, Remind me again SHALL show no helper. When the choice is 2 or 3, the helper SHALL say that many more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze 10 min. The space between 10 and minutes, and between 10 and Minuten, SHALL be a non-breaking space.
 
-#### Scenario: Off helper
-- **WHEN** extra reminders are Off and the language is English
-- **THEN** the helper is “One reminder at each dose time.”
-
-#### Scenario: Off helper in German
-- **WHEN** extra reminders are Off and the language is German
-- **THEN** the helper is “Eine Erinnerung zu jeder geplanten Einnahme.”
+#### Scenario: Off shows no helper
+- **WHEN** extra reminders are Off
+- **THEN** Remind me again shows the pills and no helper sentence
 
 #### Scenario: Two helpers
 - **WHEN** the user selects 2 and the language is English
-- **THEN** the helper is “2 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze.” with a non-breaking space between 10 and minutes
+- **THEN** the helper is “2 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze 10 min.” with a non-breaking space between 10 and minutes
 
 #### Scenario: Two helpers in German
 - **WHEN** the user selects 2 and the language is German
@@ -184,7 +180,7 @@ The helper under Remind me again SHALL describe only the selected choice. Off SH
 
 #### Scenario: Three helpers
 - **WHEN** the user selects 3 and the language is English
-- **THEN** the helper is “3 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze.” with a non-breaking space between 10 and minutes
+- **THEN** the helper is “3 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze 10 min.” with a non-breaking space between 10 and minutes
 
 #### Scenario: Three helpers in German
 - **WHEN** the user selects 3 and the language is German

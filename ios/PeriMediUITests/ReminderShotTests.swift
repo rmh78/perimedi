@@ -11,6 +11,7 @@ final class ReminderShotTests: PeriMediUITestCase {
         capture(
             launchFlag: "-en",
             off: "Off",
+            absent: "One reminder at each dose time.",
             twoHelper: "2 more reminders",
             menuItem: "Chime",
             suffix: "en"
@@ -18,6 +19,7 @@ final class ReminderShotTests: PeriMediUITestCase {
         capture(
             launchFlag: "-de",
             off: "Aus",
+            absent: "Eine Erinnerung zu jeder geplanten Einnahme.",
             twoHelper: "2 weitere Erinnerungen",
             menuItem: "Glocke",
             suffix: "de"
@@ -27,6 +29,7 @@ final class ReminderShotTests: PeriMediUITestCase {
     private func capture(
         launchFlag: String,
         off: String,
+        absent: String,
         twoHelper: String,
         menuItem: String,
         suffix: String
@@ -43,16 +46,15 @@ final class ReminderShotTests: PeriMediUITestCase {
         let offButton = row.buttons[off]
         XCTAssertTrue(offButton.waitForExistence(timeout: 3))
         XCTAssertTrue(offButton.isHittable)
+        XCTAssertFalse(labeled(absent).exists)
+        XCTAssertFalse(labeled(twoHelper).exists)
         keep("reminders-off-\(suffix)")
 
         let two = row.buttons["2×"]
         XCTAssertTrue(two.waitForExistence(timeout: 3))
         XCTAssertTrue(two.isHittable)
         two.tap()
-        let helper = robot.app.staticTexts.matching(
-            NSPredicate(format: "label CONTAINS %@", twoHelper)
-        ).firstMatch
-        XCTAssertTrue(helper.waitForExistence(timeout: 3))
+        XCTAssertTrue(labeled(twoHelper).waitForExistence(timeout: 3))
         keep("reminders-2x-\(suffix)")
 
         robot.scrollTo("more.reminderSound")
@@ -62,6 +64,10 @@ final class ReminderShotTests: PeriMediUITestCase {
             "sound menu missing \(menuItem)"
         )
         keep("reminders-sound-\(suffix)")
+    }
+
+    private func labeled(_ text: String) -> XCUIElement {
+        robot.app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     private func menuVisible(_ title: String) -> Bool {

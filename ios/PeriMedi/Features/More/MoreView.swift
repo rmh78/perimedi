@@ -19,11 +19,11 @@ struct MoreView: View {
     @AppStorage(FollowUpCount.storageKey) private var followUpRaw = FollowUpCount.off.rawValue
     @State private var notifyDenied = false
 
-    private var followUpHelper: String {
+    private var followUpHelper: String? {
         let count = FollowUpCount.parsed(followUpRaw)
         switch count {
         case .off:
-            return app.t("more.reminderFollowUpsBody.off")
+            return nil
         case .two, .three:
             return app.t("more.reminderFollowUpsBody.count", ["count": String(count.rawValue)])
         }
@@ -127,9 +127,11 @@ struct MoreView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(PeriColor.ink)
                             EqualWidthPillRow(items: followUpItems)
-                            Text(followUpHelper)
-                                .font(.caption)
-                                .foregroundStyle(PeriColor.inkMuted)
+                            if let followUpHelper {
+                                Text(followUpHelper)
+                                    .font(.caption)
+                                    .foregroundStyle(PeriColor.inkMuted)
+                            }
                         }
                         .opacity(remindersOn ? 1 : 0.4)
                         .disabled(!remindersOn)

@@ -81,16 +81,13 @@ final class MoreRowTextTests: XCTestCase {
     func testReminderHelperAndEmptyDateCopy() {
         XCTAssertEqual(L10n.en["common.dateEmpty"], "Optional")
         XCTAssertEqual(L10n.de["common.dateEmpty"], "TT.MM.JJJJ")
-        XCTAssertEqual(L10n.en["more.reminderFollowUpsBody.off"], "One reminder at each dose time.")
-        XCTAssertEqual(
-            L10n.de["more.reminderFollowUpsBody.off"],
-            "Eine Erinnerung zu jeder geplanten Einnahme."
-        )
+        XCTAssertNil(L10n.en["more.reminderFollowUpsBody.off"])
+        XCTAssertNil(L10n.de["more.reminderFollowUpsBody.off"])
         let enCount = L10n.en["more.reminderFollowUpsBody.count"] ?? ""
         let deCount = L10n.de["more.reminderFollowUpsBody.count"] ?? ""
         XCTAssertEqual(
             enCount,
-            "{{count}} more reminders, 10\u{00A0}minutes apart. They stop if you tap Taken or Snooze."
+            "{{count}} more reminders, 10\u{00A0}minutes apart. They stop if you tap Taken or Snooze 10 min."
         )
         XCTAssertEqual(
             deCount,
