@@ -94,7 +94,8 @@ struct SymptomSheet: View {
             if atCap {
                 Text(app.t("symptom.tooMany"))
                     .font(.caption2)
-                    .foregroundStyle(PeriColor.blush800)
+                    .foregroundStyle(PeriColor.inkMuted)
+                    .accessibilityIdentifier(A11yID.symptomCustomCap)
             } else if nameDraft == nil {
                 PillButton(
                     title: app.t("symptom.addPlaceholder"),
@@ -387,7 +388,8 @@ private struct SymptomNameCard: View {
 
     private func nameMessage(_ error: SymptomEditError) -> String? {
         switch error {
-        case .duplicateName: return app.t("symptom.nameDuplicate")
+        case .duplicateName(let storedName):
+            return app.t("symptom.nameDuplicate", ["name": storedName])
         case .nameTooLong: return app.t("symptom.nameTooLong")
         case .tooMany: return app.t("symptom.tooMany")
         case .blankName, .unknownId: return nil

@@ -59,7 +59,20 @@ final class SymptomDirectoryTests: XCTestCase {
         guard case .failure(let error) = next.adding("FOG", mint: ache) else {
             return XCTFail("expected a duplicate")
         }
-        XCTAssertEqual(error, .duplicateName)
+        XCTAssertEqual(error, .duplicateName("fog"))
+    }
+
+    func testDuplicateNamesTheStoredSymptom() throws {
+        let created = try SymptomDirectory.catalogOnly.adding("Brain fog", mint: fog).get()
+        guard case .failure(let typed) = created.0.adding("BRAIN FOG", mint: ache) else {
+            return XCTFail("expected a duplicate")
+        }
+        XCTAssertEqual(typed, .duplicateName("Brain fog"))
+        let second = try created.0.adding("Ache", mint: ache).get()
+        guard case .failure(let renamed) = second.0.renaming(ache, to: "brain fog") else {
+            return XCTFail("expected a rename duplicate")
+        }
+        XCTAssertEqual(renamed, .duplicateName("Brain fog"))
     }
 
     func testBlankAndLongNamesFail() {

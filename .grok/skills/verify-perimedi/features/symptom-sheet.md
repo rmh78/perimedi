@@ -31,6 +31,8 @@ Cycle → + Symptom (`cycle.action.symptom`).
 
 After logging, Cycle shows `cycle.chip.score.{id}` via `A11yID.chipScore(_:)`. Hot flash 3 in en: value contains `strong`.
 
+Saving a name that matches a custom symptom, ignoring letter case, stays on Save and shows `You already have {{name}}.` (German: `Du hast {{name}} schon.`). `{{name}}` is the stored name, so `brain fog` against stored Brain fog reads `You already have Brain fog.` At eight custom symptoms the New symptom control is absent. `symptom.custom.cap` reads `Delete one of your own symptoms to add another. Renaming does not free a slot.` (German: `Lösche eines deiner eigenen Symptome, um ein weiteres hinzuzufügen. Umbenennen macht keinen Platz frei.`). `testCustomSymptomCopy` seeds one symptom, saves `brain fog`, and keeps `symptom-duplicate-en` and `symptom-duplicate-de`. It then seeds eight symptoms and keeps `symptom-cap-en` and `symptom-cap-de`. A pull request runs it. Those four pictures go to the `ui-screenshots` artifact and are not committed.
+
 `testUserFlow` taps one score and closes. It does not open the card. That test is the pull request smoke run. The full suite opens the name card in `testImmediateActionsKeepWhatTheyShow` and `testNestedDimKeepsParent` and does not assert a Name label, because that label is not on the card. `testWriteDialogFooters` opens the card only when `DIALOG_SHOTS=1`. Catalog types a long name on `symptom.custom.add` and does not assert a Name label.
 
 ## Gotchas

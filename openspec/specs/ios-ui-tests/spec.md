@@ -53,7 +53,7 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 
 #### Scenario: A pull request runs the same flow
 - **WHEN** a pull-request verification starts from a cleared store
-- **THEN** it runs this flow, testReminderCard, and testImportConfirm, and the flow does not switch language or rewrite the catalog
+- **THEN** it runs this flow, testReminderCard, testImportConfirm, and testCustomSymptomCopy, and the flow does not switch language or rewrite the catalog
 
 ### Requirement: Flow marks a dose and logs a period and symptom
 The English flow SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.

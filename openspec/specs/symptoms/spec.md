@@ -39,11 +39,25 @@ Each saved custom name SHALL be underlined. A control labeled “New symptom” 
 - **THEN** each saved custom name is underlined, the control labeled “New symptom” (German: “Neues Symptom”) sits below those names, and the dialog on top of the log screen is titled “New symptom” (German: “Neues Symptom”), with an empty name field whose placeholder is “New symptom” (German: “Neues Symptom”) and no separate visible Name label
 
 ### Requirement: Edit symptom dialog
-Activating an underlined name SHALL open that same dialog titled “Edit symptom” (German: “Symptom bearbeiten”), already filled with the name, so the user can rename it or delete it. While that field is focused, the field SHALL remain visible above the keyboard. At eight custom symptoms that control SHALL be absent and the screen SHALL say “Up to 8 custom symptoms” (German: “Höchstens 8 eigene Symptome”).
+Activating an underlined name SHALL open that same dialog titled “Edit symptom” (German: “Symptom bearbeiten”), already filled with the name, so the user can rename it or delete it. While that field is focused, the field SHALL remain visible above the keyboard.
 
 #### Scenario: Underlined name opens filled
-- **WHEN** the user activates an underlined custom name, and when eight custom symptoms are already saved
-- **THEN** the dialog is titled “Edit symptom” (German: “Symptom bearbeiten”) and is already filled with the name, so the user can rename it or delete it. While that field is focused, the field remains visible above the keyboard. At eight custom symptoms the New symptom control is absent and the screen says “Up to 8 custom symptoms” (German: “Höchstens 8 eigene Symptome”)
+- **WHEN** the user activates an underlined custom name
+- **THEN** the dialog is titled “Edit symptom” (German: “Symptom bearbeiten”) and is already filled with the name, so the user can rename it or delete it. While that field is focused, the field remains visible above the keyboard
+
+### Requirement: Eight custom symptoms explain the next step
+At eight custom symptoms the New symptom control SHALL be absent and the screen SHALL say “Delete one of your own symptoms to add another. Renaming does not free a slot.” (German: “Lösche eines deiner eigenen Symptome, um ein weiteres hinzuzufügen. Umbenennen macht keinen Platz frei.”).
+
+#### Scenario: Cap explains how to free a slot
+- **WHEN** eight custom symptoms are already saved
+- **THEN** the New symptom control is absent and the screen says “Delete one of your own symptoms to add another. Renaming does not free a slot.” (German: “Lösche eines deiner eigenen Symptome, um ein weiteres hinzuzufügen. Umbenennen macht keinen Platz frei.”)
+
+### Requirement: Duplicate custom name names the saved symptom
+Saving a custom name that matches another custom name without regard to case SHALL leave that list unchanged and SHALL show “You already have {{name}}.” (German: “Du hast {{name}} schon.”). {{name}} SHALL be the stored name of the matching symptom. The check SHALL run when the user saves, not while typing.
+
+#### Scenario: Different letter case names the stored symptom
+- **WHEN** a custom symptom named Brain fog is already saved and the user saves brain fog from the New symptom dialog
+- **THEN** Brain fog stays, the typed name is not added, and the message is “You already have Brain fog.” (German: “Du hast Brain fog schon.”)
 
 ### Requirement: Custom name length and dialog buttons
 A name longer than 40 characters SHALL be refused with “Up to 40 characters” (German: “Höchstens 40 Zeichen”). The save control in that dialog SHALL read Save (German: Speichern). Cancel SHALL sit on the left of that row. When editing, Delete SHALL sit between Cancel and Save.

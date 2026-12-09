@@ -236,7 +236,7 @@ public struct RememberedScoreRewrites: Equatable, Sendable {
 public enum SymptomEditError: Error, Equatable, Sendable {
     case blankName
     case nameTooLong
-    case duplicateName
+    case duplicateName(String)
     case tooMany
     case unknownId
 }
@@ -593,10 +593,11 @@ public struct SymptomDirectory: Equatable, Sendable {
         if name.isEmpty { return .failure(.blankName) }
         if name.count > Self.maxNameGraphemes { return .failure(.nameTooLong) }
         let folded = Self.fold(name)
-        let clash = customs.contains { symptom in
+        if let match = customs.first(where: { symptom in
             symptom.id != id && Self.fold(symptom.name) == folded
+        }) {
+            return .failure(.duplicateName(match.name))
         }
-        if clash { return .failure(.duplicateName) }
         return .success(name)
     }
 
