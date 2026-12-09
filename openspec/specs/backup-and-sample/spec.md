@@ -42,7 +42,7 @@ After the user picks a valid backup, and before any current entry is written ove
 
 #### Scenario: A valid file shows the card before anything is replaced
 - **WHEN** the user picks a valid backup file
-- **THEN** the confirm card appears and medications, schedules, dose logs, scores, custom symptoms, periods, and cycle settings are still the current entries
+- **THEN** the confirm card appears, says that this cannot be undone, and medications, schedules, dose logs, scores, custom symptoms, periods, and cycle settings are still the current entries
 
 #### Scenario: Cancel keeps current entries
 - **WHEN** the user picks a valid backup and cancels the card
@@ -105,7 +105,7 @@ The system SHALL present backup, sample-load, import, export, and clear-data UI 
 
 #### Scenario: Import confirmation in German
 - **WHEN** the active language is German and the user picks a valid backup
-- **THEN** the confirm card is in German and says that all current entries will be replaced
+- **THEN** the confirm card is in German and says that all current entries will be replaced and that this cannot be undone
 
 ### Requirement: Backup payload is language-independent
 The system SHALL export and import user data without translating stored field values; language preference MAY be stored separately from clinical domain data and MUST NOT rewrite user text on import.

@@ -28,7 +28,7 @@ Journey tests never pass `-loadSample`. Sample load is a user action on More, no
 
 ## Gotchas
 
-- Clear and sample-load confirm. Destructive / wipes store. Tests cancel, never confirm, except `testImportConfirm`, which cancels once and then confirms.
+- Clear and sample-load confirm. Destructive / wipes store. Tests cancel, never confirm, except `testImportConfirm`. That test launches once onto an empty More, cancels in English, switches to German, cancels, then confirms. It does not load sample data. The class name `SampleImportConfirmTests` only keeps it after `testUserFlow`. That order is a hypothesis for the widget Take flake, tracked in #203, not a proven fix.
 - Import asks with the same cream card as sample data (primary confirm, not the red clear button) before anything is written. Cancel leaves every current entry. Confirm replaces them and shows `more.importDone`.
 - Import and export go through the system document and share sheets (no PeriMedi IDs). `testImportConfirm` supplies the file with `PERIMEDI_UI_IMPORT` only when the launch includes `-uiTesting`. A normal Import tap still opens the document sheet.
 - Invalid backup: existing data is left unchanged, the confirm card does not appear, and More shows `more.importFailed`. A failed local save/import write shows `persist.saveFailed` and does not publish a snapshot that disagrees with disk.

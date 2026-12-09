@@ -1,64 +1,74 @@
 import XCTest
 
 /// Import asks before it replaces entries. Cancel keeps them. Confirm replaces them.
+///
+/// The class name sorts after RequiredJourneyTests. Xcode runs classes in that
+/// order, so testUserFlow stays ahead of this test. That order is a hypothesis
+/// for the widget Take flake, tracked in #203, not a proven fix.
 final class SampleImportConfirmTests: PeriMediUITestCase {
-    private let kept = "cycle.lane.estradiol-gel"
+    private let empty = "cycle.empty.meds"
     private let imported = "cycle.lane.backup-marker"
-    private let english = "Replace all current entries with this backup?"
-    private let german = "Alle aktuellen Einträge durch diese Sicherung ersetzen?"
+    private let english = "Replace all current entries with this backup? This can't be undone."
+    private let german = "Alle aktuellen Einträge durch diese Sicherung ersetzen? Das lässt sich nicht rückgängig machen."
 
     override func setUp() {
         super.setUp()
-        executionTimeAllowance = 240
+        executionTimeAllowance = 90
         robot.app.launchEnvironment["PERIMEDI_UI_IMPORT"] = Self.backup
     }
 
     func testImportConfirm() {
-        launch("-en")
-        robot.waitFor(id: kept, timeout: 8)
+        robot.launch(arguments: ["-en", "-clear", "-uiTesting", "-tabMore"])
         showConfirm(message: english)
         keep("import-confirm-en")
         robot.tap("confirm.cancel")
         robot.waitGone(id: "confirm.action")
-        assertKept()
+        assertEmpty()
 
-        showConfirm(message: english)
-        robot.tap("confirm.action")
-        robot.waitGone(id: "confirm.action")
-        waitForText("Import complete.")
-        robot.tap("tab.cycle")
-        robot.waitFor(id: imported, timeout: 8)
-        robot.waitGone(id: kept, timeout: 8)
-
-        launch("-de")
+        robot.tap("tab.more")
+        showGerman()
         showConfirm(message: german)
         keep("import-confirm-de")
         robot.tap("confirm.cancel")
         robot.waitGone(id: "confirm.action")
-        assertKept()
-    }
 
-    private func launch(_ flag: String) {
-        robot.launch(arguments: [
-            flag,
-            "-clear",
-            "-uiTesting",
-            "-loadSample",
-            "-today=\(UITestDate.today)",
-        ])
+        robot.tap("more.import")
+        robot.tap("confirm.action")
+        robot.waitGone(id: "confirm.action")
+        waitForText("Import abgeschlossen.")
+        robot.tap("tab.cycle")
+        robot.waitFor(id: imported)
+        robot.waitGone(id: empty)
     }
 
     private func showConfirm(message: String) {
-        robot.tap("tab.more")
         robot.scrollTo("more.import")
         robot.tap("more.import")
         robot.waitFor(id: "confirm.action")
         waitForText(message)
     }
 
-    private func assertKept() {
+    private func showGerman() {
+        var revealed = false
+        for _ in 0..<4 {
+            let pill = robot.element("more.lang.de")
+            if pill.exists, pill.isHittable {
+                revealed = true
+                break
+            }
+            robot.app.swipeDown()
+        }
+        XCTAssertTrue(revealed, "more.lang.de")
+        robot.tap("more.lang.de")
+        XCTAssertTrue(
+            robot.spin(timeout: 4) { robot.element("more.import").label == "Datei wählen" },
+            "import label stayed English"
+        )
+    }
+
+    private func assertEmpty() {
         robot.tap("tab.cycle")
-        robot.waitFor(id: kept, timeout: 8)
+        robot.waitFor(id: empty)
         XCTAssertFalse(robot.exists(imported))
     }
 
