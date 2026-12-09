@@ -16,25 +16,37 @@ enum DoseWidgetBridge {
         MarkTodayMedicationTakenRuntime.run = { medicationId in
             try takeFromWidget(medicationId)
         }
+        TakeTrace.record("bridge install")
         applyInbox()
         publish()
     }
 
     static func applyInbox() {
-        let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: DateKeys.todayKey())
+        let day = DateKeys.todayKey()
+        let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: day)
+        TakeTrace.record("applyInbox day=\(day) due=\(due.count)")
         var failed: [WidgetTakeReceipt] = []
         for receipt in due {
             do {
-                _ = try DoseReminderCenter.shared.markMedicationTaken(medicationId: receipt.medicationId)
+                let result = try DoseReminderCenter.shared.markMedicationTaken(medicationId: receipt.medicationId)
+                TakeTrace.record("applyInbox \(receipt.medicationId) \(trace(result))")
             } catch {
+                TakeTrace.record("applyInbox \(receipt.medicationId) error \(error)")
                 failed.append(receipt)
             }
         }
         WidgetTakeInbox.store(failed)
     }
 
+    private static func trace(_ result: MarkMedicationTakenResult) -> String {
+        switch result {
+        case .taken: return "taken"
+        case .alreadyTaken: return "alreadyTaken"
+        case .notPlanned: return "notPlanned"
+        }
+    }
+
     static func takeFromWidget(_ medicationId: String) throws -> MarkMedicationTakenResult {
-        WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
         suppressSnapshot = true
         defer {
             suppressSnapshot = false
@@ -42,6 +54,7 @@ enum DoseWidgetBridge {
         }
         let before = pendingToday()
         let result = try DoseReminderCenter.shared.markMedicationTaken(medicationId: medicationId)
+        WidgetTakeInbox.drop(medicationId: medicationId, day: DateKeys.todayKey())
         guard result == .taken,
               let index = before.firstIndex(where: { $0.medication.id == medicationId }),
               let row = DoseWidgetSnapshot.rows(from: [before[index]]).first

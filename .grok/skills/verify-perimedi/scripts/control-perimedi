@@ -677,6 +677,44 @@ cmd_cleanup() {
   printf 'cleanup: ok evidence remains at %s\n' "$EVIDENCE"
 }
 
+clear_take_trace() {
+  local root="$HOME/Library/Developer/CoreSimulator/Devices/${UDID}/data/Containers/Shared/AppGroup"
+  [[ -d "$root" ]] || return
+  local dir meta
+  for dir in "$root"/*; do
+    [[ -d "$dir" ]] || continue
+    meta="$dir/.com.apple.mobile_container_manager.metadata.plist"
+    if [[ -f "$meta" ]] && grep -q "group.app.perimedi.ios" "$meta"; then
+      rm -f "$dir/take-trace.log"
+    fi
+  done
+}
+
+dump_take_trace() {
+  local root="$HOME/Library/Developer/CoreSimulator/Devices/${UDID}/data/Containers/Shared/AppGroup"
+  if [[ ! -d "$root" ]]; then
+    echo "take-trace: no app group root"
+    return
+  fi
+  local found=0
+  local dir meta
+  for dir in "$root"/*; do
+    [[ -d "$dir" ]] || continue
+    meta="$dir/.com.apple.mobile_container_manager.metadata.plist"
+    if [[ -f "$meta" ]] && grep -q "group.app.perimedi.ios" "$meta"; then
+      if [[ -f "$dir/take-trace.log" ]]; then
+        echo "take-trace-begin"
+        cat "$dir/take-trace.log"
+        echo "take-trace-end"
+        found=1
+      fi
+    fi
+  done
+  if [[ "$found" -eq 0 ]]; then
+    echo "take-trace: file missing"
+  fi
+}
+
 dump_xcresult() {
   if [[ -d "$RESULT" ]]; then
     xcrun xcresulttool get test-results summary --path "$RESULT" \
@@ -887,6 +925,7 @@ cmd_verify() {
   fi
 
   mark "test-without-building"
+  clear_take_trace
   set +e
   xcode_test test-without-building "${xcode_args[@]}"
   local status=$?
@@ -896,6 +935,7 @@ cmd_verify() {
     wait "$sample_pid" 2>/dev/null || true
   fi
 
+  dump_take_trace
   if [[ "$status" -ne 0 ]]; then
     dump_xcresult
     fail "xcodebuild test-without-building exited $status"

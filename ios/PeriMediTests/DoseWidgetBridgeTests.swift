@@ -207,6 +207,68 @@ final class DoseWidgetBridgeTests: XCTestCase {
         XCTAssertTrue(WidgetTakeInbox.load().isEmpty)
     }
 
+    func testWrittenTakeIsNotReappliedAfterUntake() throws {
+        let container = try ModelContainer(
+            for: PersistenceController.schema,
+            configurations: [
+                ModelConfiguration(
+                    "widget-bridge-untake",
+                    schema: PersistenceController.schema,
+                    isStoredInMemoryOnly: true,
+                    cloudKitDatabase: .none
+                ),
+            ]
+        )
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: Self.foldSuiteName))
+        defaults.removePersistentDomain(forName: Self.foldSuiteName)
+        let store = Store(container: container, foldDefaults: defaults)
+        let medicationId = "bridge-untake"
+        let scheduleId = "bridge-untake-schedule"
+        try store.upsertMedication(
+            Medication(
+                id: medicationId,
+                name: "Estrogen",
+                form: .PILL,
+                doseLabel: "1 mg",
+                createdAt: "t"
+            )
+        )
+        try store.upsertSchedule(
+            Schedule(
+                id: scheduleId,
+                medicationId: medicationId,
+                daysOfWeek: [],
+                timeOfDay: "08:00",
+                times: ["08:00"],
+                active: true,
+                cycleRule: .none
+            )
+        )
+        let reminder = DoseReminderCenter.shared
+        let savedStore = reminder.store
+        reminder.store = store
+        defer { reminder.store = savedStore }
+        let locale = LocaleController()
+        DoseWidgetBridge.install(store: store, locale: locale)
+
+        let day = DateKeys.todayKey()
+        WidgetTakeInbox.store([WidgetTakeReceipt(medicationId: medicationId, day: day)])
+        XCTAssertEqual(try DoseWidgetBridge.takeFromWidget(medicationId), .taken)
+        XCTAssertTrue(WidgetTakeInbox.load().filter { $0.medicationId == medicationId }.isEmpty)
+
+        try store.setDoseStatus(
+            medicationId: medicationId,
+            scheduleId: scheduleId,
+            date: day,
+            timeOfDay: "08:00",
+            status: .pending,
+            existingLogId: store.doseLogs.first { $0.medicationId == medicationId }?.id
+        )
+        DoseWidgetBridge.applyInbox()
+        XCTAssertEqual(store.doseLogs.filter { $0.medicationId == medicationId && $0.status == .taken }.count, 0)
+        XCTAssertEqual(store.doseLogs.filter { $0.medicationId == medicationId && $0.status == .pending }.count, 1)
+    }
+
     #if compiler(>=6.4)
     func testHomeScreenTakeRunsInTheMainApp() {
         guard #available(iOS 27, *) else { return }
