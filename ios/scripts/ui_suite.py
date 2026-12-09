@@ -9,8 +9,7 @@ SUITES = {
     "smoke": [
         "-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow",
         "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
-        # Sorts after RequiredJourneyTests. Hypothesis for the testUserFlow widget Take flake, tracked in #203, not a proven fix.
-        "-only-testing:PeriMediUITests/SampleImportConfirmTests/testImportConfirm",
+        "-only-testing:PeriMediUITests/ImportConfirmTests/testImportConfirm",
         "-only-testing:PeriMediUITests/SymptomCopyShotTests/testCustomSymptomCopy",
     ],
     "full": [],

@@ -27,6 +27,11 @@ struct MarkTodayMedicationTakenIntent: AppIntent {
     static var openAppWhenRun = false
     static var isDiscoverable = false
 
+    #if compiler(>=6.4)
+    @available(iOS 27.0, *)
+    static var allowedExecutionTargets: IntentExecutionTargets { .main }
+    #endif
+
     @Parameter(title: "Medication")
     var medicationId: String
 
@@ -40,10 +45,11 @@ struct MarkTodayMedicationTakenIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard let run = MarkTodayMedicationTakenRuntime.run else {
-            throw MarkDoseTakenError.notHostedByApp
+        if let run = MarkTodayMedicationTakenRuntime.run {
+            _ = try run(medicationId)
+            return .result()
         }
-        _ = try run(medicationId)
+        WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
         return .result()
     }
 }
