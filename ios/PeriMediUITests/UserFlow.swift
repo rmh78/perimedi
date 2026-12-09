@@ -166,9 +166,6 @@ final class HomeScreen {
             return
         }
         tapCenter(take)
-        // The check lasts two seconds, and opening the app during it drops the take.
-        // Querying Take again while the widget reloads fails the snapshot.
-        RunLoop.current.run(until: Date().addingTimeInterval(8))
     }
 
     func restoreIcon() {
