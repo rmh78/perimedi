@@ -48,25 +48,13 @@ enum DoseWidgetSnapshotFile {
         return snapshot
     }
 
-#if PERIMEDI_APP
-    static var refuseNextWrite = false
-
-    static func write(_ snapshot: DoseWidgetSnapshot) -> WidgetSnapshotCommit {
-        if refuseNextWrite {
-            refuseNextWrite = false
-            return .held
-        }
-        guard let data = try? JSONEncoder().encode(snapshot) else {
-            return .held
-        }
-        guard let suite = suite() else {
-            return .held
+    static func storeSnapshot(_ snapshot: DoseWidgetSnapshot) -> Bool {
+        guard let data = try? JSONEncoder().encode(snapshot), let suite = suite() else {
+            return false
         }
         suite.set(data, forKey: fileName)
         suite.synchronize()
-        guard let dir = containerURL() else {
-            return .visible(VisibleSnapshot())
-        }
+        guard let dir = containerURL() else { return true }
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let dest = dir.appendingPathComponent(fileName)
@@ -78,9 +66,52 @@ enum DoseWidgetSnapshotFile {
                 try FileManager.default.moveItem(at: tmp, to: dest)
             }
         } catch {
-            return .visible(VisibleSnapshot())
+            return true
         }
-        return .visible(VisibleSnapshot())
+        return true
+    }
+
+#if PERIMEDI_APP
+    static var refuseNextWrite = false
+
+    static func write(_ snapshot: DoseWidgetSnapshot) -> WidgetSnapshotCommit {
+        if refuseNextWrite {
+            refuseNextWrite = false
+            return .held
+        }
+        return storeSnapshot(snapshot) ? .visible(VisibleSnapshot()) : .held
     }
 #endif
+}
+
+enum WidgetTakeInbox {
+    private static let key = "widget-take-inbox"
+
+    static func load() -> [WidgetTakeReceipt] {
+        guard
+            let data = DoseWidgetSnapshotFile.suite()?.data(forKey: key),
+            let queued = try? JSONDecoder().decode([WidgetTakeReceipt].self, from: data)
+        else { return [] }
+        return queued
+    }
+
+    static func store(_ queued: [WidgetTakeReceipt]) {
+        guard let suite = DoseWidgetSnapshotFile.suite() else { return }
+        if queued.isEmpty {
+            suite.removeObject(forKey: key)
+        } else if let data = try? JSONEncoder().encode(queued) {
+            suite.set(data, forKey: key)
+        }
+        suite.synchronize()
+    }
+
+    static func commit(medicationId: String, day: String, at now: Date) {
+        let receipt = WidgetTakeReceipt(medicationId: medicationId, day: day)
+        store(WidgetTakeHandoff.enqueue(receipt, into: load()))
+        let snapshot = DoseWidgetSnapshotFile.read()
+        guard snapshot.date == day, let updated = snapshot.markingTaken(medicationId: medicationId, at: now) else {
+            return
+        }
+        _ = DoseWidgetSnapshotFile.storeSnapshot(updated)
+    }
 }

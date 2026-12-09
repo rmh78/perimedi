@@ -45,10 +45,11 @@ struct MarkTodayMedicationTakenIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard let run = MarkTodayMedicationTakenRuntime.run else {
-            throw MarkDoseTakenError.notHostedByApp
+        if let run = MarkTodayMedicationTakenRuntime.run {
+            _ = try run(medicationId)
+            return .result()
         }
-        _ = try run(medicationId)
+        WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
         return .result()
     }
 }

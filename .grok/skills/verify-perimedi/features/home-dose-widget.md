@@ -32,7 +32,7 @@ Domain proof stays next to that step:
 
 - The widget reads App Group JSON only. It does not call `TodayPendingMeds.list` and does not open SwiftData.
 - If the snapshot is not stored, publish does not reload timelines, and the previous face stays until a later publish stores one.
-- Take is `medicationId` only on an App Intent. The tap may leave the Home Screen in front. The dose log stays in the app, and on iOS 27 the intent allows only the app process. A widget-extension perform has no store and does not write the log.
+- Take is `medicationId` only on an App Intent. The tap may leave the Home Screen in front. The dose log stays in the app. On iOS 27 the intent allows only the app process. If that perform has no store, it leaves a receipt for the snapshot's day. The app writes the dose log from that receipt the next time it comes forward, and a second apply does not add a log.
 - Test class order does not decide this step. `testUserFlow` failed the same way when it was the only test, when the import test ran before it, and when that class was renamed so it sorted after.
 - Today only: `visible(at:)` shows `meds` when the device date matches `date`, or `nextMeds` after midnight until the app republishes. It never shows a later day as the visible list. The brief check does not appear on tomorrow's rows.
 - `CODE_SIGNING_ALLOWED=NO` never stamps `group.app.perimedi.ios`. `containerURL` is nil, `publish` cannot write `next-dose.json`, and the widget shows the missing-file empty chrome (`Heute nichts zu nehmen` / `Nothing to take today`) even when Cycle has pending slots. `verify` signs that group and runs `testUserFlow` on the booted iPhone 17e.

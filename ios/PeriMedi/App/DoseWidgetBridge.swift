@@ -16,10 +16,25 @@ enum DoseWidgetBridge {
         MarkTodayMedicationTakenRuntime.run = { medicationId in
             try takeFromWidget(medicationId)
         }
+        applyInbox()
         publish()
     }
 
+    static func applyInbox() {
+        let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: DateKeys.todayKey())
+        var failed: [WidgetTakeReceipt] = []
+        for receipt in due {
+            do {
+                _ = try DoseReminderCenter.shared.markMedicationTaken(medicationId: receipt.medicationId)
+            } catch {
+                failed.append(receipt)
+            }
+        }
+        WidgetTakeInbox.store(failed)
+    }
+
     static func takeFromWidget(_ medicationId: String) throws -> MarkMedicationTakenResult {
+        WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
         suppressSnapshot = true
         defer {
             suppressSnapshot = false

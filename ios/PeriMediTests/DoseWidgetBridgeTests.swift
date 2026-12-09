@@ -8,7 +8,13 @@ import PeriMediDomain
 final class DoseWidgetBridgeTests: XCTestCase {
     private nonisolated static let foldSuiteName = "perimedi.widget-bridge"
 
+    override func setUp() {
+        super.setUp()
+        WidgetTakeInbox.store([])
+    }
+
     override func tearDown() {
+        WidgetTakeInbox.store([])
         DoseWidgetSnapshotFile.refuseNextWrite = false
         DoseWidgetBridge.runOffMain = { body in
             DispatchQueue.global(qos: .utility).async(execute: body)
@@ -146,6 +152,59 @@ final class DoseWidgetBridgeTests: XCTestCase {
         DoseWidgetSnapshotFile.refuseNextWrite = true
         XCTAssertEqual(try DoseWidgetBridge.takeFromWidget(medicationId), .taken)
         XCTAssertEqual(hops, 1)
+    }
+
+    func testQueuedWidgetTakeMarksOneDose() throws {
+        let container = try ModelContainer(
+            for: PersistenceController.schema,
+            configurations: [
+                ModelConfiguration(
+                    "widget-bridge-queue",
+                    schema: PersistenceController.schema,
+                    isStoredInMemoryOnly: true,
+                    cloudKitDatabase: .none
+                ),
+            ]
+        )
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: Self.foldSuiteName))
+        defaults.removePersistentDomain(forName: Self.foldSuiteName)
+        let store = Store(container: container, foldDefaults: defaults)
+        let medicationId = "bridge-queue"
+        try store.upsertMedication(
+            Medication(
+                id: medicationId,
+                name: "Estrogen",
+                form: .PILL,
+                doseLabel: "1 mg",
+                createdAt: "t"
+            )
+        )
+        try store.upsertSchedule(
+            Schedule(
+                id: "bridge-queue-schedule",
+                medicationId: medicationId,
+                daysOfWeek: [],
+                timeOfDay: "08:00",
+                times: ["08:00"],
+                active: true,
+                cycleRule: .none
+            )
+        )
+        let reminder = DoseReminderCenter.shared
+        let savedStore = reminder.store
+        reminder.store = store
+        defer { reminder.store = savedStore }
+
+        let day = DateKeys.todayKey()
+        WidgetTakeInbox.store([
+            WidgetTakeReceipt(medicationId: medicationId, day: day),
+            WidgetTakeReceipt(medicationId: medicationId, day: "2000-01-01"),
+        ])
+        DoseWidgetBridge.applyInbox()
+        XCTAssertEqual(store.doseLogs.filter { $0.medicationId == medicationId && $0.status == .taken }.count, 1)
+        DoseWidgetBridge.applyInbox()
+        XCTAssertEqual(store.doseLogs.filter { $0.medicationId == medicationId && $0.status == .taken }.count, 1)
+        XCTAssertTrue(WidgetTakeInbox.load().isEmpty)
     }
 
     #if compiler(>=6.4)

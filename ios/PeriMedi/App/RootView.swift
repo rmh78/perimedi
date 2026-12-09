@@ -107,6 +107,7 @@ struct RootView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            DoseWidgetBridge.applyInbox()
             app.refreshSelectedDay()
             store.refresh()
             DoseReminderCenter.shared.refresh()
