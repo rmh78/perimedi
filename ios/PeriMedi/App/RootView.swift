@@ -173,6 +173,9 @@ struct RootView: View {
             UserDefaults.standard.removeObject(forKey: DoseReminderCenter.masterKey)
             UserDefaults.standard.removeObject(forKey: FollowUpCount.storageKey)
         }
+        #if DEBUG
+        seedUiTestingStore(args)
+        #endif
         if args.contains("-loadSample") {
             try? store.loadSample()
         }
@@ -192,6 +195,15 @@ struct RootView: View {
         if args.contains("-tabMonth") { app.selectedTab = .month }
         if args.contains("-tabMore") { app.selectedTab = .more }
     }
+
+    #if DEBUG
+    private func seedUiTestingStore(_ args: [String]) {
+        guard args.contains("-uiTesting") else { return }
+        guard let raw = ProcessInfo.processInfo.environment["PERIMEDI_UI_SEED"], !raw.isEmpty else { return }
+        guard let payload = try? BackupCodec.decode(Data(raw.utf8)) else { return }
+        try? store.replaceAll(with: payload)
+    }
+    #endif
 
     private func journeyStep(from args: [String]) -> Int? {
         intArg("-journeyStep", from: args)

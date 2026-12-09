@@ -65,6 +65,8 @@ jobs:
         run: python3 .github/scripts/test_main_is_red.py
       - name: UI suite filters
         run: python3 ios/scripts/test_ui_suite.py
+      - name: UI screenshot export
+        run: python3 .github/scripts/test_export_ui_screenshots.py
       - name: UI flow budget
         run: python3 scripts/ui-budget
 
@@ -193,59 +195,7 @@ jobs:
             exit 1
           fi
           xcrun xcresulttool export attachments --path "$src" --output-path "$raw"
-          python3 - << 'PY'
-          import json
-          import sys
-          from pathlib import Path
-
-          raw = Path("ui-screenshots-raw")
-          named = Path("ui-screenshots")
-          manifest = json.loads((raw / "manifest.json").read_text(encoding="utf-8"))
-          expected = [
-              "reminders-off-en",
-              "reminders-2x-en",
-              "reminders-sound-en",
-              "reminders-off-de",
-              "reminders-2x-de",
-              "reminders-sound-de",
-          ]
-          pairs = []
-
-          def walk(node):
-              if isinstance(node, dict):
-                  strings = [value for value in node.values() if isinstance(value, str)]
-                  label = next((item for item in strings if item.startswith("reminders-")), None)
-                  file_name = next(
-                      (
-                          item
-                          for item in strings
-                          if Path(item).name.endswith(".png") and not item.startswith("reminders-")
-                      ),
-                      None,
-                  )
-                  if label and file_name:
-                      pairs.append((label, Path(file_name).name))
-                  for value in node.values():
-                      walk(value)
-              elif isinstance(node, list):
-                  for value in node:
-                      walk(value)
-
-          walk(manifest)
-          missing = []
-          for stem in expected:
-              match = next((file_name for label, file_name in pairs if label.startswith(stem)), None)
-              source = raw / match if match else None
-              if source is None or not source.is_file():
-                  missing.append(stem)
-                  continue
-              target = named / f"{stem}.png"
-              target.write_bytes(source.read_bytes())
-              print(target)
-          if missing:
-              print("missing attachment", ", ".join(missing), file=sys.stderr)
-              sys.exit(1)
-          PY
+          python3 .github/scripts/export_ui_screenshots.py "$raw" "$named"
       - name: Upload UI screenshots
         if: always()
         uses: actions/upload-artifact@v4

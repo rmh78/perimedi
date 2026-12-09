@@ -37,6 +37,25 @@ The system SHALL allow the user to export all app data as a JSON file and import
 - **WHEN** the user imports a valid version-1 backup that has no change-event list
 - **THEN** medications, periods, scores, and other payload fields restore and change events are empty
 
+### Requirement: Import asks before it replaces entries
+After the user picks a valid backup, and before any current entry is written over, the system SHALL show the same inset cream confirm card used for sample data, with Cancel on the left and one primary confirm action on the right. The card SHALL say that all current entries will be replaced. Cancel SHALL leave current entries unchanged. Confirm SHALL replace local data with that backup. An invalid file SHALL show the import failure, SHALL NOT ask, and SHALL NOT change current entries.
+
+#### Scenario: A valid file shows the card before anything is replaced
+- **WHEN** the user picks a valid backup file
+- **THEN** the confirm card appears, says that this cannot be undone, and medications, schedules, dose logs, scores, custom symptoms, periods, and cycle settings are still the current entries
+
+#### Scenario: Cancel keeps current entries
+- **WHEN** the user picks a valid backup and cancels the card
+- **THEN** those current entries stay as they were
+
+#### Scenario: Confirm replaces entries
+- **WHEN** the user confirms the card
+- **THEN** local data is replaced with the imported payload
+
+#### Scenario: An invalid file does not ask
+- **WHEN** the user picks a file that is not a valid version-1 backup
+- **THEN** the import failure is shown, the confirm card does not appear, and current entries stay as they were
+
 ### Requirement: Change events round-trip in backup
 New exports SHALL include the dose/schedule change-event list. Import SHALL restore those events when present. The system SHALL NOT invent change events that were not in the backup or recorded from a medication save.
 
@@ -83,6 +102,10 @@ The system SHALL present backup, sample-load, import, export, and clear-data UI 
 #### Scenario: More backup section in German
 - **WHEN** the active language is German and the user opens the More backup area
 - **THEN** export, import, sample, and clear controls are labeled in German
+
+#### Scenario: Import confirmation in German
+- **WHEN** the active language is German and the user picks a valid backup
+- **THEN** the confirm card is in German and says that all current entries will be replaced and that this cannot be undone
 
 ### Requirement: Backup payload is language-independent
 The system SHALL export and import user data without translating stored field values; language preference MAY be stored separately from clinical domain data and MUST NOT rewrite user text on import.

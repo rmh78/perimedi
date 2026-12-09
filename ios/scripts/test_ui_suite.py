@@ -40,6 +40,7 @@ class UiSuiteTests(unittest.TestCase):
             [
                 "-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow",
                 "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
+                "-only-testing:PeriMediUITests/SampleImportConfirmTests/testImportConfirm",
             ],
         )
 
