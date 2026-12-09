@@ -38,7 +38,7 @@ final class SampleImportConfirmTests: PeriMediUITestCase {
         waitForText("Import abgeschlossen.")
         robot.tap("tab.cycle")
         robot.waitFor(id: imported)
-        robot.waitGone(id: empty)
+        XCTAssertEqual(robot.value(of: empty), "need-period")
     }
 
     private func showConfirm(message: String) {
@@ -69,6 +69,7 @@ final class SampleImportConfirmTests: PeriMediUITestCase {
     private func assertEmpty() {
         robot.tap("tab.cycle")
         robot.waitFor(id: empty)
+        XCTAssertTrue(robot.value(of: empty).contains("need-med"))
         XCTAssertFalse(robot.exists(imported))
     }
 
