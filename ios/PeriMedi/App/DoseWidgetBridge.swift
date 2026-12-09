@@ -1,18 +1,6 @@
 import WidgetKit
 import PeriMediDomain
 
-private func postedWidgetTake(
-    _: CFNotificationCenter?,
-    _: UnsafeMutableRawPointer?,
-    _: CFNotificationName?,
-    _: UnsafeRawPointer?,
-    _: CFDictionary?
-) {
-    Task { @MainActor in
-        DoseWidgetBridge.applyInbox()
-    }
-}
-
 @MainActor
 enum DoseWidgetBridge {
     private static weak var store: Store?
@@ -28,31 +16,11 @@ enum DoseWidgetBridge {
         MarkTodayMedicationTakenRuntime.run = { medicationId in
             try takeFromWidget(medicationId)
         }
-        watchInbox()
         applyInbox()
         publish()
     }
 
-    private static var watchingInbox = false
-    private static var applyingInbox = false
-
-    static func watchInbox() {
-        guard !watchingInbox else { return }
-        watchingInbox = true
-        CFNotificationCenterAddObserver(
-            CFNotificationCenterGetDarwinNotifyCenter(),
-            nil,
-            postedWidgetTake,
-            WidgetTakeInbox.signal,
-            nil,
-            .deliverImmediately
-        )
-    }
-
     static func applyInbox() {
-        guard !applyingInbox else { return }
-        applyingInbox = true
-        defer { applyingInbox = false }
         let due = WidgetTakeHandoff.due(WidgetTakeInbox.load(), on: DateKeys.todayKey())
         var failed: [WidgetTakeReceipt] = []
         for receipt in due {

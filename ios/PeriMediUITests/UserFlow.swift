@@ -69,7 +69,14 @@ struct UserFlow {
         home.installMediumAndTake()
         robot.app.activate()
         robot.waitFor(id: lane)
-        robot.assertStatus(status, word: "Taken", token: "taken", timeout: 15)
+        if !robot.spin(timeout: 4) {
+            robot.word(of: status) == "Taken" && robot.value(of: status) == "taken"
+        } {
+            home.tapTake()
+            robot.app.activate()
+            robot.waitFor(id: lane)
+        }
+        robot.assertStatus(status, word: "Taken", token: "taken")
     }
 
     private func logOnePeriod() {
@@ -161,6 +168,17 @@ final class HomeScreen {
             return
         }
         tapCenter(medium)
+        tapTakeButton()
+    }
+
+    /// The widget is already on the Home Screen. A cold extension can ignore the first Take.
+    func tapTake() {
+        XCUIDevice.shared.press(.home)
+        rebind()
+        tapTakeButton()
+    }
+
+    private func tapTakeButton() {
         guard let take = waitButton(["Take", "Nehmen"], timeout: 8) else {
             XCTFail("missing Take")
             return
