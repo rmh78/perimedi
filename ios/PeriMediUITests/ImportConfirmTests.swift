@@ -1,11 +1,7 @@
 import XCTest
 
 /// Import asks before it replaces entries. Cancel keeps them. Confirm replaces them.
-///
-/// The class name sorts after RequiredJourneyTests. Xcode runs classes in that
-/// order, so testUserFlow stays ahead of this test. That order is a hypothesis
-/// for the widget Take flake, tracked in #203, not a proven fix.
-final class SampleImportConfirmTests: PeriMediUITestCase {
+final class ImportConfirmTests: PeriMediUITestCase {
     private let empty = "cycle.empty.meds"
     private let kept = "cycle.lane.kept-pill"
     private let imported = "cycle.lane.backup-marker"

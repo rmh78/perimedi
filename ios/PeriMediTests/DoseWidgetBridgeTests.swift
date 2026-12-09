@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftData
 import XCTest
 import PeriMediDomain
@@ -146,4 +147,11 @@ final class DoseWidgetBridgeTests: XCTestCase {
         XCTAssertEqual(try DoseWidgetBridge.takeFromWidget(medicationId), .taken)
         XCTAssertEqual(hops, 1)
     }
+
+    #if compiler(>=6.4)
+    func testHomeScreenTakeRunsInTheMainApp() {
+        guard #available(iOS 27, *) else { return }
+        XCTAssertEqual(MarkTodayMedicationTakenIntent.allowedExecutionTargets, .main)
+    }
+    #endif
 }
