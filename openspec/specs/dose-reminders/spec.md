@@ -47,6 +47,20 @@ The system SHALL show a planned dose as taken before removal of that dose’s pe
 ### Requirement: Notification content and actions
 The system SHALL present a reminder whose title is a dose prompt, whose subtitle is the medication name, and whose body names the dose label and planned take time and tells the user to choose Taken after taking it. English title SHALL be “Time for your dose”; German title SHALL be “Zeit für deine Dosis”.
 
+#### Scenario: Notification copy
+- **WHEN** a reminder fires for a medication named Estreva with dose 0.5 mg at 08:00 and the app language is English
+- **THEN** the reminder title is “Time for your dose”, the subtitle is Estreva, and the body is “Take 0.5 mg · planned 08:00. Tap Taken when you’ve taken it.”
+
+### Requirement: Notification body copy
+English body SHALL be “Take {dose} · planned {time}. Tap Taken when you’ve taken it.”; German body SHALL be “Nimm {dose} · geplant {time}. Tippe auf Genommen, wenn erledigt.” The in-app reminder banner SHALL use the same title, medication name, and body. The system notification SHALL offer Taken (first) and Snooze actions. The in-app banner SHALL show Close on the left, Snooze in the middle, and Taken on the right.
+
+#### Scenario: English and German body
+- **WHEN** a reminder fires
+- **THEN** the English body is “Take {dose} · planned {time}. Tap Taken when you’ve taken it.” and the German body is “Nimm {dose} · geplant {time}. Tippe auf Genommen, wenn erledigt.” The in-app banner uses the same title, medication name, and body. The system notification offers Taken first and Snooze. The in-app banner shows Close on the left, Snooze in the middle, and Taken on the right
+
+### Requirement: Banner and notification actions
+Close SHALL dismiss the banner without recording the dose, without snoozing, and without turning reminders off. Taken SHALL record that planned slot as taken. Snooze SHALL schedule one follow-up reminder about ten minutes later for the same slot. Activating the reminder (not an action) SHALL open Cycle on that slot’s date.
+
 #### Scenario: Taken from the banner
 - **WHEN** a reminder fires and the user chooses Taken
 - **THEN** that planned slot is recorded as taken and Cycle shows it as taken
@@ -58,24 +72,6 @@ The system SHALL present a reminder whose title is a dose prompt, whose subtitle
 #### Scenario: Open the day
 - **WHEN** the user activates the reminder banner
 - **THEN** Cycle is shown for that slot’s date
-
-#### Scenario: Notification copy
-- **WHEN** a reminder fires for a medication named Estreva with dose 0.5 mg at 08:00 and the app language is English
-- **THEN** the reminder title is “Time for your dose”, the subtitle is Estreva, and the body is “Take 0.5 mg · planned 08:00. Tap Taken when you’ve taken it.”
-
-### Requirement: Notification body copy
-English body SHALL be “Take {dose} · planned {time}. Tap Taken when you’ve taken it.”; German body SHALL be “Nimm {dose} · geplant {time}. Tippe auf Genommen, wenn erledigt.” The in-app reminder banner SHALL use the same title, medication name, and body. The system notification SHALL offer Taken (first) and Snooze actions. The in-app banner SHALL show Close on the left, Snooze in the middle, and Taken on the right.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** English body SHALL be “Take {dose} · planned {time}. Tap Taken when you’ve taken it.”; German body SHALL be “Nimm {dose} · geplant {time}. Tippe auf Genommen, wenn erledigt.” The in-app reminder banner SHALL use the same title, medication name, and body. The system notification SHALL offer Taken (first) and Snooze actions. The in-app banner SHALL show Close on the left, Snooze in the middle, and Taken on the right.
-
-### Requirement: Banner and notification actions
-Close SHALL dismiss the banner without recording the dose, without snoozing, and without turning reminders off. Taken SHALL record that planned slot as taken. Snooze SHALL schedule one follow-up reminder about ten minutes later for the same slot. Activating the reminder (not an action) SHALL open Cycle on that slot’s date.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Close SHALL dismiss the banner without recording the dose, without snoozing, and without turning reminders off. Taken SHALL record that planned slot as taken. Snooze SHALL schedule one follow-up reminder about ten minutes later for the same slot. Activating the reminder (not an action) SHALL open Cycle on that slot’s date.
 
 ### Requirement: Reminder sound
 The system SHALL let the user choose the reminder sound in More from a small list: the system default notification sound, or one of the short tones bundled with the app. The chosen sound SHALL be used for later reminders on this device. The system SHALL allow the user to preview a bundled tone before it is due.
@@ -103,6 +99,9 @@ The system SHALL ask for notification permission on first launch when the master
 - **WHEN** notification permission is denied and reminders are on
 - **THEN** More shows a short explanation pointing to iOS Settings and does not prompt again on launch
 
+### Requirement: Medication dialog notification line
+The medication dialog SHALL show its notification line only when iOS has denied notifications. It SHALL NOT show that line when permission is undecided, allowed, provisional, ephemeral, or unrecognized. That line SHALL NOT request permission. When the dialog is open and the app returns to the foreground after notifications are allowed, that line SHALL be gone. Scheduling SHALL stay as already specified. Opening the dialog SHALL NOT turn the app Reminders switch on or off.
+
 #### Scenario: No notification line unless iOS denied
 - **WHEN** the user opens the medication dialog and iOS has not denied notifications
 - **THEN** the dialog does not show its notification line and does not request permission
@@ -115,23 +114,12 @@ The system SHALL ask for notification permission on first launch when the master
 - **WHEN** the user opens the medication dialog
 - **THEN** opening it does not turn the app Reminders switch on or off, and scheduling stays as already specified
 
-#### Scenario: Turn on uses the More switch path
-- **WHEN** the user chooses Turn on under the medication reminder switch
-- **THEN** app reminders turn on, the permission request follows the same rule as turning the More switch on, and Cancel does not turn them back off
-
-### Requirement: Medication dialog notification line
-The medication dialog SHALL show its notification line only when iOS has denied notifications. It SHALL NOT show that line when permission is undecided, allowed, provisional, ephemeral, or unrecognized. That line SHALL NOT request permission. When the dialog is open and the app returns to the foreground after notifications are allowed, that line SHALL be gone. Scheduling SHALL stay as already specified. Opening the dialog SHALL NOT turn the app Reminders switch on or off.
-
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The medication dialog SHALL show its notification line only when iOS has denied notifications. It SHALL NOT show that line when permission is undecided, allowed, provisional, ephemeral, or unrecognized. That line SHALL NOT request permission. When the dialog is open and the app returns to the foreground after notifications are allowed, that line SHALL be gone. Scheduling SHALL stay as already specified. Opening the dialog SHALL NOT turn the app Reminders switch on or off.
-
 ### Requirement: Turn on from the medication switch
 Turn on under the medication reminder switch SHALL turn app reminders on through the same path as More, including the permission request when permission is still undecided. Cancel SHALL NOT turn them back off. Instrumented UI tests SHALL NOT present the system permission dialog. They MAY fire the next pending reminder through a test launch flag and mark it Taken on a reminder card without asserting the system banner.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Turn on under the medication reminder switch SHALL turn app reminders on through the same path as More, including the permission request when permission is still undecided. Cancel SHALL NOT turn them back off. Instrumented UI tests SHALL NOT present the system permission dialog. They MAY fire the next pending reminder through a test launch flag and mark it Taken on a reminder card without asserting the system banner.
+#### Scenario: Turn on uses the More switch path
+- **WHEN** the user chooses Turn on under the medication reminder switch
+- **THEN** app reminders turn on, the permission request follows the same rule as turning the More switch on, and Cancel does not turn them back off
 
 ### Requirement: Opt-in extra reminders
 The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed planned dose. The default SHALL be Off. The choice SHALL stay on this device and SHALL NOT be part of the backup. The control SHALL stay visible when the master reminders switch is off. While that switch is off, the control SHALL be dimmed and SHALL NOT accept a change. It SHALL have no effect until that switch is on and notification permission allows scheduling.
@@ -143,10 +131,6 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 #### Scenario: Off
 - **WHEN** the user leaves extra reminders Off
 - **THEN** the system schedules one planned reminder for a pending slot, and manual Snooze still schedules only one reminder about ten minutes later
-
-#### Scenario: Two or three extras
-- **WHEN** the user chooses 2 or 3
-- **THEN** the system schedules that many extra reminders 10 minutes apart, the first 10 minutes after the planned time
 
 #### Scenario: Taken, Snooze, or no longer pending
 - **WHEN** the user marks the slot taken from the notification, the in-app banner, Cycle, or the Home Screen widget, chooses Snooze, or the slot is no longer pending
@@ -167,13 +151,13 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 ### Requirement: Extra reminder copy and timing
 Each extra reminder SHALL use the same title, medication name, body, Taken action, and Snooze action as the planned reminder. The body SHALL still name the planned take time. Extra reminder k SHALL fire at the planned time plus k times 10 minutes. The system SHALL omit a step whose time is already past and SHALL NOT move later steps earlier. The system SHALL NOT schedule more than the chosen count, and SHALL NOT schedule another extra after that count.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Each extra reminder SHALL use the same title, medication name, body, Taken action, and Snooze action as the planned reminder. The body SHALL still name the planned take time. Extra reminder k SHALL fire at the planned time plus k times 10 minutes. The system SHALL omit a step whose time is already past and SHALL NOT move later steps earlier. The system SHALL NOT schedule more than the chosen count, and SHALL NOT schedule another extra after that count.
+#### Scenario: Two or three extras
+- **WHEN** the user chooses 2 or 3
+- **THEN** the system schedules that many extra reminders 10 minutes apart, the first 10 minutes after the planned time
 
 ### Requirement: Extras stop at the chosen count
 At most the four soonest pending slots that are not stopped and still have a future extra reminder SHALL receive every remaining step. Other pending slots SHALL receive only the planned reminder. When 2 or 3 is selected and more planned reminders are pending than fit alongside those extras, the later planned reminders are not scheduled. Off SHALL schedule the same planned reminders as before this choice existed, one per pending slot.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** At most the four soonest pending slots that are not stopped and still have a future extra reminder SHALL receive every remaining step. Other pending slots SHALL receive only the planned reminder. When 2 or 3 is selected and more planned reminders are pending than fit alongside those extras, the later planned reminders are not scheduled. Off SHALL schedule the same planned reminders as before this choice existed, one per pending slot.
+#### Scenario: Four soonest slots get the extras
+- **WHEN** more planned reminders are pending than fit alongside 2 or 3 extra reminders
+- **THEN** at most the four soonest pending slots that are not stopped and still have a future extra reminder receive every remaining step, other pending slots receive only the planned reminder, and the later planned reminders are not scheduled. Off schedules the same planned reminders as before this choice existed, one per pending slot

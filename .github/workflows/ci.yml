@@ -75,6 +75,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Active OpenSpec change deltas are in main specs
         run: python3 ios/scripts/check-openspec-sync.py
+      - name: Strict OpenSpec validate
+        run: |
+          npm install --no-save --prefix /tmp/openspec @fission-ai/openspec@2.3.0
+          /tmp/openspec/node_modules/.bin/openspec --version
+          OPENSPEC_TELEMETRY=0 /tmp/openspec/node_modules/.bin/openspec validate --specs --strict
 
   domain:
     if: (github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && (github.event.inputs.force_red == true || github.event.inputs.force_red == 'true')))) && (github.event.inputs.check_sha == '' || github.event.inputs.check_sha == null)

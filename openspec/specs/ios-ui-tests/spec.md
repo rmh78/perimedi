@@ -43,21 +43,9 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 - **WHEN** the flow saves an everyday medication named Estrogen at 1 mg by typing the name and the dose
 - **THEN** Cycle shows one lane for that name
 
-#### Scenario: Taken on Cycle
-- **WHEN** the flow taps that lane while the dose is still to take
-- **THEN** the status word is Taken and the token is taken, and the flow puts the dose back so the word is Not taken and the token is not-taken before the Home Screen Take
-
-#### Scenario: One period and one symptom
-- **WHEN** the flow saves the new period card as it opens and logs one hot-flush score
-- **THEN** the period starts on the selected day with the card’s flow, the end stays empty, and the hot-flush chip is on Cycle
-
 #### Scenario: Month, Trends, and the visit preview
 - **WHEN** the flow opens Month, then Trends, then More
 - **THEN** today’s month cell is identifiable, Choose Symptoms turns the scored symptom off and the chart drops that point, Back from the visit preview returns the cycle picker, and the flow does not activate Share or load sample
-
-#### Scenario: One widget Take
-- **WHEN** the flow turns the app icon into a medium widget and taps Take once
-- **THEN** the widget is for the device’s current day, and after the flow returns to the app the status word is Taken and the token is taken
 
 #### Scenario: Seeded launch is not this proof
 - **WHEN** the flow runs
@@ -67,30 +55,30 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 - **WHEN** a pull-request verification starts from a cleared store
 - **THEN** it runs this flow and does not switch language or rewrite the catalog
 
-#### Scenario: German chrome is the string table
-- **WHEN** verification checks product strings
-- **THEN** each English string has a non-empty German value, each German string has an English value, and verification does not launch a second Simulator pass to read German chrome
-
 ### Requirement: Flow marks a dose and logs a period and symptom
-It SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.
+The English flow SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** It SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.
+#### Scenario: Taken on Cycle
+- **WHEN** the flow taps that lane while the dose is still to take
+- **THEN** the status word is Taken and the token is taken, and the flow puts the dose back so the word is Not taken and the token is not-taken before the Home Screen Take
+
+#### Scenario: One period and one symptom
+- **WHEN** the flow saves the new period card as it opens and logs one hot-flush score
+- **THEN** the period starts on the selected day with the card’s flow, the end stays empty, and the hot-flush chip is on Cycle
 
 ### Requirement: Flow opens the visit preview and the widget
-It SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
+The English flow SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** It SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
+#### Scenario: One widget Take
+- **WHEN** the flow turns the app icon into a medium widget and taps Take once
+- **THEN** the widget is for the device’s current day, and after the flow returns to the app the status word is Taken and the token is taken
 
 ### Requirement: German chrome uses the string table
 German product chrome SHALL be checked by requiring every English product string to have a non-empty German value and every German product string to have an English value. That check SHALL NOT launch a Simulator.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** German product chrome SHALL be checked by requiring every English product string to have a non-empty German value and every German product string to have an English value. That check SHALL NOT launch a Simulator.
+#### Scenario: German chrome is the string table
+- **WHEN** verification checks product strings
+- **THEN** each English string has a non-empty German value, each German string has an English value, and verification does not launch a second Simulator pass to read German chrome
 
 ### Requirement: Screenshots are evidence, not the gate
 A failed instrumented step SHALL retain a screenshot (or equivalent visual attachment) for a human. Passing SHALL be determined by UI-element and state assertions, not by pixel comparison against a reference image.
@@ -121,30 +109,30 @@ A dedicated catalog capture SHALL write a small committed catalog of English Sim
 ### Requirement: Catalog capture visits English screens
 The capture SHALL navigate the English destinations in a small number of English launches (tabs and Cycle sheet actions) rather than launching once per picture. It MAY switch to German only long enough to write those two pictures, then return to English, and SHALL NOT switch language for any other catalog picture. The largest-text More picture SHALL be an expected catalog file written by that same capture.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The capture SHALL navigate the English destinations in a small number of English launches (tabs and Cycle sheet actions) rather than launching once per picture. It MAY switch to German only long enough to write those two pictures, then return to English, and SHALL NOT switch language for any other catalog picture. The largest-text More picture SHALL be an expected catalog file written by that same capture.
+#### Scenario: English launches, then two German pictures
+- **WHEN** catalog capture writes the English screens
+- **THEN** it navigates the English destinations in a small number of English launches, tabs and Cycle sheet actions, rather than launching once per picture. It switches to German only long enough to write those two pictures, then returns to English, and does not switch language for any other catalog picture. The largest-text More picture is an expected catalog file written by that same capture
 
 ### Requirement: Catalog includes taken and not-taken pictures
 The catalog SHALL also include a Cycle picture of a dose marked taken, a Cycle picture of that dose put back, a Trends picture after a selected series is turned off, and a visit preview that shows Back. The expected catalog file is the list of those names. Sample data and Trends fixtures MAY seed catalog pictures; they SHALL NOT be the first-use proof.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The catalog SHALL also include a Cycle picture of a dose marked taken, a Cycle picture of that dose put back, a Trends picture after a selected series is turned off, and a visit preview that shows Back. The expected catalog file is the list of those names. Sample data and Trends fixtures MAY seed catalog pictures; they SHALL NOT be the first-use proof.
+#### Scenario: Taken, put back, Trends off, and Back
+- **WHEN** the catalog list is checked
+- **THEN** it includes a Cycle picture of a dose marked taken, a Cycle picture of that dose put back, a Trends picture after a selected series is turned off, and a visit preview that shows Back. Sample data and Trends fixtures may seed catalog pictures and are not the first-use proof
 
 ### Requirement: A missing catalog picture fails verification
 Verification SHALL fail if an expected catalog picture is missing from the committed files, including those German pictures, the largest-text More picture, and the two medium-widget pictures taken around Take. Verification SHALL NOT fail because pixels differ from a previous capture. Visual review SHALL use those committed pictures (the pull-request file diff), not a gallery of images pasted into pull-request comments. A pull-request run SHALL NOT rewrite the catalog pictures.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Verification SHALL fail if an expected catalog picture is missing from the committed files, including those German pictures, the largest-text More picture, and the two medium-widget pictures taken around Take. Verification SHALL NOT fail because pixels differ from a previous capture. Visual review SHALL use those committed pictures (the pull-request file diff), not a gallery of images pasted into pull-request comments. A pull-request run SHALL NOT rewrite the catalog pictures.
+#### Scenario: Missing file fails, pixel drift does not
+- **WHEN** an expected catalog picture is missing from the committed files, including a German picture, the largest-text More picture, or a medium-widget picture taken around Take
+- **THEN** verification fails. Verification does not fail because pixels differ from a previous capture. Visual review uses those committed pictures, the pull-request file diff, and does not use a gallery of images pasted into pull-request comments. A pull-request run does not rewrite the catalog pictures
 
 ### Requirement: Full verification writes the catalog
 A full verification, including the nightly run, SHALL rewrite the catalog pictures unless catalog capture is turned off. The two medium-widget pictures stay committed files. The user flow does not rewrite them. Verification SHALL still fail when a committed catalog file is missing.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** A full verification, including the nightly run, SHALL rewrite the catalog pictures unless catalog capture is turned off. The two medium-widget pictures stay committed files. The user flow does not rewrite them. Verification SHALL still fail when a committed catalog file is missing.
+#### Scenario: Nightly rewrites the catalog
+- **WHEN** a full verification runs, including the nightly run, and catalog capture is not turned off
+- **THEN** it rewrites the catalog pictures. The two medium-widget pictures stay committed files. The user flow does not rewrite them. Verification still fails when a committed catalog file is missing
 
 ### Requirement: Visit share control is identifiable
 The More visit PDF action SHALL expose a language-independent accessibility identifier. The user flow SHALL wait for that control. Catalog pictures of More SHALL include the visit entry. Verification SHALL NOT paste screenshot galleries into pull-request comments.

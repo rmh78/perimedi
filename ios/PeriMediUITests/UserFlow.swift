@@ -166,6 +166,10 @@ final class HomeScreen {
             return
         }
         tapCenter(take)
+        guard waitUntilTakeStaysGone(seconds: 2.5, timeout: 8) else {
+            XCTFail("widget Take did not settle")
+            return
+        }
     }
 
     func restoreIcon() {
@@ -253,5 +257,31 @@ final class HomeScreen {
 
     private func tapCenter(_ element: XCUIElement) {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    /// The check hides Take for two seconds, then the row leaves.
+    /// A shorter gap is only the press. The dose is stored before the check ends.
+    private func waitUntilTakeStaysGone(seconds settled: TimeInterval, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        var goneSince: Date?
+        while Date() < deadline {
+            if takeButtonVisible() {
+                goneSince = nil
+            } else if let since = goneSince {
+                if Date().timeIntervalSince(since) >= settled { return true }
+            } else {
+                goneSince = Date()
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        return false
+    }
+
+    private func takeButtonVisible() -> Bool {
+        for label in ["Take", "Nehmen"] {
+            let button = springboard.buttons[label]
+            if button.exists, button.frame.width > 8 { return true }
+        }
+        return false
     }
 }

@@ -152,7 +152,7 @@ Simulator signing does not require a paid team. Add an Apple ID in Xcode → Acc
 
 ## Pull requests
 
-Do not merge; open the PR and stop. Product Owner merges after the four bot reviews.
+Do not merge; open the PR and stop. Product Owner merges after the PeriMedi Reviewer review.
 Merge also requires independent critical product acceptance and green required CI.
 
 When you create or edit a PR body (gh pr create, gh pr edit, or a correction push), keep these two sentences verbatim at the end; append them if missing.

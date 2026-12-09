@@ -13,16 +13,12 @@ The system SHALL compare **this cycle so far** with the **same cycle days of the
 - **WHEN** today is cycle day 11 of the current logged cycle and a previous logged cycle exists
 - **THEN** the comparison uses days 1–11 of this cycle against days 1–11 of the previous cycle
 
-#### Scenario: No rolling week
-- **WHEN** the user has scores in the last seven calendar days that fall on unmatched cycle days
-- **THEN** those unmatched days are not treated as the comparison windows
-
 ### Requirement: No rolling week window
 The system SHALL NOT use a rolling calendar-day window (for example the last 7 days) for this comparison. Predicted period starts SHALL NOT define comparison cycles.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** The system SHALL NOT use a rolling calendar-day window (for example the last 7 days) for this comparison. Predicted period starts SHALL NOT define comparison cycles.
+#### Scenario: No rolling week
+- **WHEN** the user has scores in the last seven calendar days that fall on unmatched cycle days
+- **THEN** those unmatched days are not treated as the comparison windows
 
 ### Requirement: Effect sentence on Cycle
 The system SHALL show one Effect sentence on the Cycle screen. The sentence SHALL use only symptom ids, catalog or custom, that have at least one score in both comparison windows. Missing ids and missing days SHALL NOT be treated as 0. Higher severity SHALL mean worse. Copy SHALL be English and German according to the active language. The sentence SHALL NOT recommend changing a dose or otherwise give medical advice.
@@ -80,6 +76,6 @@ When the user saves a medication and the default dose label or the primary sched
 ### Requirement: Change event fields
 Each event SHALL record medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date SHALL be the save day unless the user chose another date on that save. Changing a value and later changing it back SHALL write two events.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Each event SHALL record medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date SHALL be the save day unless the user chose another date on that save. Changing a value and later changing it back SHALL write two events.
+#### Scenario: Saved change records both values
+- **WHEN** the user saves a dose or schedule change and chooses an effective date, then later changes that value back
+- **THEN** each event records the medication id, name snapshot, field (`dose` or `schedule`), previous value, new value, effective date, and logged-at time. The effective date is the save day unless the user chose another date on that save. The two saves write two events

@@ -20,9 +20,9 @@ The system SHALL show the selected calendar date, period status (logged, predict
 ### Requirement: Symptom chips
 Symptom chips SHALL use the lightning-bolt color and mark, SHALL show logged scores as compact values (short name and the matching strength word), SHALL open the symptom sheet, and SHALL NOT delete a score.
 
-#### Scenario: Stated behavior
-- **WHEN** the case this requirement names occurs
-- **THEN** Symptom chips SHALL use the lightning-bolt color and mark, SHALL show logged scores as compact values (short name and the matching strength word), SHALL open the symptom sheet, and SHALL NOT delete a score.
+#### Scenario: Score chip opens the sheet
+- **WHEN** the selected day has a logged score and the user activates that symptom chip
+- **THEN** the chip uses the lightning-bolt color and mark, shows the short name and the matching strength word, opens the symptom sheet, and does not delete the score
 
 ### Requirement: Day primary actions
 The system SHALL provide add-medication, cycle-settings, and add-symptom actions on the Cycle header when the corresponding capabilities are available.
