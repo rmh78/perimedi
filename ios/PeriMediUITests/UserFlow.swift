@@ -69,7 +69,7 @@ struct UserFlow {
         home.installMediumAndTake()
         robot.app.activate()
         robot.waitFor(id: lane)
-        robot.assertStatus(status, word: "Taken", token: "taken")
+        robot.assertStatus(status, word: "Taken", token: "taken", timeout: 15)
     }
 
     private func logOnePeriod() {

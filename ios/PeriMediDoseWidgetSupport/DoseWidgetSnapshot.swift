@@ -86,6 +86,7 @@ enum DoseWidgetSnapshotFile {
 
 enum WidgetTakeInbox {
     private static let key = "widget-take-inbox"
+    static let signal = "app.perimedi.ios.widget-take" as CFString
 
     static func load() -> [WidgetTakeReceipt] {
         guard
@@ -109,9 +110,15 @@ enum WidgetTakeInbox {
         let receipt = WidgetTakeReceipt(medicationId: medicationId, day: day)
         store(WidgetTakeHandoff.enqueue(receipt, into: load()))
         let snapshot = DoseWidgetSnapshotFile.read()
-        guard snapshot.date == day, let updated = snapshot.markingTaken(medicationId: medicationId, at: now) else {
-            return
+        if snapshot.date == day, let updated = snapshot.markingTaken(medicationId: medicationId, at: now) {
+            _ = DoseWidgetSnapshotFile.storeSnapshot(updated)
         }
-        _ = DoseWidgetSnapshotFile.storeSnapshot(updated)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(signal),
+            nil,
+            nil,
+            true
+        )
     }
 }

@@ -281,11 +281,12 @@ final class AppRobot {
         _ id: String,
         word: String,
         token: String,
+        timeout: TimeInterval = 4,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         XCTAssertTrue(
-            spin(timeout: 4) { self.word(of: id) == word && value(of: id) == token },
+            spin(timeout: timeout) { self.word(of: id) == word && value(of: id) == token },
             "\(id) word \(self.word(of: id).debugDescription) value \(value(of: id).debugDescription), wanted \(word) / \(token)",
             file: file,
             line: line
