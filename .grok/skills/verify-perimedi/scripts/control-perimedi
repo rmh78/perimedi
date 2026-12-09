@@ -859,7 +859,14 @@ cmd_verify() {
   fi
   mark "suite filter"
   local suite_out=""
-  suite_out="$(python3 "$ROOT/ios/scripts/ui_suite.py" "$suite")"
+  if [[ -n "${PERIMEDI_TEST_ITERATIONS:-}" ]]; then
+    echo "control-perimedi: testUserFlow x${PERIMEDI_TEST_ITERATIONS}"
+    suite_out="-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow"
+    xcode_args+=(-test-iterations "$PERIMEDI_TEST_ITERATIONS")
+    xcode_args+=(-test-repetition-relaunch-enabled YES)
+  else
+    suite_out="$(python3 "$ROOT/ios/scripts/ui_suite.py" "$suite")"
+  fi
   mark "suite filter done"
   if [[ -n "$suite_out" ]]; then
     local word
