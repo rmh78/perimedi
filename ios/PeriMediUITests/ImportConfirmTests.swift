@@ -1,7 +1,7 @@
 import XCTest
 
 /// Import asks before it replaces entries. Cancel keeps them. Confirm replaces them.
-final class ImportConfirmTests: PeriMediUITestCase {
+final class SampleImportConfirmTests: PeriMediUITestCase {
     private let kept = "cycle.lane.estradiol-gel"
     private let imported = "cycle.lane.backup-marker"
     private let english = "Replace all current entries with this backup?"
