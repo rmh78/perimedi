@@ -386,9 +386,21 @@ def main() -> int:
             )
 
     dialog = DIALOG.read_text(encoding="utf-8")
-    if "TT.MM.JJJJ" not in dialog:
+    if 'app.t("common.dateEmpty")' not in dialog:
         failed = True
-        print(f"{DIALOG.relative_to(ROOT)}: missing TT.MM.JJJJ", file=sys.stderr)
+        print(
+            f"{DIALOG.relative_to(ROOT)}: empty date must use app.t(\"common.dateEmpty\")",
+            file=sys.stderr,
+        )
+    en_empty = maps[L10N]["en"].get("common.dateEmpty")
+    de_empty = maps[L10N]["de"].get("common.dateEmpty")
+    if en_empty != "Optional" or de_empty != "TT.MM.JJJJ":
+        failed = True
+        print(
+            f"{L10N.relative_to(ROOT)} common.dateEmpty is en {en_empty!r} de {de_empty!r},"
+            " wanted Optional and TT.MM.JJJJ",
+            file=sys.stderr,
+        )
 
     period = PERIOD.read_text(encoding="utf-8")
     date_copy = ROOT / "ios/Sources/PeriMediDomain/DateCopy.swift"

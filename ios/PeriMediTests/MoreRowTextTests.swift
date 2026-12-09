@@ -78,6 +78,27 @@ final class MoreRowTextTests: XCTestCase {
         XCTAssertFalse(narrower.contains { $0.contains("-") }, narrower.joined(separator: " | "))
     }
 
+    func testReminderHelperAndEmptyDateCopy() {
+        XCTAssertEqual(L10n.en["common.dateEmpty"], "Optional")
+        XCTAssertEqual(L10n.de["common.dateEmpty"], "TT.MM.JJJJ")
+        XCTAssertNil(L10n.en["more.reminderFollowUpsBody.off"])
+        XCTAssertNil(L10n.de["more.reminderFollowUpsBody.off"])
+        let enCount = L10n.en["more.reminderFollowUpsBody.count"] ?? ""
+        let deCount = L10n.de["more.reminderFollowUpsBody.count"] ?? ""
+        XCTAssertEqual(
+            enCount,
+            "{{count}} more reminders, 10\u{00A0}minutes apart. They stop if you tap Taken or Snooze 10 min."
+        )
+        XCTAssertEqual(
+            deCount,
+            "{{count}} weitere Erinnerungen im Abstand von 10\u{00A0}Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst."
+        )
+        XCTAssertFalse(enCount.contains("10 minutes"))
+        XCTAssertFalse(deCount.contains("10 Minuten"))
+        XCTAssertEqual(L10n.en["more.reminderSoundPreview"], "Play sound")
+        XCTAssertEqual(L10n.de["more.reminderSoundPreview"], "Ton abspielen")
+    }
+
     func testVisitTitleStaysOneLineWhenTheWordFits() {
         let word = VisitStrings.de["more.visitTitle"] ?? ""
         XCTAssertEqual(word, "Besuchszusammenfassung")

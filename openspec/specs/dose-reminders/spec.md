@@ -84,6 +84,21 @@ The system SHALL let the user choose the reminder sound in More from a small lis
 - **WHEN** the user previews a reminder sound
 - **THEN** that tone plays immediately without logging a dose
 
+### Requirement: Sound plays when chosen
+Selecting a sound in the More menu SHALL play that sound once, including the system default, and SHALL NOT log a dose. The preview SHALL mix with audio that is already playing and SHALL NOT pause it. The speaker control SHALL remain and SHALL play the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
+
+#### Scenario: Preview on selection
+- **WHEN** the user selects a reminder sound in the menu, including the system default
+- **THEN** that sound plays once immediately, no dose is logged, and audio that was already playing keeps playing
+
+#### Scenario: Replay from the speaker
+- **WHEN** the user taps the speaker control
+- **THEN** the selected sound plays again, and the control’s accessible name is “Play sound” in English and “Ton abspielen” in German
+
+#### Scenario: Sound while reminders are off
+- **WHEN** the master reminders switch is off
+- **THEN** the sound menu still accepts a choice and plays that preview
+
 ### Requirement: Permission
 The system SHALL ask for notification permission on first launch when the master reminders switch is on (the default) and permission has not yet been decided, and again when the user turns reminders on (master switch or saving a medication with reminders enabled) if permission is still undecided. The system SHALL NOT repeatedly prompt after the user denies. When permission is denied and the master switch is on, More SHALL explain that reminders need notification access in iOS Settings.
 
@@ -147,6 +162,29 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 #### Scenario: Permission denied
 - **WHEN** notification permission is denied
 - **THEN** denied permission adds no other alert
+
+### Requirement: Extra reminder helper
+When extra reminders are Off, Remind me again SHALL show no helper. When the choice is 2 or 3, the helper SHALL say that many more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze 10 min. The space between 10 and minutes, and between 10 and Minuten, SHALL be a non-breaking space.
+
+#### Scenario: Off shows no helper
+- **WHEN** extra reminders are Off
+- **THEN** Remind me again shows the pills and no helper sentence
+
+#### Scenario: Two helpers
+- **WHEN** the user selects 2 and the language is English
+- **THEN** the helper is “2 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze 10 min.” with a non-breaking space between 10 and minutes
+
+#### Scenario: Two helpers in German
+- **WHEN** the user selects 2 and the language is German
+- **THEN** the helper is “2 weitere Erinnerungen im Abstand von 10 Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.” with a non-breaking space between 10 and Minuten
+
+#### Scenario: Three helpers
+- **WHEN** the user selects 3 and the language is English
+- **THEN** the helper is “3 more reminders, 10 minutes apart. They stop if you tap Taken or Snooze 10 min.” with a non-breaking space between 10 and minutes
+
+#### Scenario: Three helpers in German
+- **WHEN** the user selects 3 and the language is German
+- **THEN** the helper is “3 weitere Erinnerungen im Abstand von 10 Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.” with a non-breaking space between 10 and Minuten
 
 ### Requirement: Extra reminder copy and timing
 Each extra reminder SHALL use the same title, medication name, body, Taken action, and Snooze action as the planned reminder. The body SHALL still name the planned take time. Extra reminder k SHALL fire at the planned time plus k times 10 minutes. The system SHALL omit a step whose time is already past and SHALL NOT move later steps earlier. The system SHALL NOT schedule more than the chosen count, and SHALL NOT schedule another extra after that count.

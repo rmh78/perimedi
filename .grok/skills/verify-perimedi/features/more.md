@@ -6,8 +6,8 @@ Settings: language, reminders, doctor-visit PDF, backup, privacy policy link.
 
 - Language (en / de) — `more.lang.en` / `more.lang.de`
 - Master reminders toggle
-- Reminder sound picker + preview (`more.reminderSoundPreview`)
-- Extra reminders Off / 2× / 3× (`more.reminderFollowUps`). Three pills. Default Off. Title is Remind me again (German: Nochmal erinnern). Helper: up to 2 or 3 more reminders, 10 minutes apart, until the dose is marked taken. The row stays visible. While the master switch is off, the row is dimmed and disabled.
+- Reminder sound picker + preview (`more.reminderSoundPreview`). Choosing a sound in the menu plays it once and mixes with audio that is already playing. The speaker plays it again the same way. Its accessible name is Play sound (German: Ton abspielen). The menu stays usable while the Reminders switch is off.
+- Extra reminders Off / 2× / 3× (`more.reminderFollowUps`). Three pills. Default Off. Title is Remind me again (German: Nochmal erinnern). Off shows no helper. 2× or 3×: that many more reminders, 10 minutes apart, and they stop if the user taps Taken or Snooze 10 min (German names Genommen and 10 Min. später). The number and the unit stay on one line. The row stays visible. While the master switch is off, the row is dimmed and disabled.
 - Doctor visit PDF — View PDF opens a cycle picker, then an in-app preview (see [doctor-visit.md](doctor-visit.md))
 - Backup: sample, export, import, clear (see [backup.md](backup.md))
 - Denied-notifications settings row (`more.remindersSettings`)
@@ -25,8 +25,8 @@ Bottom bar → More.
 | English language pill | `more.lang.en` | The user flow does not wait for it. Catalog taps it after the German More picture. |
 | German language pill | `more.lang.de` | The user flow does not tap it. Catalog writes `more-sample-de.png`. |
 | Reminders master switch | `more.reminders` | Toggle. On by default (`DoseReminderCenter.masterKey`). Catalog waits for it before the More picture. The user flow does not wait for it. |
-| Reminder sound menu | `more.reminderSound` | Picker. The user flow does not wait for it. |
-| Reminder sound preview | `more.reminderSoundPreview` | Speaker button. The user flow does not tap it. |
+| Reminder sound menu | `more.reminderSound` | Picker. Selecting a sound plays it once. The user flow does not wait for it. It stays enabled when the master switch is off. `testReminderCard` opens the menu and does not tap a sound. |
+| Reminder sound preview | `more.reminderSoundPreview` | Speaker button. Accessible name Play sound (German: Ton abspielen). Plays the selected sound again. The user flow does not tap it. |
 | Extra reminders | `more.reminderFollowUps` | Pill row (Off, 2×, 3×) on a container. Stays on screen when the master switch is off, dimmed and disabled so it does not accept a change. The user flow does not tap these pills. |
 | Open Settings (denied) | `more.remindersSettings` | Only visible when `notifyDenied`. Do not tap it. It opens iOS Settings. |
 | Privacy Policy | `more.privacyPolicy` | Opens the published privacy page in Safari. The user flow does not wait for it. |
@@ -34,6 +34,8 @@ Bottom bar → More.
 | Backup rows | `more.sample` / `more.export` / `more.import` / `more.clear` | See [backup.md](backup.md). |
 
 `testUserFlow` opens More after Trends, scrolls to `more.sharePdf`, continues to the preview, waits for `visit.pdf.share`, taps `visit.pdf.back`, sees `visit.range`, then closes so `visit.range` is gone. It does not switch language, wait for `more.lang.en`, tap reminder controls, tap Share, or wait for `more.sample`. German nav strings stay `check-l10n-layout.py`. Catalog waits for `more.reminders` before the More picture and for `more.sample` after its preview closes.
+
+`testReminderCard` launches English, then German. Each launch opens More, scrolls to Reminders, and keeps three screenshots: the card with Off and no helper, the card with 2×, and the open sound menu. Names are `reminders-off-en`, `reminders-2x-en`, `reminders-sound-en`, and the same three with `-de`. It does not tap a sound and does not assert playback. A pull request runs it beside `testUserFlow`. The `ui` job exports those attachments as the `ui-screenshots` artifact.
 
 Language pills call `LocaleController`. Preference is `AppStorage` `perimedi.locale`. Default German if device preferred languages include German. The user flow forces English with `-en` and does not switch. The whole More tab box is tappable, not only the ellipsis or the word More.
 

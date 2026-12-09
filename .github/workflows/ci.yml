@@ -178,6 +178,82 @@ jobs:
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
           PERIMEDI_UI_SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
         run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
+      - name: Export UI screenshots
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          src="ios/DerivedData/PeriMedi.xcresult"
+          raw="ui-screenshots-raw"
+          named="ui-screenshots"
+          rm -rf "$raw" "$named"
+          mkdir -p "$named"
+          if [[ ! -d "$src" ]]; then
+            echo "no xcresult at $src"
+            exit 1
+          fi
+          xcrun xcresulttool export attachments --path "$src" --output-path "$raw"
+          python3 - << 'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          raw = Path("ui-screenshots-raw")
+          named = Path("ui-screenshots")
+          manifest = json.loads((raw / "manifest.json").read_text(encoding="utf-8"))
+          expected = [
+              "reminders-off-en",
+              "reminders-2x-en",
+              "reminders-sound-en",
+              "reminders-off-de",
+              "reminders-2x-de",
+              "reminders-sound-de",
+          ]
+          pairs = []
+
+          def walk(node):
+              if isinstance(node, dict):
+                  strings = [value for value in node.values() if isinstance(value, str)]
+                  label = next((item for item in strings if item.startswith("reminders-")), None)
+                  file_name = next(
+                      (
+                          item
+                          for item in strings
+                          if Path(item).name.endswith(".png") and not item.startswith("reminders-")
+                      ),
+                      None,
+                  )
+                  if label and file_name:
+                      pairs.append((label, Path(file_name).name))
+                  for value in node.values():
+                      walk(value)
+              elif isinstance(node, list):
+                  for value in node:
+                      walk(value)
+
+          walk(manifest)
+          missing = []
+          for stem in expected:
+              match = next((file_name for label, file_name in pairs if label.startswith(stem)), None)
+              source = raw / match if match else None
+              if source is None or not source.is_file():
+                  missing.append(stem)
+                  continue
+              target = named / f"{stem}.png"
+              target.write_bytes(source.read_bytes())
+              print(target)
+          if missing:
+              print("missing attachment", ", ".join(missing), file=sys.stderr)
+              sys.exit(1)
+          PY
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: ui-screenshots
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload xcresult on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -39,6 +39,7 @@ class UiSuiteTests(unittest.TestCase):
             ui_suite.args("smoke"),
             [
                 "-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow",
+                "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
             ],
         )
 
