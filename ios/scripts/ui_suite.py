@@ -9,6 +9,7 @@ SUITES = {
     "smoke": [
         "-only-testing:PeriMediUITests/RequiredJourneyTests/testUserFlow",
         "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
+        "-only-testing:PeriMediUITests/ImportConfirmTests/testImportConfirm",
     ],
     "full": [],
 }

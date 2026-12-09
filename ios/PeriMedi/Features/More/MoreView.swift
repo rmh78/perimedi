@@ -238,7 +238,11 @@ struct MoreView: View {
                         }
                         divider
                         backupRow(title: app.t("more.importTitle"), body: app.t("more.importBody"), label: app.t("more.importLabel"), identifier: A11yID.moreImport) {
-                            showImporter = true
+                            if let data = uiTestingImportData() {
+                                stageImport(data)
+                            } else {
+                                showImporter = true
+                            }
                         }
                         divider
                         backupRow(title: app.t("more.clearTitle"), body: app.t("more.clearBody"), label: app.t("more.clearLabel"), identifier: A11yID.moreClear, destructive: true) {
@@ -312,11 +316,41 @@ struct MoreView: View {
         .padding(.vertical, 10)
     }
 
+    private func uiTestingImportData() -> Data? {
+        let info = ProcessInfo.processInfo
+        guard info.arguments.contains("-uiTesting") else { return nil }
+        guard let raw = info.environment["PERIMEDI_UI_IMPORT"], !raw.isEmpty else { return nil }
+        return Data(raw.utf8)
+    }
+
     private func importFile(_ url: URL) {
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         do {
-            let payload = try BackupCodec.decode(Data(contentsOf: url))
+            stageImport(try Data(contentsOf: url))
+        } catch {
+            self.error = app.t("more.importFailed")
+        }
+    }
+
+    private func stageImport(_ data: Data) {
+        do {
+            let payload = try BackupCodec.decode(data)
+            error = nil
+            app.askConfirm(
+                message: app.t("more.importConfirm"),
+                confirmLabel: app.t("more.importTitle"),
+                destructive: false
+            ) {
+                commitImport(payload)
+            }
+        } catch {
+            self.error = app.t("more.importFailed")
+        }
+    }
+
+    private func commitImport(_ payload: ExportPayload) {
+        do {
             try store.replaceAll(with: payload)
             status = app.t("more.importDone")
             error = nil
