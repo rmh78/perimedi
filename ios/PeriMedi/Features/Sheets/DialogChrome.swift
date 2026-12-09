@@ -188,7 +188,7 @@ struct DateKeyPicker: View {
 
     private var displayText: String {
         if key.isEmpty {
-            return locale.language.languageCode == .german ? "TT.MM.JJJJ" : "Optional"
+            return app.t("common.dateEmpty")
         }
         return DateCopy.field(key, locale: locale)
     }

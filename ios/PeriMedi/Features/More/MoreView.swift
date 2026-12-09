@@ -19,6 +19,16 @@ struct MoreView: View {
     @AppStorage(FollowUpCount.storageKey) private var followUpRaw = FollowUpCount.off.rawValue
     @State private var notifyDenied = false
 
+    private var followUpHelper: String {
+        let count = FollowUpCount.parsed(followUpRaw)
+        switch count {
+        case .off:
+            return app.t("more.reminderFollowUpsBody.off")
+        case .two, .three:
+            return app.t("more.reminderFollowUpsBody.count", ["count": String(count.rawValue)])
+        }
+    }
+
     private var followUpItems: [EqualWidthPillRow.Item] {
         let selected = FollowUpCount.parsed(followUpRaw)
         return [
@@ -117,7 +127,7 @@ struct MoreView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(PeriColor.ink)
                             EqualWidthPillRow(items: followUpItems)
-                            Text(app.t("more.reminderFollowUpsBody"))
+                            Text(followUpHelper)
                                 .font(.caption)
                                 .foregroundStyle(PeriColor.inkMuted)
                         }
@@ -147,8 +157,9 @@ struct MoreView: View {
                         }
                     }
                 }
-                .onChange(of: reminderSoundRaw) { _, _ in
+                .onChange(of: reminderSoundRaw) { _, newValue in
                     DoseReminderCenter.shared.refresh()
+                    DoseReminderCenter.shared.previewSound(ReminderSound(rawValue: newValue) ?? .system)
                 }
                 .onChange(of: followUpRaw) { _, _ in
                     DoseReminderCenter.shared.refresh()

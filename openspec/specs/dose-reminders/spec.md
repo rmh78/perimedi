@@ -74,15 +74,27 @@ Close SHALL dismiss the banner without recording the dose, without snoozing, and
 - **THEN** Cycle is shown for that slot’s date
 
 ### Requirement: Reminder sound
-The system SHALL let the user choose the reminder sound in More from a small list: the system default notification sound, or one of the short tones bundled with the app. The chosen sound SHALL be used for later reminders on this device. The system SHALL allow the user to preview a bundled tone before it is due.
+The system SHALL let the user choose the reminder sound in More from a small list: the system default notification sound, or one of the short tones bundled with the app. The chosen sound SHALL be used for later reminders on this device. The system SHALL allow the user to preview a bundled tone before it is due. Selecting an entry in that menu SHALL play the chosen sound once, the same preview the speaker control plays. The speaker control SHALL remain so the user can hear the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
 
 #### Scenario: Choose a bundled tone
 - **WHEN** the user selects a bundled reminder sound in More
 - **THEN** subsequent dose reminders on this device play that sound
 
+#### Scenario: Preview on selection
+- **WHEN** the user selects a reminder sound in the menu, including the system default
+- **THEN** that sound plays once immediately and no dose is logged
+
 #### Scenario: Preview
 - **WHEN** the user previews a reminder sound
 - **THEN** that tone plays immediately without logging a dose
+
+#### Scenario: Replay from the speaker
+- **WHEN** the user taps the speaker control
+- **THEN** the selected sound plays again, and the control’s accessible name is “Play sound” in English and “Ton abspielen” in German
+
+#### Scenario: Sound while reminders are off
+- **WHEN** the master reminders switch is off
+- **THEN** the sound menu still accepts a choice and plays that preview
 
 ### Requirement: Permission
 The system SHALL ask for notification permission on first launch when the master reminders switch is on (the default) and permission has not yet been decided, and again when the user turns reminders on (master switch or saving a medication with reminders enabled) if permission is still undecided. The system SHALL NOT repeatedly prompt after the user denies. When permission is denied and the master switch is on, More SHALL explain that reminders need notification access in iOS Settings.
@@ -147,6 +159,21 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 #### Scenario: Permission denied
 - **WHEN** notification permission is denied
 - **THEN** denied permission adds no other alert
+
+### Requirement: Extra reminder helper
+The helper under Remind me again SHALL describe only the selected choice. When the choice is Off, English SHALL be “One reminder at each dose time.” and German SHALL be “Eine Erinnerung zu jeder geplanten Einnahme.” When the choice is 2 or 3, English SHALL be “{n} more reminders, 10 minutes apart. They stop if you tap Taken or Snooze.” and German SHALL be “{n} weitere Erinnerungen im Abstand von 10 Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.” {n} SHALL be 2 or 3. The space between 10 and minutes, and between 10 and Minuten, SHALL be a non-breaking space.
+
+#### Scenario: Off helper
+- **WHEN** extra reminders are Off
+- **THEN** the helper says one reminder at each dose time and does not describe further reminders
+
+#### Scenario: Two helpers
+- **WHEN** the user selects 2
+- **THEN** the helper says 2 more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze
+
+#### Scenario: Three helpers
+- **WHEN** the user selects 3
+- **THEN** the helper says 3 more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze
 
 ### Requirement: Extra reminder copy and timing
 Each extra reminder SHALL use the same title, medication name, body, Taken action, and Snooze action as the planned reminder. The body SHALL still name the planned take time. Extra reminder k SHALL fire at the planned time plus k times 10 minutes. The system SHALL omit a step whose time is already past and SHALL NOT move later steps earlier. The system SHALL NOT schedule more than the chosen count, and SHALL NOT schedule another extra after that count.
