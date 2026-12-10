@@ -127,6 +127,12 @@ struct RootView: View {
             DoseReminderCenter.shared.registerCategories()
         }
         .accessibilityHint(a11yLang)
+        .overlay(alignment: .topLeading) {
+            if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
+                WidgetTakeTraceProbe()
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     @ViewBuilder
@@ -173,6 +179,7 @@ struct RootView: View {
             UserDefaults.standard.removeObject(forKey: "perimedi.trends.selected")
             UserDefaults.standard.removeObject(forKey: DoseReminderCenter.masterKey)
             UserDefaults.standard.removeObject(forKey: FollowUpCount.storageKey)
+            WidgetTakeTrace.reset()
         }
         #if DEBUG
         seedUiTestingStore(args)

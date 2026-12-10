@@ -1,4 +1,5 @@
 import ObjectiveC
+import UIKit
 import XCTest
 
 struct UserFlow {
@@ -69,7 +70,27 @@ struct UserFlow {
         home.installMediumAndTake()
         robot.app.activate()
         robot.waitFor(id: lane)
-        robot.assertStatus(status, word: "Taken", token: "taken")
+        let taken = robot.spin(timeout: 4) {
+            robot.word(of: status) == "Taken" && robot.value(of: status) == "taken"
+        }
+        if !taken {
+            let pasted = WidgetTakeTraceReadout.pasteboard()
+            var trace = "pasteboard=\(pasted) probe=unread"
+            XCTContext.runActivity(named: "widget-take-trace") { activity in
+                let pasteboard = XCTAttachment(string: trace)
+                pasteboard.name = "widget-take-trace-pasteboard"
+                pasteboard.lifetime = .keepAlways
+                activity.add(pasteboard)
+                trace = WidgetTakeTraceReadout.capture(app: robot.app, pasteboard: pasted)
+                let full = XCTAttachment(string: trace)
+                full.name = "widget-take-trace"
+                full.lifetime = .keepAlways
+                activity.add(full)
+            }
+            XCTFail(
+                "\(status) word \(robot.word(of: status).debugDescription) value \(robot.value(of: status).debugDescription), wanted Taken / taken; \(trace)"
+            )
+        }
     }
 
     private func logOnePeriod() {
@@ -94,6 +115,30 @@ struct UserFlow {
         robot.waitFor(id: "cycle.chip.score.hot_flash")
     }
 
+}
+
+enum WidgetTakeTraceReadout {
+    static let pasteboardName = "perimedi.widget-take-trace"
+    static let probeId = "widget.take.trace"
+
+    static func pasteboard() -> String {
+        let pasted = UIPasteboard(name: UIPasteboard.Name(pasteboardName), create: false)?
+            .string?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return pasted.isEmpty ? "none" : pasted
+    }
+
+    static func capture(app: XCUIApplication, pasteboard: String) -> String {
+        let probe = app.staticTexts[probeId]
+        let probeText: String
+        if probe.exists {
+            let raw = (probe.value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            probeText = raw.isEmpty || raw == "-" || raw == "widget-take-trace" ? "none" : raw
+        } else {
+            probeText = "missing"
+        }
+        return "pasteboard=\(pasteboard) probe=\(probeText)"
+    }
 }
 
 enum SpringboardIdleBypass {
