@@ -44,7 +44,7 @@ enum VisitStrings {
     static let de: [String: String] = [
         "more.visit": "Arztbesuch",
         "more.visitTitle": "Besuchszusammenfassung",
-        "more.visitBody": "PDF der letzten Zyklen für den Termin. Bleibt auf dem Gerät, bis du es teilst.",
+        "more.visitBody": "Deine letzten Zyklen als PDF für den Arzttermin. Bleibt auf dem Gerät, bis du es teilst.",
         "more.visitLabel": "PDF anzeigen",
         "more.visitFailed": "PDF konnte nicht erstellt werden.",
         "visit.title": "PeriMedi — Besuchszusammenfassung",

@@ -68,7 +68,7 @@ Do not submit "look, it opens." Proof is a production user path plus an observab
 - A proof that drives one convenient entry point is incomplete when the map lists others.
 - For a broad regression, walk `features/README.md` top to bottom (Full sweep). Driving one feature is not a sweep.
 
-PR-wide UI proof is `verify: ok` from `.grok/skills/verify-perimedi/scripts/control-perimedi verify` (or CI job `ui`). A pull request runs `testUserFlow`, `testReminderCard`, `testImportConfirm`, and `testCustomSymptomCopy`. Local `verify` and the nightly full suite discover `testUserFlow` and `ScreenCatalogTests`. Domain `swift test --package-path ios` alone is not UI proof. The same `verify` command runs `check-agent.py` with `--base origin/main`. The door checker inside that gate warns and exits 0. `doctor` runs that gate too.
+PR-wide UI proof is `verify: ok` from `.grok/skills/verify-perimedi/scripts/control-perimedi verify` (or CI job `ui`). A pull request runs `testUserFlow`, `testReminderCard`, `testImportConfirm`, `testCustomSymptomCopy`, and `testMoreCopyAndEffectLine`. Local `verify` and the nightly full suite discover `testUserFlow` and `ScreenCatalogTests`. Domain `swift test --package-path ios` alone is not UI proof. The same `verify` command runs `check-agent.py` with `--base origin/main`. The door checker inside that gate warns and exits 0. `doctor` runs that gate too.
 
 ## Evidence
 

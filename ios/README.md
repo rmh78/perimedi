@@ -57,7 +57,7 @@ Simulator CLI builds can still pass `CODE_SIGNING_ALLOWED=NO`.
 
 ## UI tests (interaction proof)
 
-Instrumented XCUITests live in `PeriMediUITests/`. A pull request runs `testUserFlow`, `testReminderCard`, `testImportConfirm`, and `testCustomSymptomCopy`. Local verification and the nightly run discover that same test plus `ScreenCatalogTests`. The flow is English. It starts empty, types one medication, sees the words Taken and Not taken on that Cycle lane, saves a period and a symptom, opens Month, turns that symptom off on Trends so the chart drops the point, goes Back from the visit preview to the cycle picker, and takes the dose once on the medium Home Screen widget. Watch **iPhone 17e** (Simulator → Window → iPhone 17e). **iPhone 17** is a different Simulator and will stay idle.
+Instrumented XCUITests live in `PeriMediUITests/`. A pull request runs `testUserFlow`, `testReminderCard`, `testImportConfirm`, `testCustomSymptomCopy`, and `testMoreCopyAndEffectLine`. Local verification and the nightly run discover that same test plus `ScreenCatalogTests`. The flow is English. It starts empty, types one medication, sees the words Taken and Not taken on that Cycle lane, saves a period and a symptom, opens Month, turns that symptom off on Trends so the chart drops the point, goes Back from the visit preview to the cycle picker, and takes the dose once on the medium Home Screen widget. Watch **iPhone 17e** (Simulator → Window → iPhone 17e). **iPhone 17** is a different Simulator and will stay idle.
 
 The widget step runs in this same `xcodebuild test`. Do not pass `CODE_SIGNING_ALLOWED=NO`. That build has no App Group, so the widget stays on the empty card.
 

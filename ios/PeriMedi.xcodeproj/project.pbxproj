@@ -68,6 +68,7 @@
 		E7A11CE00000000000000002 /* ReminderShotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7A11CE00000000000000001 /* ReminderShotTests.swift */; };
 		F181C0F10000000000000002 /* ImportConfirmTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F181C0F10000000000000001 /* ImportConfirmTests.swift */; };
 		A148C0DE0000000000000002 /* SymptomCopyShotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A148C0DE0000000000000001 /* SymptomCopyShotTests.swift */; };
+		C0EE184A0000000000000002 /* MoreEffectShotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0EE184A0000000000000001 /* MoreEffectShotTests.swift */; };
 		22E653FA472344C15E92C92E /* PeriMediDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 14300107B9E3EB1D420E4B3B /* PeriMediDomain */; };
 		F0B3C5D82A1E49C7D6E4A8B2 /* PeriDesign in Frameworks */ = {isa = PBXBuildFile; productRef = D1F6B2C84E0A47B9A3D5E7C2 /* PeriDesign */; };
 		7D564784EAF9A538A66ADDAB /* PeriMediDoseWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E8C6E6A7CE57809166DFBF0 /* PeriMediDoseWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -154,6 +155,7 @@
 		E7A11CE00000000000000001 /* ReminderShotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderShotTests.swift; sourceTree = "<group>"; };
 		F181C0F10000000000000001 /* ImportConfirmTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportConfirmTests.swift; sourceTree = "<group>"; };
 		A148C0DE0000000000000001 /* SymptomCopyShotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymptomCopyShotTests.swift; sourceTree = "<group>"; };
+		C0EE184A0000000000000001 /* MoreEffectShotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreEffectShotTests.swift; sourceTree = "<group>"; };
 		2C5C3A69A20F9E8D61C43308 /* DoseWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseWidgetSnapshot.swift; sourceTree = "<group>"; };
 		AC4EBBA48FBA9CA676374398 /* MarkDoseTakenIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkDoseTakenIntent.swift; sourceTree = "<group>"; };
 		7E8C6E6A7CE57809166DFBF0 /* PeriMediDoseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeriMediDoseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -350,6 +352,7 @@
 				E7A11CE00000000000000001 /* ReminderShotTests.swift */,
 				F181C0F10000000000000001 /* ImportConfirmTests.swift */,
 				A148C0DE0000000000000001 /* SymptomCopyShotTests.swift */,
+				C0EE184A0000000000000001 /* MoreEffectShotTests.swift */,
 			);
 			path = PeriMediUITests;
 			sourceTree = "<group>";
@@ -620,6 +623,7 @@
 				E7A11CE00000000000000002 /* ReminderShotTests.swift in Sources */,
 				F181C0F10000000000000002 /* ImportConfirmTests.swift in Sources */,
 				A148C0DE0000000000000002 /* SymptomCopyShotTests.swift in Sources */,
+				C0EE184A0000000000000002 /* MoreEffectShotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

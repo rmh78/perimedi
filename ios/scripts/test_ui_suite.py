@@ -42,6 +42,7 @@ class UiSuiteTests(unittest.TestCase):
                 "-only-testing:PeriMediUITests/ReminderShotTests/testReminderCard",
                 "-only-testing:PeriMediUITests/ImportConfirmTests/testImportConfirm",
                 "-only-testing:PeriMediUITests/SymptomCopyShotTests/testCustomSymptomCopy",
+                "-only-testing:PeriMediUITests/MoreEffectShotTests/testMoreCopyAndEffectLine",
             ],
         )
 

@@ -33,13 +33,13 @@ Open the app, or tap Cycle in the bottom bar. Sheets for med / period / symptom 
 | Lane status | `cycle.lane.{slug}.status` | The element's label is the visible word. Values stay `taken`, `not-taken`, `no-dose` (selected day has no planned dose). `assertStatus` reads both. The legend is not a target. The checkmark stays on the avatar and has no identifier. |
 | Lane edit | `cycle.lane.{slug}.edit` | Opens the medication sheet for that med. |
 | Strip day | `cycle.strip.day.{yyyy-MM-dd}` | Period days include `period` in the value. |
-| Effect sentence | `cycle.effect` | After two logged cycles with overlapping scores: value lists `id:down` / `id:worse`. First-use after one period: `no-previous`. Empty home (no cycle): absent. |
+| Effect sentence | `cycle.effect` | After two logged cycles with overlapping scores: value lists `id:down` / `id:worse`. First-use after one period: `no-previous`. Empty home (no cycle): absent. Words wrap whole. German `Hitzewallungen` at XXL stays one word. `testMoreCopyAndEffectLine` keeps `cycle-effect-xxl-en` and `cycle-effect-xxl-de`. |
 
 `AppRobot.launch()` waits for `tab.cycle` and `cycle.action.med`.
 
 ## Gotchas
 
-- IDs are language-independent; chrome copy is en/de. Tests launch `-en`.
+- IDs are language-independent; chrome copy is en/de. The user flow launches `-en`. `testMoreCopyAndEffectLine` also launches `-de` and keeps the XXL effect line.
 - German calls a symptom Symptom. The legend, the empty-home sentence, and the add hint use that word.
 - First-use only asserts `cycle.effect` absent on empty home and `no-previous` after one period. Two-cycle `id:down` / `id:worse` values are domain tests (`EffectLogicTests`); journey tests do not load sample.
 - `A11yID.chipScore(_:)` builds `cycle.chip.score.{id}`. Keep the `cycle.chip.score.` literal in this map so `check-features.py` still sees it.

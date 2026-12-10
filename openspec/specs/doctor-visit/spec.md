@@ -17,6 +17,17 @@ The system SHALL provide one action on the More screen that opens a cycle picker
 - **WHEN** the user activates Share on the visit PDF preview
 - **THEN** the system share sheet is shown
 
+### Requirement: More visit subtitle
+The More visit row SHALL describe the PDF as the user’s recent cycles for the doctor visit and say it stays on the device until shared. English SHALL read “Your recent cycles as a PDF for your doctor. Stays on this device until you share it.” German SHALL read “Deine letzten Zyklen als PDF für den Arzttermin. Bleibt auf dem Gerät, bis du es teilst.” The German title SHALL stay “Besuchszusammenfassung”.
+
+#### Scenario: German visit subtitle
+- **WHEN** the active language is German and the user reads the visit row on More
+- **THEN** the subtitle is “Deine letzten Zyklen als PDF für den Arzttermin. Bleibt auf dem Gerät, bis du es teilst.” and the title is “Besuchszusammenfassung”
+
+#### Scenario: English visit subtitle
+- **WHEN** the active language is English and the user reads the visit row on More
+- **THEN** the subtitle is “Your recent cycles as a PDF for your doctor. Stays on this device until you share it.”
+
 ### Requirement: Visit action stays on More
 The system SHALL NOT add a new primary destination for this action. The system SHALL NOT place this action on Cycle. The PDF SHALL be produced without a PeriMedi account or server.
 
