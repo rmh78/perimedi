@@ -65,37 +65,11 @@ struct UserFlow {
         robot.tap("tab.cycle")
         robot.waitFor(id: lane)
 
-        takeFromHomeScreen(lane: lane, status: status)
-    }
-
-    /// A tap on the fresh capsule can miss. The dose in the app is the proof.
-    /// Reading Take after the tap fails the snapshot while the widget reloads.
-    private func takeFromHomeScreen(lane: String, status: String) {
         let home = HomeScreen()
-        let limit = 3
-        var presses = 0
-        var taken = false
-        while true {
-            switch WidgetTakeAcceptancePlan.decide(doseTaken: taken, presses: presses, pressLimit: limit) {
-            case .accepted:
-                return
-            case .giveUp:
-                robot.assertStatus(status, word: "Taken", token: "taken")
-                return
-            case .pressAgain:
-                if presses == 0 {
-                    home.installMediumAndTake()
-                } else {
-                    home.pressHomeAndTapTake()
-                }
-                presses += 1
-                robot.app.activate()
-                robot.waitFor(id: lane)
-                taken = robot.spin(timeout: 4) {
-                    robot.word(of: status) == "Taken" && robot.value(of: status) == "taken"
-                }
-            }
-        }
+        home.installMediumAndTake()
+        robot.app.activate()
+        robot.waitFor(id: lane)
+        robot.assertStatus(status, word: "Taken", token: "taken")
     }
 
     private func logOnePeriod() {
@@ -187,17 +161,6 @@ final class HomeScreen {
             return
         }
         tapCenter(medium)
-        tapTake()
-    }
-
-    func pressHomeAndTapTake() {
-        XCUIDevice.shared.press(.home)
-        rebind()
-        guard let take = waitButton(["Take", "Nehmen"], timeout: 4) else { return }
-        tapCenter(take)
-    }
-
-    private func tapTake() {
         guard let take = waitButton(["Take", "Nehmen"], timeout: 8) else {
             XCTFail("missing Take")
             return

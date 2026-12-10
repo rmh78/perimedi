@@ -74,20 +74,3 @@ enum NameFieldLookupPlan {
         return .textField
     }
 }
-
-enum WidgetTakeAcceptance: Equatable {
-    case accepted
-    case pressAgain
-    case giveUp
-}
-
-enum WidgetTakeAcceptancePlan {
-    /// The dose in the app is the proof. Reading the Take button after the tap
-    /// fails the snapshot while the widget reloads, so a still-open dose is
-    /// another press, and a taken dose stops.
-    static func decide(doseTaken: Bool, presses: Int, pressLimit: Int) -> WidgetTakeAcceptance {
-        if doseTaken { return .accepted }
-        if presses >= pressLimit { return .giveUp }
-        return .pressAgain
-    }
-}
