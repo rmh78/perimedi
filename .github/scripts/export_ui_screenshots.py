@@ -12,8 +12,12 @@ _SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}(?:\.png)?$", re.IGNORECASE)
 
 # KeepAlways names the pull-request suite writes. A missing file fails the export.
 EXPECTED = (
+    "cycle-effect-xxl-de",
+    "cycle-effect-xxl-en",
     "import-confirm-de",
     "import-confirm-en",
+    "more-default-de",
+    "more-default-en",
     "reminders-2x-de",
     "reminders-2x-en",
     "reminders-off-de",

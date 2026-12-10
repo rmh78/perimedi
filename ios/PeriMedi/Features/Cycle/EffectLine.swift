@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PeriMediDomain
 import PeriDesign
 
@@ -16,12 +17,15 @@ struct EffectLine: View {
             directory: store.symptomDirectory
         )
         if let text = EffectCopy.sentence(result, t: app.t, symptomName: app.symptomTitle) {
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(A11yID.cycleEffect)
-                .accessibilityValue(effectValue(result))
+            WholeWordText(
+                text: text,
+                textStyle: .caption1,
+                weight: .regular,
+                color: PeriColor.inkSoft,
+                accessibilityIdentifier: A11yID.cycleEffect,
+                accessibilityValue: effectValue(result)
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

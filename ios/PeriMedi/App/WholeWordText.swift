@@ -87,19 +87,42 @@ struct WholeWordText: UIViewRepresentable {
     var textStyle: UIFont.TextStyle
     var weight: UIFont.Weight
     var color: Color
+    var accessibilityIdentifier: String?
+    var accessibilityValue: String?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.legibilityWeight) private var legibilityWeight
 
-    init(text: String, role: WholeWordRole) {
-        self.init(text: text, textStyle: role.textStyle, weight: role.weight, color: role.color)
+    init(
+        text: String,
+        role: WholeWordRole,
+        accessibilityIdentifier: String? = nil,
+        accessibilityValue: String? = nil
+    ) {
+        self.init(
+            text: text,
+            textStyle: role.textStyle,
+            weight: role.weight,
+            color: role.color,
+            accessibilityIdentifier: accessibilityIdentifier,
+            accessibilityValue: accessibilityValue
+        )
     }
 
-    init(text: String, textStyle: UIFont.TextStyle, weight: UIFont.Weight, color: Color) {
+    init(
+        text: String,
+        textStyle: UIFont.TextStyle,
+        weight: UIFont.Weight,
+        color: Color,
+        accessibilityIdentifier: String? = nil,
+        accessibilityValue: String? = nil
+    ) {
         self.text = text
         self.textStyle = textStyle
         self.weight = weight
         self.color = color
+        self.accessibilityIdentifier = accessibilityIdentifier
+        self.accessibilityValue = accessibilityValue
     }
 
     func makeUIView(context: Context) -> WholeWordLabel {
@@ -120,6 +143,8 @@ struct WholeWordText: UIViewRepresentable {
         label.traitOverrides.preferredContentSizeCategory = category
         label.traitOverrides.legibilityWeight = legibility
         label.rebuildFromTraits()
+        label.accessibilityIdentifier = accessibilityIdentifier
+        label.accessibilityValue = accessibilityValue
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: WholeWordLabel, context: Context) -> CGSize? {

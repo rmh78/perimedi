@@ -18,10 +18,10 @@ final class MoreRowTextTests: XCTestCase {
         let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
         let bodyFont = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
         let body = L10n.de["more.remindersBody"] ?? ""
-        XCTAssertEqual(body, "Hinweis zu jeder geplanten Einnahme.")
+        XCTAssertEqual(body, "Eine Erinnerung zu jeder Dosiszeit.")
         let label = WholeWordLabel()
         label.apply(text: body, font: bodyFont, color: .label)
-        for word in ["geplanten", "Einnahme."] {
+        for word in ["Erinnerung", "Dosiszeit."] {
             let wordWidth = (word as NSString).size(withAttributes: [.font: bodyFont]).width
             let fitted = label.lineStrings(width: wordWidth + 12)
             XCTAssertTrue(fitted.contains { $0.contains(word) }, "\(word) @ \(wordWidth) -> \(fitted.joined(separator: " | "))")
@@ -87,6 +87,42 @@ final class MoreRowTextTests: XCTestCase {
         XCTAssertFalse(deCount.contains("10 Minuten"))
         XCTAssertEqual(L10n.en["more.reminderSoundPreview"], "Play sound")
         XCTAssertEqual(L10n.de["more.reminderSoundPreview"], "Ton abspielen")
+    }
+
+    func testGermanMoreSubtitlesMatchTheEnglishMeaning() {
+        XCTAssertEqual(L10n.en["more.remindersBody"], "A reminder at each dose time.")
+        XCTAssertEqual(L10n.de["more.remindersBody"], "Eine Erinnerung zu jeder Dosiszeit.")
+        XCTAssertEqual(
+            VisitStrings.en["more.visitBody"],
+            "Your recent cycles as a PDF for your doctor. Stays on this device until you share it."
+        )
+        XCTAssertEqual(
+            VisitStrings.de["more.visitBody"],
+            "Deine letzten Zyklen als PDF für den Arzttermin. Bleibt auf dem Gerät, bis du es teilst."
+        )
+        XCTAssertEqual(VisitStrings.de["more.visitTitle"], "Besuchszusammenfassung")
+    }
+
+    func testGermanEffectLineKeepsHitzewallungenWhole() {
+        let hot = L10n.de["symptom.id.hot_flash"] ?? ""
+        XCTAssertEqual(hot, "Hitzewallungen")
+        let sentence = fill(L10n.de["effect.sinceDose"], "Estradiol gel")
+            + fill(L10n.de["effect.clause.down"], hot)
+            + (L10n.de["effect.join"] ?? "")
+            + fill(L10n.de["effect.clause.worse"], L10n.de["symptom.id.sleep"] ?? "")
+            + (L10n.de["effect.join"] ?? "")
+            + fill(L10n.de["effect.clause.down"], L10n.de["symptom.id.vaginal_dryness"] ?? "")
+        let traits = UITraitCollection(preferredContentSizeCategory: .extraExtraLarge)
+        let font = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
+        let wordWidth = (hot as NSString).size(withAttributes: [.font: font]).width
+        XCTAssertLessThan(wordWidth, 280)
+        let label = WholeWordLabel()
+        label.apply(text: sentence, font: font, color: .label)
+        let lines = label.lineStrings(width: 280)
+        XCTAssertGreaterThan(lines.count, 1, lines.joined(separator: " | "))
+        XCTAssertTrue(lines.contains { $0.contains(hot) }, lines.joined(separator: " | "))
+        XCTAssertFalse(lines.contains { $0.contains("Hitze-") }, lines.joined(separator: " | "))
+        XCTAssertEqual(lines.joined(), sentence)
     }
 
     /// More insets 12 and the card insets 14 on the narrow 390pt phone.
@@ -238,6 +274,10 @@ final class MoreRowTextTests: XCTestCase {
             )
         }
         XCTAssertTrue(isEmphasized(label.resolvedFont, comparedTo: beforeFont))
+    }
+
+    private func fill(_ template: String?, _ name: String) -> String {
+        (template ?? "").replacingOccurrences(of: "{{name}}", with: name)
     }
 
     private func assertGraphemeLines(_ label: WholeWordLabel, text: String, font: UIFont) {

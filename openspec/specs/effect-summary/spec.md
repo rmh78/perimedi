@@ -43,6 +43,13 @@ The system SHALL show one Effect sentence on the Cycle screen. The sentence SHAL
 - **WHEN** period tracking is off
 - **THEN** Cycle does not show an Effect sentence
 
+### Requirement: Effect sentence wraps whole words
+The Effect sentence SHALL wrap between words. It SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than the line, and that split SHALL NOT add a hyphen.
+
+#### Scenario: German hot flushes stay one word
+- **WHEN** the active language is German and the Effect sentence names Hitzewallungen at a text size two steps above the default
+- **THEN** that word stays whole on one line when the line is wider than the word, and the sentence does not show Hitze-wallungen
+
 ### Requirement: Stored change is context only
 When a stored dose or schedule change has an effective date in the current comparison cycle or the previous comparison cycle, the system SHALL add context that includes the medication name and the new value. That context SHALL NOT claim the change caused the symptom difference and SHALL NOT advise a treatment change.
 

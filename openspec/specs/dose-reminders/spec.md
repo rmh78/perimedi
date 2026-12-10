@@ -33,6 +33,17 @@ The system SHALL schedule an on-device reminder for each future pending planned 
 - **WHEN** the user turns the device reminders switch off
 - **THEN** pending dose reminders are cleared
 
+### Requirement: More reminders subtitle
+The More reminders subtitle SHALL describe one reminder at each dose time. English SHALL read “A reminder at each dose time.” German SHALL read “Eine Erinnerung zu jeder Dosiszeit.”
+
+#### Scenario: German reminders subtitle
+- **WHEN** the active language is German and the user reads the reminders block on More
+- **THEN** the subtitle is “Eine Erinnerung zu jeder Dosiszeit.”
+
+#### Scenario: English reminders subtitle
+- **WHEN** the active language is English and the user reads the reminders block on More
+- **THEN** the subtitle is “A reminder at each dose time.”
+
 ### Requirement: Taken is visible before notification removal finishes
 The system SHALL show a planned dose as taken before removal of that dose’s pending and delivered system notification finishes. That system notification MAY remain visible until the background removal returns. Take SHALL NOT wait for the removal. Putting the dose back SHALL show the dose as not taken without waiting, and SHALL NOT remove a notification that was already delivered. After that removal finishes, no reminder SHALL remain scheduled for that slot.
 
