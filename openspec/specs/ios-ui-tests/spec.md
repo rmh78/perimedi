@@ -67,7 +67,7 @@ The English flow SHALL type one everyday medication, leave the sheet on the form
 - **THEN** the period starts on the selected day with the card’s flow, the end stays empty, and the hot-flush chip is on Cycle
 
 ### Requirement: Flow opens the visit preview and the widget
-The English flow SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. The flow SHALL press that widget's Take control until the control leaves, and SHALL NOT wait a fixed time or return to the app while the control is still showing. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
+The English flow SHALL open the visit preview, go Back to the cycle picker, and take one dose from a medium Home Screen widget. It SHALL press Take until that control leaves, and SHALL NOT wait a fixed time or return to the app while the control is showing. Back in the app the visible word SHALL be Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch again. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
 
 #### Scenario: One widget Take
 - **WHEN** the flow turns the app icon into a medium widget and the Take control is showing
