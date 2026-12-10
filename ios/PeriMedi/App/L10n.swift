@@ -572,7 +572,7 @@ enum L10n {
         "more.reminderSoundPreview": "Ton abspielen",
         "more.reminderFollowUps": "Nochmal erinnern",
         "more.reminderFollowUps.off": "Aus",
-        "more.reminderFollowUpsBody.count": "{{count}} weitere Erinnerungen im Abstand von 10\u{00A0}Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.",
+        "more.reminderFollowUpsBody.count": "{{count}} weitere Erinnerungen, alle 10\u{00A0}Minuten. Sie enden bei Genommen oder 10 Min. später.",
         "reminder.sound.system": "Standard",
         "reminder.sound.chime": "Glocke",
         "reminder.sound.drop": "Tropfen",

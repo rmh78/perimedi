@@ -161,7 +161,7 @@ struct MoreView: View {
                 }
                 .onChange(of: reminderSoundRaw) { _, newValue in
                     DoseReminderCenter.shared.refresh()
-                    DoseReminderCenter.shared.previewSound(ReminderSound(rawValue: newValue) ?? .system)
+                    DoseReminderCenter.shared.previewPicked(newValue)
                 }
                 .onChange(of: followUpRaw) { _, _ in
                     DoseReminderCenter.shared.refresh()

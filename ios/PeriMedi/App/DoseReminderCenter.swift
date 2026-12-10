@@ -48,6 +48,8 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate, AVAu
     weak var store: Store?
     weak var app: AppModel?
     private var previewPlayer: AVAudioPlayer?
+    private var previewSessionOn = false
+    private var previewGeneration = 0
 
     var masterEnabled: Bool {
         if UserDefaults.standard.object(forKey: Self.masterKey) == nil { return true }
@@ -141,27 +143,51 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate, AVAu
         }
     }
 
+    /// One menu pick plays the chosen sound once, including Default.
+    func previewPicked(_ raw: String) {
+        previewSound(ReminderSound(rawValue: raw) ?? .system)
+    }
+
     func previewSound(_ sound: ReminderSound) {
-        previewPlayer?.stop()
-        if let fileName = sound.fileName {
-            let stem = (fileName as NSString).deletingPathExtension
-            guard let url = Bundle.main.url(forResource: stem, withExtension: "caf") else { return }
-            let session = AVAudioSession.sharedInstance()
-            try? session.setCategory(.ambient, options: [.mixWithOthers])
-            try? session.setActive(true)
-            let player = try? AVAudioPlayer(contentsOf: url)
-            player?.delegate = self
-            previewPlayer = player
-            player?.play()
-        } else {
-            AudioServicesPlaySystemSound(1007)
+        stopPreview()
+        let generation = previewGeneration
+        let audio = ReminderPreviewAudio.shared
+        audio.setAmbientMixing()
+        audio.setActive(true)
+        previewSessionOn = true
+        previewPlayer = audio.play(sound, delegate: self) { [weak self] in
+            Task { @MainActor in
+                self?.releasePreview(generation)
+            }
         }
+    }
+
+    func resetPreviewForTest() {
+        stopPreview()
+    }
+
+    /// `stop()` does not call the finish delegate, so the session is released here.
+    private func stopPreview() {
+        previewGeneration += 1
+        let player = previewPlayer
+        previewPlayer = nil
+        player?.stop()
+        guard previewSessionOn else { return }
+        previewSessionOn = false
+        ReminderPreviewAudio.shared.setActive(false)
+    }
+
+    private func releasePreview(_ generation: Int) {
+        guard generation == previewGeneration, previewSessionOn else { return }
+        previewSessionOn = false
+        previewPlayer = nil
+        ReminderPreviewAudio.shared.setActive(false)
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor in
-            guard player === previewPlayer else { return }
-            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+            guard player === self.previewPlayer else { return }
+            self.releasePreview(self.previewGeneration)
         }
     }
 
@@ -711,6 +737,76 @@ final class DoseReminderCenter: NSObject, UNUserNotificationCenterDelegate, AVAu
 
     private static func isDoseOrFollow(_ id: String) -> Bool {
         id.hasPrefix("dose.") || id.hasPrefix("follow.")
+    }
+}
+
+protocol ReminderPreviewPlaying: AnyObject {
+    func setAmbientMixing()
+    func setActive(_ active: Bool)
+    func play(
+        _ sound: ReminderSound,
+        delegate: AVAudioPlayerDelegate?,
+        finished: @escaping () -> Void
+    ) -> AVAudioPlayer?
+}
+
+enum ReminderPreviewAudio {
+    private static let lock = NSLock()
+    private static var current: ReminderPreviewPlaying = LiveReminderPreviewAudio()
+
+    static var shared: ReminderPreviewPlaying {
+        lock.lock()
+        defer { lock.unlock() }
+        return current
+    }
+
+    static func installForTest(_ audio: ReminderPreviewPlaying) {
+        lock.lock()
+        current = audio
+        lock.unlock()
+    }
+
+    static func resetForTest() {
+        lock.lock()
+        current = LiveReminderPreviewAudio()
+        lock.unlock()
+    }
+}
+
+final class LiveReminderPreviewAudio: ReminderPreviewPlaying {
+    /// Default system notification sound.
+    static let defaultSystemSound: SystemSoundID = 1007
+
+    func setAmbientMixing() {
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+    }
+
+    func setActive(_ active: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        if active {
+            try? session.setActive(true)
+        } else {
+            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+        }
+    }
+
+    func play(
+        _ sound: ReminderSound,
+        delegate: AVAudioPlayerDelegate?,
+        finished: @escaping () -> Void
+    ) -> AVAudioPlayer? {
+        guard let fileName = sound.fileName else {
+            AudioServicesPlaySystemSoundWithCompletion(Self.defaultSystemSound) {
+                finished()
+            }
+            return nil
+        }
+        let stem = (fileName as NSString).deletingPathExtension
+        guard let url = Bundle.main.url(forResource: stem, withExtension: "caf") else { return nil }
+        let player = try? AVAudioPlayer(contentsOf: url)
+        player?.delegate = delegate
+        player?.play()
+        return player
     }
 }
 

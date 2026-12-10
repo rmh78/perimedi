@@ -126,6 +126,7 @@ python3 .github/scripts/test_nightly_prior.py
 python3 ios/scripts/test_ui_suite.py
 
 # KeepAlways screenshot names. ids runs the unit test. The ui job runs the export.
+# A missing expected PNG fails that test and the export step.
 python3 .github/scripts/test_export_ui_screenshots.py
 python3 .github/scripts/export_ui_screenshots.py
 
