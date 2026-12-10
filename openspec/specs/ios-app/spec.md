@@ -122,7 +122,7 @@ The visit, sample, export, import, and clear rows SHALL show the title and subti
 - **THEN** the reminders title Erinnerungen stays on one line and the master switch sits on a line below the reminders subtitle
 
 ### Requirement: Words do not split across a hyphen
-The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen.
+The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the next line when it does not fit. A word SHALL split only when it is wider than that text, and the split SHALL NOT add a hyphen. A split SHALL fall between grapheme clusters, so a letter made of more than one code point stays together.
 
 #### Scenario: German More rows at default size
 - **WHEN** the active language is German and the user reads More at the default text size
@@ -131,6 +131,10 @@ The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the n
 #### Scenario: Largest text size
 - **WHEN** the user reads those titles and subtitles at the largest text size
 - **THEN** each word stays whole unless that word is wider than the text, and a split word has no added hyphen
+
+#### Scenario: Forced split keeps a multi-code-point letter together
+- **WHEN** one word is wider than the text and contains a letter made of more than one code point
+- **THEN** the split does not fall inside that letter and does not add a hyphen
 
 ### Requirement: Dialog layout
 The medication, period-settings, and symptom editors SHALL use an inset rounded panel over the current screen (not a full-bleed gray system form as the primary look), a header with a fully visible title (not truncated) and a dedicated close control, and grouped fields. The add-medication dialog title SHALL read New medication in English and Neues Medikament in German. Its create action SHALL read Save in English and Speichern in German.

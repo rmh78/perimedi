@@ -18,6 +18,7 @@
 		3E6C5F04B632AF3A7952591F /* App/PillTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2018F6AE188112D3CC12E9F6 /* App/PillTabBar.swift */; };
 		6E5ADF97B74568D5E0C965A2 /* App/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA409AFF0FC77AF938B953A7 /* App/RootView.swift */; };
 		CE616C6B4D5D2068A1642076 /* App/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9145F1283898D08989291CB4 /* App/Theme.swift */; };
+		731B6C44B36C2B584A82B121 /* App/WholeWordText.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC58F613B9689BF19A78C0A1 /* App/WholeWordText.swift */; };
 		55D1DFC048CE1FEFF1137E01 /* Features/Cycle/CyclePlotData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD21DD6855CDFAB8F613EE4 /* Features/Cycle/CyclePlotData.swift */; };
 		04DBD81113D04F70681CFCFE /* Features/Cycle/CyclePlotScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7113BE2034510468AFFB3CE7 /* Features/Cycle/CyclePlotScroll.swift */; };
 		D0B4ABE93A94AFB4D34805AD /* Features/Cycle/CycleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CEE44C477C58BF767BCCEE /* Features/Cycle/CycleView.swift */; };
@@ -110,6 +111,7 @@
 		2018F6AE188112D3CC12E9F6 /* App/PillTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/PillTabBar.swift; sourceTree = "<group>"; };
 		CA409AFF0FC77AF938B953A7 /* App/RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/RootView.swift; sourceTree = "<group>"; };
 		9145F1283898D08989291CB4 /* App/Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Theme.swift; sourceTree = "<group>"; };
+		EC58F613B9689BF19A78C0A1 /* App/WholeWordText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/WholeWordText.swift; sourceTree = "<group>"; };
 		CAD21DD6855CDFAB8F613EE4 /* Features/Cycle/CyclePlotData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Cycle/CyclePlotData.swift; sourceTree = "<group>"; };
 		7113BE2034510468AFFB3CE7 /* Features/Cycle/CyclePlotScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Cycle/CyclePlotScroll.swift; sourceTree = "<group>"; };
 		34CEE44C477C58BF767BCCEE /* Features/Cycle/CycleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Cycle/CycleView.swift; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 				2018F6AE188112D3CC12E9F6 /* App/PillTabBar.swift */,
 				CA409AFF0FC77AF938B953A7 /* App/RootView.swift */,
 				9145F1283898D08989291CB4 /* App/Theme.swift */,
+				EC58F613B9689BF19A78C0A1 /* App/WholeWordText.swift */,
 				CAD21DD6855CDFAB8F613EE4 /* Features/Cycle/CyclePlotData.swift */,
 				7113BE2034510468AFFB3CE7 /* Features/Cycle/CyclePlotScroll.swift */,
 				34CEE44C477C58BF767BCCEE /* Features/Cycle/CycleView.swift */,
@@ -569,6 +572,7 @@
 				3E6C5F04B632AF3A7952591F /* App/PillTabBar.swift in Sources */,
 				6E5ADF97B74568D5E0C965A2 /* App/RootView.swift in Sources */,
 				CE616C6B4D5D2068A1642076 /* App/Theme.swift in Sources */,
+				731B6C44B36C2B584A82B121 /* App/WholeWordText.swift in Sources */,
 				55D1DFC048CE1FEFF1137E01 /* Features/Cycle/CyclePlotData.swift in Sources */,
 				04DBD81113D04F70681CFCFE /* Features/Cycle/CyclePlotScroll.swift in Sources */,
 				D0B4ABE93A94AFB4D34805AD /* Features/Cycle/CycleView.swift in Sources */,
