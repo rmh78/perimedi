@@ -136,9 +136,10 @@ final class MoreRowTextTests: XCTestCase {
         for count in [2, 3] {
             label.text = template.replacingOccurrences(of: "{{count}}", with: String(count))
             let size = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-            XCTAssertLessThanOrEqual(
+            // Two lines report a little more than twice the line height. A third line does not fit under 2.5.
+            XCTAssertLessThan(
                 size.height,
-                font.lineHeight * 2 + 1,
+                font.lineHeight * 2.5,
                 label.text ?? ""
             )
         }
