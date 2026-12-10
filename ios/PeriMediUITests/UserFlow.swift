@@ -65,11 +65,37 @@ struct UserFlow {
         robot.tap("tab.cycle")
         robot.waitFor(id: lane)
 
+        takeFromHomeScreen(lane: lane, status: status)
+    }
+
+    /// A tap on the fresh capsule can miss. The dose in the app is the proof.
+    /// Reading Take after the tap fails the snapshot while the widget reloads.
+    private func takeFromHomeScreen(lane: String, status: String) {
         let home = HomeScreen()
-        home.installMediumAndTake()
-        robot.app.activate()
-        robot.waitFor(id: lane)
-        robot.assertStatus(status, word: "Taken", token: "taken")
+        let limit = 3
+        var presses = 0
+        var taken = false
+        while true {
+            switch WidgetTakeAcceptancePlan.decide(doseTaken: taken, presses: presses, pressLimit: limit) {
+            case .accepted:
+                return
+            case .giveUp:
+                robot.assertStatus(status, word: "Taken", token: "taken")
+                return
+            case .pressAgain:
+                if presses == 0 {
+                    home.installMediumAndTake()
+                } else {
+                    home.pressHomeAndTapTake()
+                }
+                presses += 1
+                robot.app.activate()
+                robot.waitFor(id: lane)
+                taken = robot.spin(timeout: 4) {
+                    robot.word(of: status) == "Taken" && robot.value(of: status) == "taken"
+                }
+            }
+        }
     }
 
     private func logOnePeriod() {
@@ -161,7 +187,22 @@ final class HomeScreen {
             return
         }
         tapCenter(medium)
-        pressTakeUntilAccepted()
+        tapTake()
+    }
+
+    func pressHomeAndTapTake() {
+        XCUIDevice.shared.press(.home)
+        rebind()
+        guard let take = waitButton(["Take", "Nehmen"], timeout: 4) else { return }
+        tapCenter(take)
+    }
+
+    private func tapTake() {
+        guard let take = waitButton(["Take", "Nehmen"], timeout: 8) else {
+            XCTFail("missing Take")
+            return
+        }
+        tapCenter(take)
     }
 
     func restoreIcon() {
@@ -203,61 +244,6 @@ final class HomeScreen {
         springboard.icons.matching(
             NSPredicate(format: "identifier == 'PeriMedi' AND value == 'Widget'")
         ).firstMatch
-    }
-
-    /// A coordinate on the fresh capsule can miss the widget's hit target.
-    /// The check that replaces Take is not a button, so the press counts only
-    /// after Take and Nehmen have both left. A press that leaves the capsule
-    /// up is tried again. There is no fixed pause.
-    private func pressTakeUntilAccepted() {
-        let labels = ["Take", "Nehmen"]
-        let limit = 3
-        var presses = 0
-        var present = takeButtonPresent(labels)
-        while true {
-            switch WidgetTakeAcceptancePlan.decide(
-                takeButtonPresent: present,
-                presses: presses,
-                pressLimit: limit
-            ) {
-            case .accepted:
-                return
-            case .giveUp:
-                XCTFail("widget kept Take")
-                return
-            case .pressAgain:
-                guard let take = waitButton(labels, timeout: presses == 0 ? 8 : 1) else {
-                    if presses == 0 { XCTFail("missing Take") }
-                    return
-                }
-                tapCenter(take)
-                presses += 1
-                if takeButtonLeft(labels, timeout: 2) { return }
-                present = true
-            }
-        }
-    }
-
-    private func takeButtonPresent(_ labels: [String]) -> Bool {
-        labels.contains { label in
-            let button = springboard.buttons[label]
-            return button.exists && button.frame.width > 8
-        }
-    }
-
-    private func takeButtonLeft(_ labels: [String], timeout: TimeInterval) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        var quiet = 0
-        while true {
-            if takeButtonPresent(labels) {
-                quiet = 0
-            } else {
-                quiet += 1
-                if quiet >= 3 { return true }
-            }
-            if Date() >= deadline { return false }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-        }
     }
 
     private func waitButton(_ labels: [String], timeout: TimeInterval) -> XCUIElement? {

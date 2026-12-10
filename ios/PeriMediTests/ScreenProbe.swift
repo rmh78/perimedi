@@ -82,11 +82,11 @@ enum WidgetTakeAcceptance: Equatable {
 }
 
 enum WidgetTakeAcceptancePlan {
-    /// The Take capsule leaves when the widget accepts the press. The check that
-    /// replaces it is not a button. Zero presses means the capsule has not been
-    /// tried yet, so a missing button is still waiting to appear.
-    static func decide(takeButtonPresent: Bool, presses: Int, pressLimit: Int) -> WidgetTakeAcceptance {
-        if presses > 0, !takeButtonPresent { return .accepted }
+    /// The dose in the app is the proof. Reading the Take button after the tap
+    /// fails the snapshot while the widget reloads, so a still-open dose is
+    /// another press, and a taken dose stops.
+    static func decide(doseTaken: Bool, presses: Int, pressLimit: Int) -> WidgetTakeAcceptance {
+        if doseTaken { return .accepted }
         if presses >= pressLimit { return .giveUp }
         return .pressAgain
     }

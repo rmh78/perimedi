@@ -46,29 +46,25 @@ final class ScreenProbeTests: XCTestCase {
         XCTAssertEqual(NameFieldLookupPlan.focusWalk(id: "med.name"), .textField)
     }
 
-    func testWidgetTakePressesUntilTheCapsuleLeaves() {
+    func testWidgetTakePressesAgainWhileTheDoseIsStillOpen() {
         XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: false, presses: 0, pressLimit: 3),
+            WidgetTakeAcceptancePlan.decide(doseTaken: false, presses: 0, pressLimit: 3),
             .pressAgain
         )
         XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: true, presses: 0, pressLimit: 3),
+            WidgetTakeAcceptancePlan.decide(doseTaken: false, presses: 1, pressLimit: 3),
             .pressAgain
         )
         XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: false, presses: 1, pressLimit: 3),
+            WidgetTakeAcceptancePlan.decide(doseTaken: true, presses: 1, pressLimit: 3),
             .accepted
         )
         XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: true, presses: 1, pressLimit: 3),
-            .pressAgain
-        )
-        XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: true, presses: 3, pressLimit: 3),
+            WidgetTakeAcceptancePlan.decide(doseTaken: false, presses: 3, pressLimit: 3),
             .giveUp
         )
         XCTAssertEqual(
-            WidgetTakeAcceptancePlan.decide(takeButtonPresent: false, presses: 3, pressLimit: 3),
+            WidgetTakeAcceptancePlan.decide(doseTaken: true, presses: 3, pressLimit: 3),
             .accepted
         )
     }
