@@ -74,3 +74,20 @@ enum NameFieldLookupPlan {
         return .textField
     }
 }
+
+enum WidgetTakeAcceptance: Equatable {
+    case accepted
+    case pressAgain
+    case giveUp
+}
+
+enum WidgetTakeAcceptancePlan {
+    /// The Take capsule leaves when the widget accepts the press. The check that
+    /// replaces it is not a button. Zero presses means the capsule has not been
+    /// tried yet, so a missing button is still waiting to appear.
+    static func decide(takeButtonPresent: Bool, presses: Int, pressLimit: Int) -> WidgetTakeAcceptance {
+        if presses > 0, !takeButtonPresent { return .accepted }
+        if presses >= pressLimit { return .giveUp }
+        return .pressAgain
+    }
+}

@@ -161,11 +161,7 @@ final class HomeScreen {
             return
         }
         tapCenter(medium)
-        guard let take = waitButton(["Take", "Nehmen"], timeout: 8) else {
-            XCTFail("missing Take")
-            return
-        }
-        tapCenter(take)
+        pressTakeUntilAccepted()
     }
 
     func restoreIcon() {
@@ -207,6 +203,61 @@ final class HomeScreen {
         springboard.icons.matching(
             NSPredicate(format: "identifier == 'PeriMedi' AND value == 'Widget'")
         ).firstMatch
+    }
+
+    /// A coordinate on the fresh capsule can miss the widget's hit target.
+    /// The check that replaces Take is not a button, so the press counts only
+    /// after Take and Nehmen have both left. A press that leaves the capsule
+    /// up is tried again. There is no fixed pause.
+    private func pressTakeUntilAccepted() {
+        let labels = ["Take", "Nehmen"]
+        let limit = 3
+        var presses = 0
+        var present = takeButtonPresent(labels)
+        while true {
+            switch WidgetTakeAcceptancePlan.decide(
+                takeButtonPresent: present,
+                presses: presses,
+                pressLimit: limit
+            ) {
+            case .accepted:
+                return
+            case .giveUp:
+                XCTFail("widget kept Take")
+                return
+            case .pressAgain:
+                guard let take = waitButton(labels, timeout: presses == 0 ? 8 : 1) else {
+                    if presses == 0 { XCTFail("missing Take") }
+                    return
+                }
+                tapCenter(take)
+                presses += 1
+                if takeButtonLeft(labels, timeout: 2) { return }
+                present = true
+            }
+        }
+    }
+
+    private func takeButtonPresent(_ labels: [String]) -> Bool {
+        labels.contains { label in
+            let button = springboard.buttons[label]
+            return button.exists && button.frame.width > 8
+        }
+    }
+
+    private func takeButtonLeft(_ labels: [String], timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        var quiet = 0
+        while true {
+            if takeButtonPresent(labels) {
+                quiet = 0
+            } else {
+                quiet += 1
+                if quiet >= 3 { return true }
+            }
+            if Date() >= deadline { return false }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
     }
 
     private func waitButton(_ labels: [String], timeout: TimeInterval) -> XCUIElement? {

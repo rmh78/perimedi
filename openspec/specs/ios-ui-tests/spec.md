@@ -67,11 +67,11 @@ The English flow SHALL type one everyday medication, leave the sheet on the form
 - **THEN** the period starts on the selected day with the card’s flow, the end stays empty, and the hot-flush chip is on Cycle
 
 ### Requirement: Flow opens the visit preview and the widget
-The English flow SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
+The English flow SHALL open the visit preview, go Back from that preview to the cycle picker, and take the dose once from a medium Home Screen widget. The flow SHALL press that widget's Take control until the control leaves, and SHALL NOT wait a fixed time or return to the app while the control is still showing. Returning to the app SHALL show that dose taken, with the visible word Taken. The flow SHALL NOT load sample data, switch language, snooze, page Month, change the widget size, or launch the app a second time. A pull-request run SHALL NOT rewrite the catalog or capture store frames.
 
 #### Scenario: One widget Take
-- **WHEN** the flow turns the app icon into a medium widget and taps Take once
-- **THEN** the widget is for the device’s current day, and after the flow returns to the app the status word is Taken and the token is taken
+- **WHEN** the flow turns the app icon into a medium widget and the Take control is showing
+- **THEN** the widget is for the device’s current day, the flow presses that control until it leaves, does not wait a fixed time, and after the flow returns to the app the status word is Taken and the token is taken
 
 ### Requirement: German chrome uses the string table
 German product chrome SHALL be checked by requiring every English product string to have a non-empty German value and every German product string to have an English value. That check SHALL NOT launch a Simulator.
