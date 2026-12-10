@@ -53,7 +53,7 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 
 #### Scenario: A pull request runs the same flow
 - **WHEN** a pull-request verification starts from a cleared store
-- **THEN** it runs this flow, testReminderCard, testImportConfirm, and testCustomSymptomCopy, and the flow does not switch language or rewrite the catalog
+- **THEN** it runs this flow, testReminderCard, testImportConfirm, testCustomSymptomCopy, and testMoreCopyAndEffectLine, and the flow does not switch language or rewrite the catalog
 
 ### Requirement: Flow marks a dose and logs a period and symptom
 The English flow SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.
@@ -90,6 +90,10 @@ A failed instrumented step SHALL retain a screenshot (or equivalent visual attac
 #### Scenario: Visual drift does not fail the suite
 - **WHEN** type size, spacing, or system chrome differs from a previously captured PNG but the same controls and values are present
 - **THEN** the instrumented suite still passes
+
+#### Scenario: Pull request keeps More and the effect line
+- **WHEN** a pull-request verification finishes
+- **THEN** the result keeps More at the default text size in English and German, and the Cycle effect line at a text size two steps above the default in English and German
 
 ### Requirement: Committed catalog of main screens
 A dedicated catalog capture SHALL write a small committed catalog of English Simulator pictures of the main destinations: Cycle empty, Cycle with data, Trends empty, Trends with data, Month, and More, plus the medication, period, and symptom sheets. German catalog pictures SHALL be the New symptom control reading Neues Symptom and More in German.

@@ -136,6 +136,10 @@ The system SHALL NOT insert a hyphen to split a word. A word SHALL move to the n
 - **WHEN** one word is wider than the text and contains a letter made of more than one code point
 - **THEN** the split does not fall inside that letter and does not add a hyphen
 
+#### Scenario: German effect sentence at a larger text size
+- **WHEN** the active language is German and the Cycle effect sentence names Hitzewallungen at a text size two steps above the default
+- **THEN** that word stays whole and the sentence does not show Hitze-wallungen
+
 ### Requirement: Dialog layout
 The medication, period-settings, and symptom editors SHALL use an inset rounded panel over the current screen (not a full-bleed gray system form as the primary look), a header with a fully visible title (not truncated) and a dedicated close control, and grouped fields. The add-medication dialog title SHALL read New medication in English and Neues Medikament in German. Its create action SHALL read Save in English and Speichern in German.
 

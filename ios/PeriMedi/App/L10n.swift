@@ -565,7 +565,7 @@ enum L10n {
         "period.deleteConfirm": "Diese Periode löschen?",
         "period.deleteNamed": "{{name}} löschen?",
         "more.reminders": "Erinnerungen",
-        "more.remindersBody": "Hinweis zu jeder geplanten Einnahme.",
+        "more.remindersBody": "Eine Erinnerung zu jeder Dosiszeit.",
         "more.remindersDenied": "Mitteilungen sind in den iOS-Einstellungen aus. Erinnerungen können nicht erscheinen.",
         "more.remindersSettings": "Einstellungen",
         "more.reminderSound": "Ton",
