@@ -40,33 +40,28 @@ enum WholeWordFont {
             if weight == .regular { return asked }
             return UIFont.systemFont(ofSize: asked.pointSize, weight: weight)
         }
-        let plainTraits = UITraitCollection(traitsFrom: [
-            traits,
-            UITraitCollection(legibilityWeight: .regular),
-        ])
-        let plain = UIFont.preferredFont(forTextStyle: textStyle, compatibleWith: plainTraits)
-        let delta = max(0, axisWeight(asked) - axisWeight(plain))
-        if delta > 0 {
-            if weight == .regular { return asked }
-            let bumped = min(weight.rawValue + delta, UIFont.Weight.black.rawValue)
-            return UIFont.systemFont(ofSize: asked.pointSize, weight: UIFont.Weight(rawValue: bumped))
-        }
-        let weighted = weight == .regular
-            ? asked
-            : UIFont.systemFont(ofSize: asked.pointSize, weight: weight)
-        if let descriptor = weighted.fontDescriptor.withSymbolicTraits(
-            weighted.fontDescriptor.symbolicTraits.union(.traitBold)
-        ) {
-            let emphasized = UIFont(descriptor: descriptor, size: weighted.pointSize)
-            let heavier = axisWeight(emphasized) > axisWeight(weighted) + 0.01
-            if heavier || emphasized.fontDescriptor.symbolicTraits.contains(.traitBold) {
-                return emphasized
+        if weight == .regular {
+            let plain = UIFont.preferredFont(
+                forTextStyle: textStyle,
+                compatibleWith: UITraitCollection(traitsFrom: [
+                    traits,
+                    UITraitCollection(legibilityWeight: .regular),
+                ])
+            )
+            if axisWeight(asked) > axisWeight(plain) + 0.01
+                || asked.fontDescriptor.symbolicTraits.contains(.traitBold) {
+                return asked
             }
+            return UIFont.systemFont(ofSize: asked.pointSize, weight: .semibold)
         }
-        return UIFont.systemFont(ofSize: asked.pointSize, weight: .bold)
+        return UIFont.systemFont(ofSize: asked.pointSize, weight: emphasizedWeight(weight))
     }
 
     static func axisWeight(_ font: UIFont) -> CGFloat {
+        let coreText = CTFontCopyTraits(font as CTFont) as NSDictionary
+        if let number = coreText.object(forKey: kCTFontWeightTrait) as? NSNumber {
+            return CGFloat(truncating: number)
+        }
         let traits = font.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
         if let number = traits?[.weight] as? NSNumber {
             return CGFloat(number.doubleValue)
@@ -75,6 +70,15 @@ enum WholeWordFont {
             return value
         }
         return UIFont.Weight.regular.rawValue
+    }
+
+    /// One named step heavier, so Bold Text changes a face that already has a weight.
+    private static func emphasizedWeight(_ weight: UIFont.Weight) -> UIFont.Weight {
+        let raw = weight.rawValue
+        if raw < UIFont.Weight.medium.rawValue { return .semibold }
+        if raw < UIFont.Weight.bold.rawValue { return .bold }
+        if raw < UIFont.Weight.heavy.rawValue { return .heavy }
+        return .black
     }
 }
 

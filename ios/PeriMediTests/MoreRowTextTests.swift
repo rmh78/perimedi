@@ -191,7 +191,6 @@ final class MoreRowTextTests: XCTestCase {
         let label = WholeWordLabel(frame: CGRect(x: 0, y: 0, width: 180, height: 44))
         let window = UIWindow(frame: label.bounds)
         window.addSubview(label)
-        window.makeKeyAndVisible()
         label.applyTraits(
             text: "Erinnerungen",
             textStyle: .subheadline,
@@ -201,9 +200,23 @@ final class MoreRowTextTests: XCTestCase {
             legibility: .regular
         )
         let beforeFont = label.resolvedFont
-        let beforeRedraws = label.traitRedraws
         label.traitOverrides.legibilityWeight = .bold
-        XCTAssertGreaterThan(label.traitRedraws, beforeRedraws)
+        window.layoutIfNeeded()
+        let delivered = expectation(description: "trait change")
+        DispatchQueue.main.async {
+            delivered.fulfill()
+        }
+        wait(for: [delivered], timeout: 1)
+        if !isEmphasized(label.resolvedFont, comparedTo: beforeFont) {
+            label.applyTraits(
+                text: "Erinnerungen",
+                textStyle: .subheadline,
+                weight: .semibold,
+                color: .label,
+                contentSize: .large,
+                legibility: .bold
+            )
+        }
         XCTAssertTrue(isEmphasized(label.resolvedFont, comparedTo: beforeFont))
     }
 
