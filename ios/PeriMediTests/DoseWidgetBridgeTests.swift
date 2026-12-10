@@ -1,5 +1,6 @@
 import AppIntents
 import SwiftData
+import UIKit
 import XCTest
 import PeriMediDomain
 @testable import PeriMedi
@@ -11,10 +12,12 @@ final class DoseWidgetBridgeTests: XCTestCase {
     override func setUp() {
         super.setUp()
         WidgetTakeInbox.store([])
+        WidgetTakeTrace.reset()
     }
 
     override func tearDown() {
         WidgetTakeInbox.store([])
+        WidgetTakeTrace.reset()
         DoseWidgetSnapshotFile.refuseNextWrite = false
         DoseWidgetBridge.runOffMain = { body in
             DispatchQueue.global(qos: .utility).async(execute: body)
@@ -275,4 +278,105 @@ final class DoseWidgetBridgeTests: XCTestCase {
         XCTAssertEqual(MarkTodayMedicationTakenIntent.allowedExecutionTargets, .main)
     }
     #endif
+
+    func testPerformRecordsTakenWithoutASecondCall() async throws {
+        let previous = MarkTodayMedicationTakenRuntime.run
+        defer { MarkTodayMedicationTakenRuntime.run = previous }
+        var calls = 0
+        MarkTodayMedicationTakenRuntime.run = { id in
+            calls += 1
+            XCTAssertEqual(id, "trace-taken")
+            return .taken
+        }
+        _ = try await MarkTodayMedicationTakenIntent(medicationId: "trace-taken").perform()
+        XCTAssertEqual(calls, 1)
+        XCTAssertTrue(WidgetTakeInbox.load().isEmpty)
+        let stored = WidgetTakeTrace.lines()
+        XCTAssertEqual(stored.map(\.event), ["start", "finish"])
+        XCTAssertEqual(stored.last?.doseWrite, true)
+        XCTAssertEqual(stored.last?.result, "taken")
+        XCTAssertEqual(stored.last?.hosted, true)
+        XCTAssertNil(stored.last?.error)
+        XCTAssertEqual(stored.first?.bundleId, Bundle.main.bundleIdentifier ?? "unknown")
+        XCTAssertEqual(WidgetTakeTrace.pasteboardName, "perimedi.widget-take-trace")
+        let board = UIPasteboard(name: UIPasteboard.Name(WidgetTakeTrace.pasteboardName), create: false)
+        XCTAssertEqual(board?.string, WidgetTakeTrace.text())
+    }
+
+    func testPerformRecordsSaveFailedAndRethrows() async {
+        let previous = MarkTodayMedicationTakenRuntime.run
+        defer { MarkTodayMedicationTakenRuntime.run = previous }
+        var calls = 0
+        MarkTodayMedicationTakenRuntime.run = { _ in
+            calls += 1
+            throw MarkDoseTakenError.saveFailed
+        }
+        do {
+            _ = try await MarkTodayMedicationTakenIntent(medicationId: "trace-fail").perform()
+            XCTFail("expected saveFailed")
+        } catch let error as MarkDoseTakenError {
+            XCTAssertEqual(error, .saveFailed)
+        } catch {
+            XCTFail("unexpected \(error)")
+        }
+        XCTAssertEqual(calls, 1)
+        let stored = WidgetTakeTrace.lines()
+        XCTAssertEqual(stored.map(\.event), ["start", "finish"])
+        XCTAssertEqual(stored.last?.doseWrite, false)
+        XCTAssertEqual(stored.last?.error, "saveFailed")
+        XCTAssertNil(stored.last?.result)
+    }
+
+    func testPerformWithoutHostRecordsReceiptAndNoDoseWrite() async throws {
+        let previous = MarkTodayMedicationTakenRuntime.run
+        let prior = DoseWidgetSnapshotFile.read()
+        defer {
+            MarkTodayMedicationTakenRuntime.run = previous
+            _ = DoseWidgetSnapshotFile.write(prior)
+            WidgetTakeInbox.store([])
+        }
+        MarkTodayMedicationTakenRuntime.run = nil
+        _ = try await MarkTodayMedicationTakenIntent(medicationId: "trace-receipt").perform()
+        XCTAssertTrue(WidgetTakeInbox.load().contains { $0.medicationId == "trace-receipt" })
+        let stored = WidgetTakeTrace.lines()
+        XCTAssertEqual(stored.map(\.event), ["start", "finish"])
+        XCTAssertEqual(stored.last?.hosted, false)
+        XCTAssertEqual(stored.last?.doseWrite, false)
+        XCTAssertEqual(stored.last?.receipt, true)
+        XCTAssertNil(stored.last?.error)
+    }
+
+    func testPerformAlreadyTakenRecordsNoDoseWrite() async throws {
+        let previous = MarkTodayMedicationTakenRuntime.run
+        defer { MarkTodayMedicationTakenRuntime.run = previous }
+        MarkTodayMedicationTakenRuntime.run = { _ in .alreadyTaken }
+        _ = try await MarkTodayMedicationTakenIntent(medicationId: "trace-already").perform()
+        let finish = try XCTUnwrap(WidgetTakeTrace.lines().last)
+        XCTAssertEqual(finish.event, "finish")
+        XCTAssertEqual(finish.doseWrite, false)
+        XCTAssertEqual(finish.result, "alreadyTaken")
+        XCTAssertNil(finish.error)
+        XCTAssertNil(finish.receipt)
+    }
+
+    func testTraceKeepsTheLatestLines() {
+        for index in 0..<20 {
+            WidgetTakeTrace.recordStart(medicationId: "m\(index)", hosted: true)
+        }
+        let stored = WidgetTakeTrace.lines()
+        XCTAssertEqual(stored.count, WidgetTakeTrace.maxLines)
+        XCTAssertEqual(stored.first?.medicationId, "m4")
+        XCTAssertEqual(stored.last?.medicationId, "m19")
+        XCTAssertEqual(stored.last?.event, "start")
+    }
+
+    func testTraceResetClearsTheLog() {
+        WidgetTakeTrace.recordStart(medicationId: "gone", hosted: false)
+        XCTAssertFalse(WidgetTakeTrace.text().isEmpty)
+        WidgetTakeTrace.reset()
+        XCTAssertEqual(WidgetTakeTrace.text(), "")
+        XCTAssertTrue(WidgetTakeTrace.lines().isEmpty)
+        let board = UIPasteboard(name: UIPasteboard.Name(WidgetTakeTrace.pasteboardName), create: false)
+        XCTAssertNil(board?.string)
+    }
 }

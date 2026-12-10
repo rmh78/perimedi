@@ -46,10 +46,19 @@ struct MarkTodayMedicationTakenIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         if let run = MarkTodayMedicationTakenRuntime.run {
-            _ = try run(medicationId)
-            return .result()
+            WidgetTakeTrace.recordStart(medicationId: medicationId, hosted: true)
+            do {
+                let result = try run(medicationId)
+                WidgetTakeTrace.recordFinish(medicationId: medicationId, hosted: true, result: result)
+                return .result()
+            } catch {
+                WidgetTakeTrace.recordFailure(medicationId: medicationId, hosted: true, error: error)
+                throw error
+            }
         }
+        WidgetTakeTrace.recordStart(medicationId: medicationId, hosted: false)
         WidgetTakeInbox.commit(medicationId: medicationId, day: DateKeys.todayKey(), at: Date())
+        WidgetTakeTrace.recordReceipt(medicationId: medicationId, hosted: false)
         return .result()
     }
 }

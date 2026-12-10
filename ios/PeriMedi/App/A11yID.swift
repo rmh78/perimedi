@@ -141,6 +141,7 @@ enum A11yID {
     static func trendsTick(_ cycleStart: String) -> String {
         "trends.tick.\(cycleStart)"
     }
+    static let widgetTakeTrace = "widget.take.trace"
     static let confirmDelete = "confirm.delete"
     static let confirmCancel = "confirm.cancel"
     static let confirmAction = "confirm.action"
