@@ -80,8 +80,9 @@ final class MoreRowTextTests: XCTestCase {
         )
         XCTAssertEqual(
             deCount,
-            "{{count}} weitere Erinnerungen im Abstand von 10\u{00A0}Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst."
+            "{{count}} weitere Erinnerungen, alle 10\u{00A0}Minuten. Sie enden bei Genommen oder 10 Min. später."
         )
+        assertGermanHelperFitsTwoLines(deCount)
         XCTAssertFalse(enCount.contains("10 minutes"))
         XCTAssertFalse(deCount.contains("10 Minuten"))
         XCTAssertEqual(L10n.en["more.reminderSoundPreview"], "Play sound")
@@ -122,6 +123,26 @@ final class MoreRowTextTests: XCTestCase {
         XCTAssertTrue(lines.contains { $0.contains(hot) }, lines.joined(separator: " | "))
         XCTAssertFalse(lines.contains { $0.contains("Hitze-") }, lines.joined(separator: " | "))
         XCTAssertEqual(lines.joined(), sentence)
+    }
+
+    /// More insets 12 and the card insets 14 on the narrow 390pt phone.
+    private func assertGermanHelperFitsTwoLines(_ template: String) {
+        let traits = UITraitCollection(preferredContentSizeCategory: .large)
+        let font = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
+        let width: CGFloat = 390 - 24 - 28
+        let label = UILabel()
+        label.font = font
+        label.numberOfLines = 0
+        for count in [2, 3] {
+            label.text = template.replacingOccurrences(of: "{{count}}", with: String(count))
+            let size = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+            // Two lines report a little more than twice the line height. A third line does not fit under 2.5.
+            XCTAssertLessThan(
+                size.height,
+                font.lineHeight * 2.5,
+                label.text ?? ""
+            )
+        }
     }
 
     func testVisitTitleStaysOneLineWhenTheWordFits() {

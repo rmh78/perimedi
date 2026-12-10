@@ -10,6 +10,26 @@ from pathlib import Path
 
 _SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}(?:\.png)?$", re.IGNORECASE)
 
+# KeepAlways names the pull-request suite writes. A missing file fails the export.
+EXPECTED = (
+    "cycle-effect-xxl-de",
+    "cycle-effect-xxl-en",
+    "import-confirm-de",
+    "import-confirm-en",
+    "more-default-de",
+    "more-default-en",
+    "reminders-2x-de",
+    "reminders-2x-en",
+    "reminders-off-de",
+    "reminders-off-en",
+    "reminders-sound-de",
+    "reminders-sound-en",
+    "symptom-cap-de",
+    "symptom-cap-en",
+    "symptom-duplicate-de",
+    "symptom-duplicate-en",
+)
+
 
 def attachment_stem(label: str) -> str | None:
     name = Path(label).name
@@ -54,6 +74,10 @@ def pairs_from(manifest: object) -> list[tuple[str, str]]:
     return found
 
 
+def missing_expected(named: Path) -> list[str]:
+    return [name for name in EXPECTED if not (named / f"{name}.png").is_file()]
+
+
 def export_keep_always(raw: Path, named: Path) -> list[Path]:
     manifest = json.loads((raw / "manifest.json").read_text(encoding="utf-8"))
     named.mkdir(parents=True, exist_ok=True)
@@ -75,7 +99,13 @@ def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print("usage: export_ui_screenshots.py RAW_DIR NAMED_DIR", file=sys.stderr)
         return 2
-    written = export_keep_always(Path(argv[1]), Path(argv[2]))
+    named = Path(argv[2])
+    written = export_keep_always(Path(argv[1]), named)
+    missing = missing_expected(named)
+    if missing:
+        for name in missing:
+            print(f"missing {name}.png", file=sys.stderr)
+        return 1
     if not written:
         print("no keepAlways attachments", file=sys.stderr)
         return 1

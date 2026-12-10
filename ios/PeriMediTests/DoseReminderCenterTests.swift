@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftData
 import XCTest
 import PeriMediDomain
@@ -14,6 +15,8 @@ final class DoseReminderCenterTests: XCTestCase {
     private let held = HeldAdds()
 
     override func tearDown() async throws {
+        DoseReminderCenter.shared.resetPreviewForTest()
+        ReminderPreviewAudio.resetForTest()
         let center = DoseReminderCenter.shared
         let task = refreshTask
         refreshTask = nil
@@ -31,6 +34,66 @@ final class DoseReminderCenterTests: XCTestCase {
         savedStore = nil
         container = nil
         try await super.tearDown()
+    }
+
+    func testPickingASoundPreviewsOnceAndMixes() {
+        let audio = RecordingReminderAudio()
+        ReminderPreviewAudio.installForTest(audio)
+        let center = DoseReminderCenter.shared
+        center.resetPreviewForTest()
+        audio.events.removeAll()
+        defer {
+            center.resetPreviewForTest()
+            ReminderPreviewAudio.resetForTest()
+        }
+
+        for sound in ReminderSound.allCases {
+            audio.events.removeAll()
+            center.previewPicked(sound.rawValue)
+            XCTAssertEqual(
+                audio.events.filter { $0.hasPrefix("play:") },
+                ["play:\(sound.rawValue)"],
+                "a pick of \(sound.rawValue) should preview once"
+            )
+            guard
+                let playAt = audio.events.firstIndex(where: { $0.hasPrefix("play:") }),
+                let mixAt = audio.events.lastIndex(of: "mix"),
+                let onAt = audio.events.lastIndex(of: "on")
+            else {
+                XCTFail("missing mix before \(sound.rawValue): \(audio.events)")
+                continue
+            }
+            XCTAssertLessThan(mixAt, onAt)
+            XCTAssertLessThan(onAt, playAt)
+        }
+
+        let live = LiveReminderPreviewAudio()
+        live.setAmbientMixing()
+        let session = AVAudioSession.sharedInstance()
+        XCTAssertEqual(session.category, .ambient)
+        XCTAssertTrue(session.categoryOptions.contains(.mixWithOthers))
+    }
+
+    func testStopBeforeTheNextPreviewDeactivatesTheSession() {
+        let audio = RecordingReminderAudio()
+        ReminderPreviewAudio.installForTest(audio)
+        let center = DoseReminderCenter.shared
+        center.resetPreviewForTest()
+        audio.events.removeAll()
+        defer {
+            center.resetPreviewForTest()
+            ReminderPreviewAudio.resetForTest()
+        }
+
+        center.previewPicked(ReminderSound.chime.rawValue)
+        center.previewPicked(ReminderSound.system.rawValue)
+        XCTAssertEqual(
+            audio.events,
+            [
+                "mix", "on", "play:chime",
+                "off", "mix", "on", "play:system",
+            ]
+        )
     }
 
     func testTakenSlotHasNoPendingRequestsAfterStaleReschedule() async throws {
@@ -394,6 +457,29 @@ final class DoseReminderCenterTests: XCTestCase {
         return store.doseLogs.first {
             $0.scheduleId == identity.scheduleId && $0.plannedFor == planned
         }?.status
+    }
+}
+
+private final class RecordingReminderAudio: ReminderPreviewPlaying {
+    var events: [String] = []
+
+    func setAmbientMixing() {
+        events.append("mix")
+    }
+
+    func setActive(_ active: Bool) {
+        events.append(active ? "on" : "off")
+    }
+
+    func play(
+        _ sound: ReminderSound,
+        delegate: AVAudioPlayerDelegate?,
+        finished: @escaping () -> Void
+    ) -> AVAudioPlayer? {
+        events.append("play:\(sound.rawValue)")
+        _ = delegate
+        _ = finished
+        return nil
     }
 }
 

@@ -96,11 +96,15 @@ The system SHALL let the user choose the reminder sound in More from a small lis
 - **THEN** that tone plays immediately without logging a dose
 
 ### Requirement: Sound plays when chosen
-Selecting a sound in the More menu SHALL play that sound once, including the system default, and SHALL NOT log a dose. The preview SHALL mix with audio that is already playing and SHALL NOT pause it. The speaker control SHALL remain and SHALL play the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
+Selecting a sound in the More menu SHALL play that sound once, including the system default, and SHALL NOT log a dose. Each preview, including the system default, SHALL mix with other audio. Stopping a preview before the next sound SHALL release that session. The speaker control SHALL remain and SHALL play the selected sound again. Its accessible name SHALL be “Play sound” in English and “Ton abspielen” in German. The sound menu SHALL stay usable while the master reminders switch is off.
 
 #### Scenario: Preview on selection
 - **WHEN** the user selects a reminder sound in the menu, including the system default
 - **THEN** that sound plays once immediately, no dose is logged, and audio that was already playing keeps playing
+
+#### Scenario: Stopped preview releases audio
+- **WHEN** a preview stops before the next sound starts
+- **THEN** that preview releases the audio session before the next sound, and the next sound still mixes with audio that is already playing
 
 #### Scenario: Replay from the speaker
 - **WHEN** the user taps the speaker control
@@ -175,7 +179,7 @@ The system SHALL let the user choose Off, 2, or 3 extra reminders for a missed p
 - **THEN** denied permission adds no other alert
 
 ### Requirement: Extra reminder helper
-When extra reminders are Off, Remind me again SHALL show no helper. When the choice is 2 or 3, the helper SHALL say that many more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze 10 min. The space between 10 and minutes, and between 10 and Minuten, SHALL be a non-breaking space.
+When extra reminders are Off, Remind me again SHALL show no helper. When the choice is 2 or 3, the helper SHALL say that many more reminders, 10 minutes apart, and that they stop if the user taps Taken or Snooze 10 min. At the normal text size the German helper SHALL fit on at most two lines. The space between 10 and minutes, and between 10 and Minuten, SHALL be a non-breaking space.
 
 #### Scenario: Off shows no helper
 - **WHEN** extra reminders are Off
@@ -187,7 +191,7 @@ When extra reminders are Off, Remind me again SHALL show no helper. When the cho
 
 #### Scenario: Two helpers in German
 - **WHEN** the user selects 2 and the language is German
-- **THEN** the helper is “2 weitere Erinnerungen im Abstand von 10 Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.” with a non-breaking space between 10 and Minuten
+- **THEN** the helper is “2 weitere Erinnerungen, alle 10 Minuten. Sie enden bei Genommen oder 10 Min. später.” with a non-breaking space between 10 and Minuten, and at the normal text size it fits on at most two lines
 
 #### Scenario: Three helpers
 - **WHEN** the user selects 3 and the language is English
@@ -195,7 +199,7 @@ When extra reminders are Off, Remind me again SHALL show no helper. When the cho
 
 #### Scenario: Three helpers in German
 - **WHEN** the user selects 3 and the language is German
-- **THEN** the helper is “3 weitere Erinnerungen im Abstand von 10 Minuten. Sie enden, wenn du auf Genommen oder auf 10 Min. später tippst.” with a non-breaking space between 10 and Minuten
+- **THEN** the helper is “3 weitere Erinnerungen, alle 10 Minuten. Sie enden bei Genommen oder 10 Min. später.” with a non-breaking space between 10 and Minuten, and at the normal text size it fits on at most two lines
 
 ### Requirement: Extra reminder copy and timing
 Each extra reminder SHALL use the same title, medication name, body, Taken action, and Snooze action as the planned reminder. The body SHALL still name the planned take time. Extra reminder k SHALL fire at the planned time plus k times 10 minutes. The system SHALL omit a step whose time is already past and SHALL NOT move later steps earlier. The system SHALL NOT schedule more than the chosen count, and SHALL NOT schedule another extra after that count.
