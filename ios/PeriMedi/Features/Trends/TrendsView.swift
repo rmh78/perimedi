@@ -193,7 +193,6 @@ struct TrendsView: View {
             }
         }
         .frame(height: layout.height)
-        .accessibilityElement(children: .contain)
     }
 
     private func yAxis(plot: CGRect, namesAxis: Bool) -> some View {
@@ -447,6 +446,7 @@ struct TrendsView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
         .accessibilityIdentifier(A11yID.trendsDetail)
+        .accessibilityAddTraits(.isStaticText)
         .accessibilityValue(
             "id:\(selected.symptomId),start:\(selected.cycleStart),day:\(point.cycleDay),strength:\(point.severity)"
         )
