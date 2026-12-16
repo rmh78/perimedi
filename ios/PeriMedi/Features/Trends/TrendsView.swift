@@ -535,10 +535,12 @@ struct TrendsView: View {
         }
     }
 
+    /// The drawn dot stays small. The tap target grows toward 44 pt until it would cover the next day.
     private func hitSide(maxDay: Int, plot: CGRect) -> CGFloat {
-        guard maxDay > 1 else { return PeriSpace.minControl }
+        let widest: CGFloat = 44
+        guard maxDay > 1 else { return widest }
         let slot = plot.width / CGFloat(maxDay - 1)
-        return min(PeriSpace.minControl, slot)
+        return min(widest, slot)
     }
 
     /// The legend names the point shape. A square or diamond separates a later group of four from the circles.
