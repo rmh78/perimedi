@@ -29,6 +29,10 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:2"))
         XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
         keep("trends-charts-en")
+        chooseCycles(12, label: "12 cycles")
+        XCTAssertEqual(shownCycleCount(), "12")
+        XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2025-04-27.2"), "day:2,strength:1")
+        keep("trends-charts-12-en")
         robot.tap("trends.tick.hot_flash.chg-dose")
         robot.waitFor(id: "trends.tickCopy")
         let tick = robot.value(of: "trends.tickCopy")
@@ -89,6 +93,9 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(readout.contains("Stärke"), readout)
         XCTAssertFalse(readout.contains("Beschwerde"), readout)
         keep("trends-charts-de")
+        chooseCycles(12, label: "12 Zyklen")
+        XCTAssertEqual(shownCycleCount(), "12")
+        keep("trends-charts-12-de")
     }
 
     private func launch(flag: String, clear: Bool) {

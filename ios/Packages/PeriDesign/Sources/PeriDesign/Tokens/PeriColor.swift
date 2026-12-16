@@ -25,18 +25,19 @@ public enum PeriColor {
     public static let launchPeach = Color(hex: "#ffe4d6")
 
     /// Twelve cycle curves. Index 0 is the newest displayed cycle.
+    /// Adjacent colors contrast. Each group of four shares one point shape.
     public static let cycleSeries: [Color] = [
         Color(hex: "#c47f00"),
-        Color(hex: "#d43d6c"),
-        Color(hex: "#6b5ca5"),
-        Color(hex: "#0f7a78"),
         Color(hex: "#2f5fa8"),
-        Color(hex: "#3d8b40"),
+        Color(hex: "#d43d6c"),
+        Color(hex: "#0f7a78"),
         Color(hex: "#8a5a2b"),
+        Color(hex: "#6b5ca5"),
+        Color(hex: "#b44a28"),
+        Color(hex: "#3d8b40"),
         Color(hex: "#a33d8a"),
         Color(hex: "#6a7a12"),
         Color(hex: "#243e73"),
-        Color(hex: "#b44a28"),
         Color(hex: "#4d5c6a"),
     ]
 }

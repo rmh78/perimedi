@@ -7,6 +7,17 @@ public enum TrendsFixture {
     public static let cycleB = "2026-02-01"
     public static let cycleC = "2026-03-01"
     public static let emptyStart = "2025-12-07"
+    /// Eight logged starts before `emptyStart`, so choosing 12 cycles draws twelve curves.
+    public static let olderStarts = [
+        "2025-04-27",
+        "2025-05-25",
+        "2025-06-22",
+        "2025-07-20",
+        "2025-08-17",
+        "2025-09-14",
+        "2025-10-12",
+        "2025-11-09",
+    ]
     public static let doseChangeDate = "2026-02-10"
     public static let doseChangeDate2 = "2026-03-08"
     public static let doseMedName = "Estrogel"
@@ -14,7 +25,10 @@ public enum TrendsFixture {
     public static let doseNewValue2 = "2.5 pumps"
 
     public static func payload() -> ExportPayload {
-        let periods = [
+        let older = olderStarts.enumerated().map { index, start in
+            Period(id: "p-old-\(index)", startDate: start, endDate: DateKeys.addDaysKey(start, 4))
+        }
+        let periods = older + [
             Period(id: "p-empty", startDate: emptyStart, endDate: "2025-12-11"),
             Period(id: "p-a", startDate: cycleA, endDate: "2026-01-08"),
             Period(id: "p-b", startDate: cycleB, endDate: "2026-02-05"),
@@ -38,6 +52,15 @@ public enum TrendsFixture {
         scores.append(contentsOf: days("2026-03-02", count: 5, id: .hot_flash, severity: 2))
         scores.append(contentsOf: days("2026-03-07", count: 2, id: .sleep, severity: 4))
         scores.append(contentsOf: days("2026-03-09", count: 3, id: .mood, severity: 3))
+        for (index, start) in olderStarts.enumerated() {
+            let offset = (index % 5) + 1
+            scores.append(contentsOf: days(
+                DateKeys.addDaysKey(start, offset),
+                count: 2,
+                id: .hot_flash,
+                severity: (index % 4) + 1
+            ))
+        }
 
         let change = MedicationChange(
             id: "chg-dose",

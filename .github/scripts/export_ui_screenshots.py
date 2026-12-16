@@ -28,6 +28,8 @@ EXPECTED = (
     "symptom-cap-en",
     "symptom-duplicate-de",
     "symptom-duplicate-en",
+    "trends-charts-12-de",
+    "trends-charts-12-en",
     "trends-charts-de",
     "trends-charts-en",
 )

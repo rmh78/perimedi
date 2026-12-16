@@ -2,8 +2,23 @@ import SwiftUI
 import PeriMediDomain
 import PeriDesign
 
+enum CyclePointShape {
+    case circle
+    case square
+    case diamond
+}
+
 enum TrendsStyle {
     static let seriesColors: [Color] = PeriColor.cycleSeries
+
+    static func shape(for colorIndex: Int) -> CyclePointShape {
+        let group = (colorIndex % max(seriesColors.count, 1)) / 4
+        switch group {
+        case 0: return .circle
+        case 1: return .square
+        default: return .diamond
+        }
+    }
 
     static func dash(for colorIndex: Int) -> [CGFloat] {
         switch colorIndex % 4 {

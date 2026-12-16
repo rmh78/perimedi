@@ -162,10 +162,8 @@ struct TrendsView: View {
             ForEach(chart.cycles, id: \.start) { cycle in
                 let color = seriesColor(cycle.colorIndex)
                 HStack(spacing: PeriSpace.row) {
-                    Circle()
-                        .fill(color)
-                        .frame(width: 8, height: 8)
-                    Text(DateCopy.shortDay(cycle.start, locale: app.locale.language.locale))
+                    seriesGlyph(cycle.colorIndex, color: color, side: 8)
+                    Text(legendDay(cycle.start, cycles: chart.cycles))
                         .font(.caption)
                         .foregroundStyle(PeriColor.ink)
                 }
@@ -275,7 +273,15 @@ struct TrendsView: View {
                     let colorIndex = chart.cycles.first { $0.start == curve.cycleStart }?.colorIndex ?? 0
                     let color = seriesColor(colorIndex)
                     ForEach(curve.points, id: \.cycleDay) { point in
-                        scoreDot(symptom: symptom, curve: curve, point: point, color: color, plot: plot, maxDay: chart.maxCycleDay)
+                        scoreDot(
+                            symptom: symptom,
+                            curve: curve,
+                            point: point,
+                            colorIndex: colorIndex,
+                            color: color,
+                            plot: plot,
+                            maxDay: chart.maxCycleDay
+                        )
                     }
                 }
                 ForEach(Array(symptom.marks.enumerated()), id: \.element.id) { index, mark in
@@ -316,6 +322,7 @@ struct TrendsView: View {
         symptom: SymptomDayChart,
         curve: SymptomCycleCurve,
         point: SymptomCyclePoint,
+        colorIndex: Int,
         color: Color,
         plot: CGRect,
         maxDay: Int
@@ -335,9 +342,7 @@ struct TrendsView: View {
                         .stroke(Color.white, lineWidth: 2)
                         .frame(width: 16, height: 16)
                 }
-                Circle()
-                    .fill(color)
-                    .frame(width: 8, height: 8)
+                seriesGlyph(colorIndex, color: color, side: 8)
             }
             .frame(width: side, height: side)
             .contentShape(Rectangle())
@@ -433,9 +438,7 @@ struct TrendsView: View {
             "strength": "\(point.severity)",
         ])
         return HStack(alignment: .center, spacing: PeriSpace.row) {
-            Circle()
-                .fill(seriesColor(colorIndex))
-                .frame(width: 8, height: 8)
+            seriesGlyph(colorIndex, color: seriesColor(colorIndex), side: 8)
             Text(text)
                 .font(.caption)
                 .foregroundStyle(PeriColor.inkSoft)
@@ -533,9 +536,39 @@ struct TrendsView: View {
     }
 
     private func hitSide(maxDay: Int, plot: CGRect) -> CGFloat {
-        guard maxDay > 1 else { return 28 }
+        guard maxDay > 1 else { return PeriSpace.minControl }
         let slot = plot.width / CGFloat(maxDay - 1)
-        return min(28, slot * 0.8)
+        return min(PeriSpace.minControl, slot)
+    }
+
+    /// The legend names the point shape. A square or diamond separates a later group of four from the circles.
+    @ViewBuilder
+    private func seriesGlyph(_ index: Int, color: Color, side: CGFloat) -> some View {
+        switch TrendsStyle.shape(for: index) {
+        case .circle:
+            Circle()
+                .fill(color)
+                .frame(width: side, height: side)
+        case .square:
+            RoundedRectangle(cornerRadius: PeriSpace.hairline, style: .continuous)
+                .fill(color)
+                .frame(width: side, height: side)
+        case .diamond:
+            Rectangle()
+                .fill(color)
+                .frame(width: side * 0.7, height: side * 0.7)
+                .rotationEffect(.degrees(45))
+                .frame(width: side, height: side)
+        }
+    }
+
+    private func legendDay(_ start: String, cycles: [TrendCycle]) -> String {
+        let locale = app.locale.language.locale
+        let years = Set(cycles.map { String($0.start.prefix(4)) })
+        if years.count > 1 {
+            return DateCopy.day(start, locale: locale)
+        }
+        return DateCopy.shortDay(start, locale: locale)
     }
 
     private func seriesColor(_ index: Int) -> Color {

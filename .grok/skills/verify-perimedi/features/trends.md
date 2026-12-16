@@ -6,7 +6,7 @@ Third bottom tab: Cycle · Month · Trends · More. Own screen under `Features/T
 
 - Empty store: title plus `need-cycles` (`trends.status` / `trends.empty`)
 - Logged cycles with no scores, on the first-session launch after one period and before any symptom: `no-scores`
-- Charts: strength axis, period-start legend, a change-mark key, one plot per chosen symptom, cycle-day curves, dose and schedule marks
+- Charts: strength axis, period-start legend, a change-mark key, one plot per chosen symptom, cycle-day curves, dose and schedule marks. Each group of four cycles uses a circle, a square, or a diamond. The legend adds the year when the displayed cycles are not all in the same year.
 - Cycle count menu (`trends.cycles`), default 3, choices 1 through 12
 - Choose Symptoms sheet (`trends.change` → `sheet.trends`); the header close dismisses it and there is no Cancel or Done
 
@@ -16,7 +16,7 @@ Bottom bar → Trends. Launch flag `-tabTrends` (same pattern as `-tabMonth` / `
 
 `testUserFlow` opens Trends once, after one period and one hot-flush score. `trends.status` is `ids:hot_flash` and `trends.dot.hot_flash.` plus the device date plus `.1` exists. It opens `trends.change`, reads `trends.series.hot_flash` as `on` only while `sheet.trends` is up, taps that chip so the value is `off`, closes, and then `trends.status` is `ids:` and that dot is gone. It does not read the chip after the sheet closes. It does not launch a chart fixture. Empty store still shows the screen with a title then need-cycles copy. Choose Symptoms and the catalog sheet appear only when a chart can be drawn. The catalog writer may pass `-tabTrends`, `-fixture=trends`, and `-fixture=trends-noscores`. After the tick and dot pictures it turns hot flush off, and `trends-off-en.png` is the chart. It does not rewrite `trends-sheet-en.png`.
 
-`testTrendsCharts` launches the Trends fixture in English, then again without clearing so the chosen cycle count and the added symptom are still there, then in German. It keeps `trends-charts-en` and `trends-charts-de` for the `ui-screenshots` artifact. A pull request runs it beside `testUserFlow`, `testReminderCard`, `testImportConfirm`, `testCustomSymptomCopy`, and `testMoreCopyAndEffectLine`.
+`testTrendsCharts` launches the Trends fixture in English, then again without clearing so the chosen cycle count and the added symptom are still there, then in German. It keeps `trends-charts-en` and `trends-charts-de` at 3 cycles, and `trends-charts-12-en` and `trends-charts-12-de` after choosing 12, for the `ui-screenshots` artifact. A pull request runs it beside `testUserFlow`, `testReminderCard`, `testImportConfirm`, `testCustomSymptomCopy`, and `testMoreCopyAndEffectLine`.
 
 ## Driving it with A11yID / AppRobot
 
@@ -53,4 +53,4 @@ Bottom bar → Trends. Launch flag `-tabTrends` (same pattern as `-tabMonth` / `
 - Sample data has four scored cycles. The default chart shows the latest three. Choosing 4 or more includes the older one.
 - Domain math is `SymptomTrendLogic.summarize` / `CycleLogic.loggedCycleWindows`. Do not reimplement cycle bounds in the view.
 - Do not embed this chart in `CycleView`. The doctor PDF stays a symptom table.
-- Screen catalog PNGs: `ios/internal/screens/` (`trends-sample`, `trends-sheet`, `trends-tap`, `trends-tick`, `trends-off`, `trends-noscores`, empty, plus medication/period/symptom sheets). `trends-off` is the fixture chart after hot flush is turned off. `trends-sheet` stays the untouched sheet. Review Files changed, not PR comment galleries. No chip-cloud layout shots. `testTrendsCharts` does not write those files. It keeps `trends-charts-en` and `trends-charts-de` in the CI `ui-screenshots` artifact.
+- Screen catalog PNGs: `ios/internal/screens/` (`trends-sample`, `trends-sheet`, `trends-tap`, `trends-tick`, `trends-off`, `trends-noscores`, empty, plus medication/period/symptom sheets). `trends-off` is the fixture chart after hot flush is turned off. `trends-sheet` stays the untouched sheet. Review Files changed, not PR comment galleries. No chip-cloud layout shots. `testTrendsCharts` does not write those files. It keeps `trends-charts-en`, `trends-charts-de`, `trends-charts-12-en`, and `trends-charts-12-de` in the CI `ui-screenshots` artifact.

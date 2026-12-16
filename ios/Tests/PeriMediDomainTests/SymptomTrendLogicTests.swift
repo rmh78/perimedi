@@ -117,6 +117,16 @@ final class SymptomTrendLogicTests: XCTestCase {
         XCTAssertEqual(chart(cycleCount: 99)?.cycleCount, 12)
     }
 
+    func testTwelveCyclesUseTwelveColorIndexes() {
+        let chart = chart(cycleCount: 12)
+        XCTAssertEqual(chart?.cycles.count, 12)
+        XCTAssertEqual(chart?.cycles.map(\.colorIndex), Array((0..<12).reversed()))
+        XCTAssertEqual(chart?.cycles.first?.start, TrendsFixture.olderStarts[0])
+        let oldest = chart?.charts.first { $0.id == "hot_flash" }?
+            .curves.first { $0.cycleStart == TrendsFixture.olderStarts[0] }
+        XCTAssertEqual(oldest?.points.map(\.cycleDay), [2, 3])
+    }
+
     func testNewestCycleKeepsColorIndexZero() {
         let three = chart()
         let four = chart(cycleCount: 4)
