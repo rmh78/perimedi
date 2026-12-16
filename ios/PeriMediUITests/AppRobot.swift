@@ -148,8 +148,10 @@ final class AppRobot {
             return [.staticText]
         case "more.reminderFollowUps":
             return [.other, .button]
-        case "trends.detail", "trends.screen":
+        case "trends.screen":
             return [.other]
+        case "trends.detail":
+            return [.other, .staticText, .group]
         case "cycle.chip.period", "cycle.pager.label", "trends.status", "trends.empty",
              "trends.axis", "trends.tickCopy", "visit.range":
             return [.staticText]

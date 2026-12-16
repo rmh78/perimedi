@@ -243,12 +243,6 @@ struct TrendsView: View {
                     }
                 }
             }
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    selected = nil
-                    selectedMark = nil
-                }
             if let symptom {
                 ForEach(symptom.curves, id: \.cycleStart) { curve in
                     let colorIndex = chart.cycles.first { $0.start == curve.cycleStart }?.colorIndex ?? 0
@@ -271,6 +265,14 @@ struct TrendsView: View {
                     )
                     .allowsHitTesting(false)
             }
+        }
+        .background {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    selected = nil
+                    selectedMark = nil
+                }
         }
     }
 
@@ -304,10 +306,10 @@ struct TrendsView: View {
             .frame(width: side, height: side)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .position(
-            x: xPos(point.cycleDay, maxDay: maxDay, plot: plot),
-            y: yPos(point.severity, plot: plot)
+        .buttonStyle(PlotPointButtonStyle())
+        .offset(
+            x: xPos(point.cycleDay, maxDay: maxDay, plot: plot) - side / 2,
+            y: yPos(point.severity, plot: plot) - side / 2
         )
         .accessibilityLabel(app.symptomTitle(symptom.id))
         .accessibilityIdentifier(A11yID.trendsDot(symptom.id, curve.cycleStart, point.cycleDay))
@@ -323,6 +325,7 @@ struct TrendsView: View {
     ) -> some View {
         let choice = SelectedMark(symptomId: symptom.id, changeId: mark.id)
         let on = selectedMark == choice
+        let side = hitSide(maxDay: maxDay, plot: plot)
         let y: CGFloat
         switch mark.placement {
         case .onCurve(let severity):
@@ -348,11 +351,14 @@ struct TrendsView: View {
                     .foregroundStyle(on ? PeriColor.blush800 : PeriColor.blush600)
                     .rotationEffect(.degrees(180))
             }
-            .frame(width: hitSide(maxDay: maxDay, plot: plot), height: hitSide(maxDay: maxDay, plot: plot))
+            .frame(width: side, height: side)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .position(x: xPos(mark.cycleDay, maxDay: maxDay, plot: plot), y: y)
+        .buttonStyle(PlotPointButtonStyle())
+        .offset(
+            x: xPos(mark.cycleDay, maxDay: maxDay, plot: plot) - side / 2,
+            y: y - side / 2
+        )
         .zIndex(1)
         .accessibilityLabel(mark.nameSnapshot)
         .accessibilityIdentifier(A11yID.trendsTick(symptom.id, mark.id))
@@ -442,6 +448,16 @@ struct TrendsView: View {
             return "no-scores"
         case .chart(let chart):
             return "ids:" + chart.charts.map(\.id).joined(separator: ",")
+        }
+    }
+
+    /// Daily points sit a few points apart inside the page scroll view. A plain
+    /// button that small loses the tap to scrolling. This style claims the tap.
+    private struct PlotPointButtonStyle: PrimitiveButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .contentShape(Rectangle())
+                .highPriorityGesture(TapGesture().onEnded { configuration.trigger() })
         }
     }
 
