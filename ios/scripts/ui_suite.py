@@ -12,6 +12,7 @@ SUITES = {
         "-only-testing:PeriMediUITests/ImportConfirmTests/testImportConfirm",
         "-only-testing:PeriMediUITests/SymptomCopyShotTests/testCustomSymptomCopy",
         "-only-testing:PeriMediUITests/MoreEffectShotTests/testMoreCopyAndEffectLine",
+        "-only-testing:PeriMediUITests/TrendsChartShotTests/testTrendsCharts",
     ],
     "full": [],
 }

@@ -14,7 +14,7 @@ English App Store frames. German frames are in [`docs/app-store/screenshots/de/`
   <tr>
     <td align="center" width="33%"><img src="docs/app-store/screenshots/en/01-cycle.png" alt="Cycle: medications for the day, taken and not-taken doses, the period band, and symptom marks" width="220"><br><sub>Cycle</sub></td>
     <td align="center" width="33%"><img src="docs/app-store/screenshots/en/05-month.png" alt="Month calendar with cycle days, period days, and dose marks" width="220"><br><sub>Month</sub></td>
-    <td align="center" width="33%"><img src="docs/app-store/screenshots/en/02-trends.png" alt="Trends chart of how many days were scored and how strong symptoms were, one point per cycle" width="220"><br><sub>Trends</sub></td>
+    <td align="center" width="33%"><img src="docs/app-store/screenshots/en/02-trends.png" alt="Trends charts, one per symptom, with cycle day across and strength from 1 to 4" width="220"><br><sub>Trends</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/app-store/screenshots/en/03-symptoms.png" alt="Symptom sheet: scores from 1 to 4 for body, mood, and intimacy, plus a custom symptom" width="220"><br><sub>Symptoms</sub></td>
@@ -28,7 +28,7 @@ English App Store frames. German frames are in [`docs/app-store/screenshots/de/`
 - **Cycle** is home. Save a medication with a dose and a schedule (every day, specific weekdays, or cyclic apply and pause). Mark a planned dose Taken or Not taken. A Home Screen widget shows today's remaining doses and can record them.
 - **Periods** mark bleed days. Day 1 of a cycle is the first period day.
 - **Symptoms** score eleven defaults from 1 to 4, or add names of your own. A blank score is not stored. An optional note can sit on the day.
-- **Month** is the same days as a calendar. **Trends** charts days scored and how strong they were, one point per logged cycle. A dose or schedule change is a mark for context, not a cause.
+- **Month** is the same days as a calendar. **Trends** shows one chart per symptom: cycle day across, strength from 1 to 4, one curve per logged cycle. A dose or schedule change is a mark for context, not a cause.
 - **More** switches English and German, sets dose reminders, builds a visit PDF that stays on the phone until you share it, and exports or imports a JSON backup. Sample data is fictional.
 
 ## Stack

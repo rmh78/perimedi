@@ -6,7 +6,8 @@ struct TrendsPickerSheet: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     @Environment(\.dialogClose) private var dialogClose
-    @AppStorage("perimedi.trends.selected") private var selectedStorage = ""
+    @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
+    @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
 
     var body: some View {
         let storedIds = TrendsSelectionStorage.parse(selectedStorage)
@@ -17,7 +18,8 @@ struct TrendsPickerSheet: View {
             scores: store.symptomScores,
             changes: store.medicationChanges,
             directory: store.symptomDirectory,
-            selectedIds: storedIds
+            selectedIds: storedIds,
+            cycleCount: TrendsSelectionStorage.cycleCount(from: cycleCountStorage)
         )
         let chart: SymptomTrendChart? = {
             if case .chart(let chart) = result.kind { return chart }
@@ -37,7 +39,7 @@ struct TrendsPickerSheet: View {
                         groupTitle(app.t("symptom.group.\(group.rawValue)"), id: group.rawValue)
                         WrappingHStack(spacing: 6, lineSpacing: 6) {
                             ForEach(ids, id: \.self) { id in
-                                chip(id.rawValue, title: app.symptomTitle(id.rawValue), selectedIds: selectedIds, ranked: ranked)
+                                chip(id.rawValue, title: app.symptomTitle(id.rawValue), selectedIds: selectedIds)
                             }
                         }
                     case .custom(let rows):
@@ -45,7 +47,7 @@ struct TrendsPickerSheet: View {
                             groupTitle(app.t("symptom.group.custom"), id: "custom")
                             WrappingHStack(spacing: 6, lineSpacing: 6) {
                                 ForEach(rows) { symptom in
-                                    chip(symptom.id.rawValue, title: symptom.name, selectedIds: selectedIds, ranked: ranked)
+                                    chip(symptom.id.rawValue, title: symptom.name, selectedIds: selectedIds)
                                 }
                             }
                         }
@@ -70,7 +72,7 @@ struct TrendsPickerSheet: View {
             .accessibilityIdentifier(A11yID.trendsGroup(id))
     }
 
-    private func chip(_ id: String, title: String, selectedIds: [String], ranked: [String]) -> some View {
+    private func chip(_ id: String, title: String, selectedIds: [String]) -> some View {
         let on = selectedIds.contains(id)
         let wide = title.count > 22
         return PillButton(
@@ -85,7 +87,6 @@ struct TrendsPickerSheet: View {
             let next = SymptomTrendLogic.toggling(
                 id,
                 in: selectedIds,
-                ranked: ranked,
                 directory: store.symptomDirectory
             )
             selectedStorage = next.isEmpty ? "-" : next.joined(separator: ",")

@@ -22,14 +22,14 @@ public enum TrendsFixture {
         ]
 
         var scores: [SymptomScore] = []
-        // Cycle A: eight mild hot-flash days (high Y, small dot). Episode count
-        // on the first row must not become Y.
+        // Cycle A: eight mild hot-flash days. The episode count on the first
+        // row must not become the plotted strength.
         scores.append(contentsOf: days("2026-01-05", count: 8, id: .hot_flash, severity: 1, firstCount: 99))
         scores.append(contentsOf: days("2026-01-13", count: 3, id: .mood, severity: 2))
         scores.append(contentsOf: days("2026-01-16", count: 2, id: .anxiety, severity: 2))
         scores.append(score(.joints, date: "2026-01-18", severity: 4))
         // Sleep has no scores in A (gap).
-        // Cycle B: two severe hot-flash days (lower Y, larger dot).
+        // Cycle B: two severe hot-flash days.
         scores.append(contentsOf: days("2026-02-03", count: 2, id: .hot_flash, severity: 4))
         scores.append(contentsOf: days("2026-02-05", count: 4, id: .sleep, severity: 3))
         scores.append(contentsOf: days("2026-02-09", count: 3, id: .mood, severity: 2))

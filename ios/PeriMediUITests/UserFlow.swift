@@ -28,7 +28,7 @@ struct UserFlow {
 
         robot.tap("tab.trends")
         robot.waitFor(id: "trends.status")
-        let hotFlush = "trends.dot.hot_flash.\(UITestDate.deviceToday)"
+        let hotFlush = "trends.dot.hot_flash.\(UITestDate.deviceToday).1"
         XCTAssertTrue(
             robot.spin(timeout: 4) { robot.value(of: "trends.status") == "ids:hot_flash" && robot.exists(hotFlush) },
             "trends before the sheet is \(robot.value(of: "trends.status"))"

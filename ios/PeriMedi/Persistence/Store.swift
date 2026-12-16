@@ -408,6 +408,16 @@ final class Store: ObservableObject {
                 context.delete(row)
             }
         }
+        dropTrendSelection(raw)
+    }
+
+    /// The Trends choice lives in UserDefaults, not the backup. A deleted custom symptom leaves that list quietly.
+    private func dropTrendSelection(_ id: String) {
+        let raw = UserDefaults.standard.string(forKey: TrendsSelectionStorage.selectedKey) ?? ""
+        guard var ids = TrendsSelectionStorage.parse(raw), ids.contains(id) else { return }
+        ids.removeAll { $0 == id }
+        let next = ids.isEmpty ? "-" : ids.joined(separator: ",")
+        UserDefaults.standard.set(next, forKey: TrendsSelectionStorage.selectedKey)
     }
 
     func setDaySeverity(date: String, ref: SymptomRef, severity: Int?) throws {

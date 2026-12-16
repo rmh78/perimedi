@@ -1,0 +1,106 @@
+import XCTest
+
+/// Cycle-day Trends charts for the pull request artifact. Normal text size.
+final class TrendsChartShotTests: PeriMediUITestCase {
+    override func setUp() {
+        super.setUp()
+        executionTimeAllowance = 240
+    }
+
+    func testTrendsCharts() {
+        english()
+        german()
+    }
+
+    private func english() {
+        launch(flag: "-en", clear: true)
+        XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep")
+        XCTAssertEqual(shownCycleCount(), "3")
+        XCTAssertEqual(robot.value(of: "trends.axis"), "strength")
+        XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
+        XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
+        XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
+        robot.tap("trends.dot.hot_flash.2026-03-01.2")
+        robot.waitFor(id: "trends.detail")
+        XCTAssertTrue(robot.value(of: "trends.detail").contains("id:hot_flash"))
+        XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
+        XCTAssertTrue(robot.value(of: "trends.detail").contains("day:2"))
+        XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:2"))
+        XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
+        keep("trends-charts-en")
+        robot.tap("trends.tick.hot_flash.chg-dose")
+        robot.waitFor(id: "trends.tickCopy")
+        let tick = robot.value(of: "trends.tickCopy")
+        XCTAssertTrue(tick.contains("Estrogel"), tick)
+        XCTAssertTrue(tick.contains("2 pumps"), tick)
+
+        chooseCycles(4, label: "4 cycles")
+        XCTAssertEqual(shownCycleCount(), "4")
+        robot.tap("trends.change")
+        robot.waitFor(id: "sheet.trends")
+        robot.tap("trends.series.anxiety")
+        XCTAssertEqual(robot.value(of: "trends.series.anxiety"), "on")
+        robot.tap("sheet.close")
+        robot.waitGone(id: "sheet.trends")
+        XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
+
+        launch(flag: "-en", clear: false)
+        XCTAssertEqual(shownCycleCount(), "4")
+        XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
+    }
+
+    private func chooseCycles(_ count: Int, label: String) {
+        robot.tap("trends.cycles")
+        let id = "trends.cycles.\(count)"
+        XCTAssertTrue(
+            robot.spin(timeout: 4) {
+                robot.exists(id)
+                    || robot.app.buttons[label].exists
+                    || robot.app.menuItems[label].exists
+            },
+            "missing \(label)"
+        )
+        if robot.app.menuItems[label].exists {
+            robot.app.menuItems[label].tap()
+        } else if robot.app.buttons[label].exists {
+            robot.app.buttons[label].tap()
+        } else {
+            robot.tap(id)
+        }
+    }
+
+    private func shownCycleCount() -> String {
+        let raw = robot.value(of: "trends.cycles")
+        if Int(raw) != nil { return raw }
+        return raw.split(separator: " ").first.map(String.init) ?? raw
+    }
+
+    private func german() {
+        launch(flag: "-de", clear: true)
+        XCTAssertEqual(robot.element("trends.axis").label, "Stärke")
+        XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
+        XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
+        robot.tap("trends.dot.hot_flash.2026-03-01.2")
+        robot.waitFor(id: "trends.detail")
+        let readout = robot.element("trends.detail").label
+        XCTAssertTrue(readout.contains("Tag"), readout)
+        XCTAssertTrue(readout.contains("Stärke"), readout)
+        XCTAssertFalse(readout.contains("Beschwerde"), readout)
+        keep("trends-charts-de")
+    }
+
+    private func launch(flag: String, clear: Bool) {
+        var args = [flag, "-uiTesting", "-today=\(UITestDate.today)", "-fixture=trends", "-tabTrends"]
+        if clear { args.append("-clear") }
+        robot.launch(arguments: args)
+        robot.waitFor(id: "trends.plot")
+        robot.waitFor(id: "trends.cycles")
+    }
+
+    private func keep(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.lifetime = .keepAlways
+        attachment.name = name
+        add(attachment)
+    }
+}

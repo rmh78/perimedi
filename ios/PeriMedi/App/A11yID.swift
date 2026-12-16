@@ -41,7 +41,7 @@ enum A11yID {
     static let trendsDetail = "trends.detail"
     static let trendsPlot = "trends.plot"
     static let trendsAxis = "trends.axis"
-    static let trendsSizeKey = "trends.sizeKey"
+    static let trendsCycles = "trends.cycles"
     static let trendsChange = "trends.change"
     static let trendsTickCopy = "trends.tickCopy"
 
@@ -132,14 +132,17 @@ enum A11yID {
     static func trendsSeries(_ id: String) -> String {
         "trends.series.\(id)"
     }
-    static func trendsDot(_ id: String, _ cycleStart: String) -> String {
-        "trends.dot.\(id).\(cycleStart)"
+    static func trendsDot(_ id: String, _ cycleStart: String, _ day: Int) -> String {
+        "trends.dot.\(id).\(cycleStart).\(day)"
+    }
+    static func trendsCycleOption(_ count: Int) -> String {
+        "trends.cycles.\(count)"
     }
     static func trendsGroup(_ id: String) -> String {
         "trends.group.\(id)"
     }
-    static func trendsTick(_ cycleStart: String) -> String {
-        "trends.tick.\(cycleStart)"
+    static func trendsTick(_ symptomId: String, _ changeId: String) -> String {
+        "trends.tick.\(symptomId).\(changeId)"
     }
     static let widgetTakeTrace = "widget.take.trace"
     static let confirmDelete = "confirm.delete"

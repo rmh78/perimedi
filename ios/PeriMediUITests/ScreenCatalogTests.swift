@@ -214,12 +214,12 @@ struct ScreenCatalogWriter {
 
     private func captureTrendsFixture() throws {
         robot.launchCatalog(.trendsChart)
-        robot.waitFor(id: "trends.tick.2026-02-01")
-        robot.tap("trends.tick.2026-02-01")
+        robot.waitFor(id: "trends.tick.hot_flash.chg-dose")
+        robot.tap("trends.tick.hot_flash.chg-dose")
         robot.waitFor(id: "trends.tickCopy")
         try write("trends-tick-en")
-        robot.waitFor(id: "trends.dot.hot_flash.2026-03-01")
-        robot.tap("trends.dot.hot_flash.2026-03-01")
+        robot.waitFor(id: "trends.dot.hot_flash.2026-03-01.2")
+        robot.tap("trends.dot.hot_flash.2026-03-01.2")
         robot.waitFor(id: "trends.detail")
         try write("trends-tap-en")
         robot.scrollTo("trends.change")
@@ -228,7 +228,7 @@ struct ScreenCatalogWriter {
         robot.tap("trends.series.hot_flash")
         robot.tap("sheet.close")
         robot.waitGone(id: "sheet.trends")
-        robot.waitGone(id: "trends.dot.hot_flash.2026-03-01")
+        robot.waitGone(id: "trends.dot.hot_flash.2026-03-01.2")
         try write("trends-off-en")
     }
 
