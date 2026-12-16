@@ -37,8 +37,3 @@ ios/PeriMedi/Features/Month/MonthView.swift	hex	#7a4a00	1
 ios/PeriMedi/Features/More/MoreView.swift	font-literal	.system(size: 14)	1
 ios/PeriMedi/Features/Sheets/DialogChrome.swift	font-literal	.system(size: 11)	1
 ios/PeriMedi/Features/Sheets/DialogChrome.swift	font-literal	.system(size: 14)	1
-ios/PeriMedi/Features/Trends/TrendsStyle.swift	hex	#6b5ca5	1
-ios/PeriMedi/Features/Trends/TrendsStyle.swift	hex	#c47f00	1
-ios/PeriMedi/Features/Trends/TrendsStyle.swift	hex	#d43d6c	1
-ios/PeriMedi/Features/Trends/TrendsView.swift	font-literal	.system(size: 12)	1
-ios/PeriMedi/Features/Trends/TrendsView.swift	font-literal	.system(size: 9)	2

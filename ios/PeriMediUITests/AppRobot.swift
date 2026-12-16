@@ -73,7 +73,7 @@ final class AppRobot {
     let app = XCUIApplication()
     private var lastJourney: JourneyLaunch?
 
-    /// Fallback when an id has no hint. `trends.plot` is a scroll view. The reminder card matches `.any`.
+    /// Fallback when an id has no hint. `trends.plot` is the chart stack. The reminder card matches `.any`.
     private static let lookupTypes: [XCUIElement.ElementType] = [
         .button, .textField, .textView, .staticText, .switch, .scrollView, .group, .other, .image, .cell,
     ]
@@ -135,7 +135,7 @@ final class AppRobot {
         case "reminder.banner":
             return [.any]
         case "trends.plot":
-            return [.scrollView]
+            return [.other, .scrollView, .group]
         case "med.name", "med.dose":
             return [.textField]
         case "symptom.custom.add":
@@ -148,10 +148,12 @@ final class AppRobot {
             return [.staticText]
         case "more.reminderFollowUps":
             return [.other, .button]
-        case "trends.detail", "trends.screen":
+        case "trends.screen":
             return [.other]
+        case "trends.detail", "trends.markKey":
+            return [.other, .staticText, .group]
         case "cycle.chip.period", "cycle.pager.label", "trends.status", "trends.empty",
-             "trends.axis", "trends.sizeKey", "trends.tickCopy", "visit.range":
+             "trends.axis", "trends.tickCopy", "visit.range":
             return [.staticText]
         case "sheet.med", "sheet.period", "sheet.symptom", "sheet.trends",
              "cycle.empty.meds", "cycle.effect", "visit.pdf.preview":

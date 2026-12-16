@@ -35,7 +35,7 @@ PeriMedi has no login. From More, choose Load sample. That shows Cycle with the 
 The 6.9" App Store Connect slot uses `docs/app-store/screenshots/en/` and `docs/app-store/screenshots/de/`. Capture those files on iPhone 18 Pro Max with `bash docs/app-store/capture-store-shots.sh`. Today is pinned to 2026-03-15. Each file is 1320×2868 or 1290×2796. There are no caption strings in the repo. Captions must not say the app treats menopause or that HRT is working.
 
 1. `01-cycle.png`. Sample Cycle, with the effect sentence visible and no sheet.
-2. `02-trends.png`. Sample Trends chart, with one symptom dot selected and its detail line visible.
+2. `02-trends.png`. Sample Trends, one chart per symptom, with one point selected and its detail line visible.
 3. `03-symptoms.png`. Sample symptom sheet, scrolled so New symptom or Neues Symptom is visible.
 4. `04-visit.png`. Visit PDF preview, with the share control present. Sample medications show taken counts from the logged history.
 5. `05-month.png`. Sample Month.

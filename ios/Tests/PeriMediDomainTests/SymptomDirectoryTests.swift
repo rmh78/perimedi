@@ -169,12 +169,11 @@ final class SymptomDirectoryTests: XCTestCase {
         let toggled = SymptomTrendLogic.toggling(
             fog.rawValue,
             in: chart.defaultIds,
-            ranked: chart.defaultIds,
             directory: directory
         )
         XCTAssertEqual(toggled, ["hot_flash"])
         XCTAssertEqual(
-            SymptomTrendLogic.toggling("not-a-symptom", in: toggled, ranked: chart.defaultIds, directory: directory),
+            SymptomTrendLogic.toggling("not-a-symptom", in: toggled, directory: directory),
             ["hot_flash"]
         )
     }
