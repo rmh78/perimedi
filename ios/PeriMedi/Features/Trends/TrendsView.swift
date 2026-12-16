@@ -127,6 +127,7 @@ struct TrendsView: View {
                 tickCopy(found)
             }
         }
+        .accessibilityElement(children: .contain)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -193,6 +194,7 @@ struct TrendsView: View {
             }
         }
         .frame(height: layout.height)
+        .accessibilityElement(children: .contain)
     }
 
     private func yAxis(plot: CGRect, namesAxis: Bool) -> some View {
