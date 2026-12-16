@@ -41,6 +41,7 @@ enum A11yID {
     static let trendsDetail = "trends.detail"
     static let trendsPlot = "trends.plot"
     static let trendsAxis = "trends.axis"
+    static let trendsMarkKey = "trends.markKey"
     static let trendsCycles = "trends.cycles"
     static let trendsChange = "trends.change"
     static let trendsTickCopy = "trends.tickCopy"

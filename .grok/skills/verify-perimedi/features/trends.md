@@ -6,7 +6,7 @@ Third bottom tab: Cycle · Month · Trends · More. Own screen under `Features/T
 
 - Empty store: title plus `need-cycles` (`trends.status` / `trends.empty`)
 - Logged cycles with no scores, on the first-session launch after one period and before any symptom: `no-scores`
-- Charts: strength axis, period-start legend, one plot per chosen symptom, cycle-day curves, dose and schedule marks
+- Charts: strength axis, period-start legend, a change-mark key, one plot per chosen symptom, cycle-day curves, dose and schedule marks
 - Cycle count menu (`trends.cycles`), default 3, choices 1 through 12
 - Choose Symptoms sheet (`trends.change` → `sheet.trends`); the header close dismisses it and there is no Cancel or Done
 
@@ -27,21 +27,22 @@ Bottom bar → Trends. Launch flag `-tabTrends` (same pattern as `-tabMonth` / `
 | Status | `trends.status` | Empty home: `need-cycles`. Fixture: `ids:hot_flash,mood,sleep` (most-logged order). After turning anxiety on: `ids:hot_flash,mood,sleep,anxiety`. |
 | Empty copy | `trends.empty` | No periods: `need-cycles`. One logged period and no scores, before any symptom: `no-scores`. The catalog picture still uses `-fixture=trends-noscores`. A title sits above that copy. Empty journeys have no `trends.change` and no series chips. |
 | Intro | `trends.intro` | Not on the chart. Missing on empty. |
-| Axis label | `trends.axis` | Chart only. Value `strength`. English label Strength. German label Stärke. |
+| Axis label | `trends.axis` | Chart only, on the y axis of the first plot. Value `strength`. English label Strength. German label Stärke. |
 | Cycle count | `trends.cycles` | Chart only. The chosen count, default 3. The accessibility value is that count, and the visible label is `3 cycles` / `3 Zyklen`. Choices are `trends.cycles.{count}` for 1 through 12, or the same visible label. |
 | Choose Symptoms | `trends.change` | Chart only, button at the top of the card (EN Choose Symptoms / DE Symptome wählen). Opens `sheet.trends`. Missing on empty. |
 | Sheet | `sheet.trends` | After `trends.change`. Title Show on chart / Im Diagramm zeigen. Close with `sheet.close`. There is no Cancel and no Done. Closing does not undo a chip tap. |
 | Group title | `trends.group.{id}` | `A11yID.trendsGroup(_:)` → `trends.group.{id}`. Body / mood / urogenital inside the sheet. `trends.group.custom` appears when the user has a custom symptom. |
 | Series | `trends.series.{id}` | `A11yID.trendsSeries(_:)` → `trends.series.{id}`. On the chart: the symptom title above its plot, value `on`. In the sheet, on is the filled language pill and off is the outlined language pill. The test proof stays the value `on` or `off`. The sheet does not paint a series color or a status dot. Off ids exist only in the sheet. While the sheet is up, read the button, not the chart title. Fixture defaults: `hot_flash`, `mood`, `sleep`. Turning `anxiety` on appends it and leaves `sleep` on. |
 | Dot | `trends.dot.{id}.{cycleStart}.{day}` | `A11yID.trendsDot(_:_:_:)` → `trends.dot.{id}.{cycleStart}.{day}`. Fixture hot flush on `2026-01-04` day 2: value `day:2,strength:1`. On `2026-03-01` day 2: `day:2,strength:2`. Sleep on `2026-01-04` does not exist (gap, not a zero). Sleep on `2026-02-01` day 5: `day:5,strength:3`. |
-| Detail | `trends.detail` | After tapping a hot-flush dot: value contains `id:hot_flash`, `start:`, `day:`, and `strength:`. User-facing copy names the symptom, the period start, the cycle day, and the strength. A selected circle uses a strong ring. Same day and same strength on two cycles: tapping again switches curve. A tap on empty plot clears the selection. |
+| Detail | `trends.detail` | After tapping a hot-flush dot: value contains `id:hot_flash`, `start:`, `day:`, and `strength:`. The readout sits under that symptom’s plot. User-facing copy names the symptom, the period start, the cycle day, and the strength. A selected circle uses a strong ring. Same day and same strength on two cycles: tapping again switches curve. A tap on empty plot clears the selection. |
 | Plot | `trends.plot` | The stack of symptom charts. One shared day scale, ending at the longest displayed cycle. The page scrolls vertically. |
-| Dose tick | `trends.tick.{symptomId}.{changeId}` | `A11yID.trendsTick(_:_:)` → `trends.tick.{symptomId}.{changeId}` on that symptom’s plot. A score on a connected day puts the triangle on the curve. A gap day, or a single scored day with no line, puts the triangle on the axis at that cycle day. Fixture: `trends.tick.hot_flash.chg-dose` value contains `Estrogel` and `2 pumps`. `trends.tick.hot_flash.chg-dose-2` contains `2.5 pumps`. Tap shows `trends.tickCopy`. |
-| Tick copy | `trends.tickCopy` | After tapping a dose or schedule mark. Context only, not a cause. |
+| Change key | `trends.markKey` | Chart only, under the period-start legend. English label Dose or schedule change. German label Dosis- oder Schemawechsel. The triangle is the mark shape. |
+| Dose tick | `trends.tick.{symptomId}.{changeId}` | `A11yID.trendsTick(_:_:)` → `trends.tick.{symptomId}.{changeId}` on that symptom’s plot. The triangle uses that cycle’s color. A score on a connected day puts it on the curve. A gap day, or a single scored day with no line, puts it in a lane below the strength scale at that cycle day. Several gap marks on one day stack in that lane. Fixture: `trends.tick.hot_flash.chg-dose` value contains `Estrogel` and `2 pumps`. `trends.tick.hot_flash.chg-dose-2` contains `2.5 pumps`. Tap shows `trends.tickCopy` under that plot. |
+| Tick copy | `trends.tickCopy` | After tapping a dose or schedule mark. Context only, not a cause. The copy sits under that symptom’s plot. |
 
 ## Gotchas
 
-- Default chart is cycle menu and Choose Symptoms, then period-start colors, then Strength, then one plot per symptom. No size key. No chip cloud on the page. Group titles stay in the sheet.
+- Default chart is cycle menu and Choose Symptoms, then period-start colors, then the change-mark key, then one plot per symptom. Strength is the rotated y-axis name on the first plot. A tap’s readout sits under that plot. No size key. No chip cloud on the page. Group titles stay in the sheet.
 - Empty states hide Choose Symptoms and the catalog sheet. A title sits above the explaining copy. The card is full width like the chart card; height follows the copy.
 - Y is strength 1–4. X is the cycle day. Missing scores are a gap in the line, not strength 0. A hot-flush episode count is not the Y value.
 - The chosen symptoms, their order, and the chosen cycle count stay on the device (`perimedi.trends.selected`, `perimedi.trends.cycleCount`). They are not in the JSON backup and not in iCloud. `-clear` removes both keys. Before the first choice the three most-logged symptoms are shown, most days first. After a choice, the saved list is kept, including an empty list. Deleting a custom symptom removes that id from the saved list.

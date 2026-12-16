@@ -17,6 +17,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep")
         XCTAssertEqual(shownCycleCount(), "3")
         XCTAssertEqual(robot.value(of: "trends.axis"), "strength")
+        XCTAssertEqual(robot.element("trends.markKey").label, "Dose or schedule change")
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
         XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
@@ -78,6 +79,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     private func german() {
         launch(flag: "-de", clear: true)
         XCTAssertEqual(robot.element("trends.axis").label, "Stärke")
+        XCTAssertEqual(robot.element("trends.markKey").label, "Dosis- oder Schemawechsel")
         XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
         robot.tap("trends.dot.hot_flash.2026-03-01.2")
