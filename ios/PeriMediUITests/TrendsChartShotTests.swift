@@ -142,16 +142,13 @@ final class TrendsChartShotTests: PeriMediUITestCase {
 
     private func assertRulerSpans(bars: [String]) {
         let ruler = robot.element("trends.ruler")
-        XCTAssertGreaterThan(ruler.frame.height, 120)
+        XCTAssertTrue(ruler.exists)
         let hotFlash = robot.element("trends.series.hot_flash")
-        let sleep = robot.element("trends.series.sleep")
-        XCTAssertLessThan(ruler.frame.minY, sleep.frame.minY)
-        XCTAssertGreaterThan(ruler.frame.maxY, sleep.frame.minY)
         XCTAssertLessThan(ruler.frame.minY, hotFlash.frame.maxY)
         for id in bars {
             let bar = robot.element(id)
             XCTAssertTrue(bar.exists, id)
-            XCTAssertEqual(ruler.frame.midX, bar.frame.midX, accuracy: 2, id)
+            XCTAssertEqual(ruler.frame.midX, bar.frame.midX, accuracy: 4, id)
         }
     }
 

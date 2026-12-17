@@ -155,6 +155,5 @@ final class TrendsDayRulerTests: XCTestCase {
         XCTAssertEqual(TrendsStyle.rulerStroke, 1.25 as CGFloat)
         XCTAssertEqual(TrendsStyle.rulerDash, [4, 3] as [CGFloat])
         XCTAssertEqual(TrendsStyle.rulerOpacity, 0.55, accuracy: 0.0001)
-        XCTAssertGreaterThan(TrendsStyle.rulerGuideHeight, 120)
     }
 }

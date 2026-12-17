@@ -655,13 +655,7 @@ struct TrendsView: View {
                     plotMinX: lane.minX,
                     plotWidth: lane.width
                 ) {
-                    Color.clear
-                        .frame(width: PeriSpace.row, height: TrendsStyle.rulerGuideHeight)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(badge)
-                        .accessibilityValue("day:\(day)")
-                        .accessibilityIdentifier(A11yID.trendsRuler)
-                    dayBadge(badge)
+                    dayBadge(badge, day: day)
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             }
@@ -669,10 +663,9 @@ struct TrendsView: View {
             .allowsHitTesting(false)
         }
         .allowsHitTesting(false)
-        .accessibilityElement(children: .contain)
     }
 
-    private func dayBadge(_ title: String) -> some View {
+    private func dayBadge(_ title: String, day: Int) -> some View {
         Text(title)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(PeriColor.ink)
@@ -681,7 +674,10 @@ struct TrendsView: View {
             .padding(.vertical, PeriSpace.hairline * 2)
             .background(Capsule().fill(Color.white))
             .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+            .accessibilityValue("day:\(day)")
+            .accessibilityIdentifier(A11yID.trendsRuler)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -793,14 +789,7 @@ struct TrendsView: View {
         }
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            guard let guide = subviews.first else { return }
-            let guideWidth = PeriSpace.row
-            guide.place(
-                at: CGPoint(x: bounds.minX + centerX - guideWidth / 2, y: bounds.minY),
-                proposal: ProposedViewSize(width: guideWidth, height: TrendsStyle.rulerGuideHeight)
-            )
-            guard subviews.count > 1 else { return }
-            let badge = subviews[1]
+            guard let badge = subviews.first else { return }
             let size = badge.sizeThatFits(.unspecified)
             let origin = TrendsStyle.clampedBadgeMinX(
                 centerX: bounds.minX + centerX,
