@@ -17,6 +17,8 @@ enum TrendsStyle {
     static let rulerOpacity = 0.55
     static let rulerStroke: CGFloat = PeriSpace.hairline + PeriSpace.hairline / 4
     static let rulerDash: [CGFloat] = [PeriSpace.row / 2, PeriSpace.hairline * 3]
+    /// Fixed so the guide does not read the stack's own height back into layout.
+    static let rulerGuideHeight: CGFloat = PeriSpace.minControl * 14
 
     struct PlotLane: Equatable {
         var minX: CGFloat

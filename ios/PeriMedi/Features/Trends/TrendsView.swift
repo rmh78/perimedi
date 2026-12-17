@@ -656,8 +656,7 @@ struct TrendsView: View {
                     plotWidth: lane.width
                 ) {
                     Color.clear
-                        .frame(width: PeriSpace.row)
-                        .frame(maxHeight: .infinity)
+                        .frame(width: PeriSpace.row, height: TrendsStyle.rulerGuideHeight)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(badge)
                         .accessibilityValue("day:\(day)")
@@ -795,11 +794,10 @@ struct TrendsView: View {
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
             guard let guide = subviews.first else { return }
-            let laidOut = proposal.replacingUnspecifiedDimensions(by: CGSize(width: bounds.width, height: bounds.height))
             let guideWidth = PeriSpace.row
             guide.place(
                 at: CGPoint(x: bounds.minX + centerX - guideWidth / 2, y: bounds.minY),
-                proposal: ProposedViewSize(width: guideWidth, height: max(bounds.height, laidOut.height))
+                proposal: ProposedViewSize(width: guideWidth, height: TrendsStyle.rulerGuideHeight)
             )
             guard subviews.count > 1 else { return }
             let badge = subviews[1]
