@@ -2,13 +2,77 @@ import SwiftUI
 import PeriMediDomain
 import PeriDesign
 
+struct TrendsBarTarget: Equatable {
+    var symptomId: String
+    var cycleStart: String
+    var day: Int
+}
+
 enum TrendsStyle {
     static let barColor = PeriColor.blush600
     static let newestBarOpacity = 0.95
     static let olderBarOpacity = 0.70
+    static let selectedDayOpacity = 1.0
+    static let unselectedDayFactor = 0.82
+    static let rulerOpacity = 0.55
+    static let rulerStroke: CGFloat = PeriSpace.hairline + PeriSpace.hairline / 4
+    static let rulerDash: [CGFloat] = [PeriSpace.row / 2, PeriSpace.hairline * 3]
+    static let cardSpace = "trends.cards"
 
     static func barOpacity(age: Int) -> Double {
         age == 0 ? newestBarOpacity : olderBarOpacity
+    }
+
+    static func barOpacity(age: Int, day: Int, selectedDay: Int?) -> Double {
+        let resting = barOpacity(age: age)
+        guard let selectedDay else { return resting }
+        if day == selectedDay { return selectedDayOpacity }
+        return resting * unselectedDayFactor
+    }
+
+    static func toggle(
+        _ current: TrendsBarTarget?,
+        symptomId: String,
+        cycleStart: String,
+        day: Int
+    ) -> TrendsBarTarget? {
+        let next = TrendsBarTarget(symptomId: symptomId, cycleStart: cycleStart, day: day)
+        if current == next { return nil }
+        return next
+    }
+
+    static func reconcile(
+        _ current: TrendsBarTarget?,
+        symptomIds: [String],
+        cycleStarts: [String],
+        maxDay: Int
+    ) -> TrendsBarTarget? {
+        guard let current else { return nil }
+        let days = max(maxDay, 1)
+        guard symptomIds.contains(current.symptomId),
+              cycleStarts.contains(current.cycleStart),
+              current.day >= 1,
+              current.day <= days
+        else { return nil }
+        return current
+    }
+
+    static func dayCenterX(plotMinX: CGFloat, plotWidth: CGFloat, day: Int, maxDay: Int) -> CGFloat {
+        let days = CGFloat(max(maxDay, 1))
+        let slot = plotWidth / days
+        return plotMinX + slot * (CGFloat(day) - 0.5)
+    }
+
+    static func clampedBadgeMinX(
+        centerX: CGFloat,
+        badgeWidth: CGFloat,
+        plotMinX: CGFloat,
+        plotWidth: CGFloat
+    ) -> CGFloat {
+        let lower = plotMinX
+        let upper = plotMinX + plotWidth - badgeWidth
+        if upper <= lower { return lower }
+        return min(max(centerX - badgeWidth / 2, lower), upper)
     }
 
     static func periodLabelWidth(spansYears: Bool) -> CGFloat {

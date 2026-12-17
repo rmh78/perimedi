@@ -134,7 +134,7 @@ The x axis SHALL be shared by every strip and SHALL end at the last day of the l
 - **THEN** every strip’s x axis still ends on that cycle’s last day
 
 ### Requirement: One brand color for every bar
-Every bar SHALL use one brand color. The newest cycle SHALL read clearly stronger, and older cycles SHALL be that same color, clearly softer. The screen SHALL NOT use a different color per cycle, shape groups, or a legend that names cycles by color.
+Every bar SHALL use one brand color. While no cycle day is selected, the newest cycle SHALL read clearly stronger, and older cycles SHALL be that same color, clearly softer. The screen SHALL NOT use a different color per cycle, shape groups, or a legend that names cycles by color.
 
 #### Scenario: Older cycles keep the brand color
 - **WHEN** the user includes an older cycle
@@ -187,11 +187,37 @@ Activating a scored day column SHALL use the full height of that strip as the hi
 - **THEN** Trends shows the symptom, the period start, the cycle day, and the strength under that symptom’s block, and that day is highlighted
 
 ### Requirement: Tap empty plot clears the selection
-Activating empty plot area SHALL clear the selected day, its highlight, and its readout.
+Activating empty plot area SHALL clear the selected day, its highlight, its readout, and the day ruler.
 
 #### Scenario: Tap empty plot clears
 - **WHEN** a day is selected and the user taps the plot away from any day column
-- **THEN** the highlight and readout are gone
+- **THEN** the highlight, the readout, and the day ruler are gone
+
+### Requirement: One day ruler across the cards
+Selecting a scored day SHALL set that cycle day on every symptom card. A dashed line SHALL run through every card and the gaps between cards, centered on that day. A badge at the top SHALL read “Day D” in English and “Tag D” in German and SHALL stay inside the plot. Tapping that same bar again SHALL clear the line, the badge, and the readout. Bars on that day SHALL read at full strength, and other bars SHALL read slightly calmer. The matching day tick SHALL read stronger.
+
+#### Scenario: A tap draws the ruler on every card
+- **WHEN** the user activates a scored day on one symptom card
+- **THEN** every symptom card shows a dashed line through that cycle day, the badge names that day, and bars on that day read at full strength
+
+#### Scenario: The same bar clears the ruler
+- **WHEN** the user activates the already selected bar again
+- **THEN** the dashed line, the badge, and the readout are gone
+
+#### Scenario: The badge stays inside the plot
+- **WHEN** the selected day is the first or last day of the shared axis
+- **THEN** the badge stays inside the plot and the line stays centered on that day
+
+### Requirement: The ruler follows what is shown
+Changing the cycle count or the shown symptoms SHALL keep that ruler when the tapped symptom and cycle remain on screen, and SHALL clear it when the tapped symptom or cycle is no longer shown.
+
+#### Scenario: More cycles keep the selected day
+- **WHEN** a day is selected and the user shows more cycles that still include that cycle
+- **THEN** the ruler stays on that day
+
+#### Scenario: Turning the symptom off clears the ruler
+- **WHEN** a day is selected and the user turns that symptom off
+- **THEN** the ruler and the readout are gone
 
 ### Requirement: A change mark sits on its cycle strip
 When a stored dose or schedule change falls inside a displayed cycle, each symptom block SHALL mark that cycle day on that cycle’s strip with a high-contrast downward triangle. The triangle SHALL sit at the top edge of that strip the same way on a scored day and on a gap day. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked. A compact legend SHALL name the marker as a dose or schedule change.
