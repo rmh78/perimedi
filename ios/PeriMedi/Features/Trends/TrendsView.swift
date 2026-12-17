@@ -490,7 +490,6 @@ struct TrendsView: View {
     }
 
     @ViewBuilder
-    @ViewBuilder
     private func tickMark(_ day: Int, slot: CGFloat, selectedDay: Int?) -> some View {
         let marked = selectedDay == day
         let ink = marked ? PeriColor.ink : PeriColor.inkMuted
