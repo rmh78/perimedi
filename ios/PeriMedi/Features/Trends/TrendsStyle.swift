@@ -2,31 +2,18 @@ import SwiftUI
 import PeriMediDomain
 import PeriDesign
 
-enum CyclePointShape {
-    case circle
-    case square
-    case diamond
-}
-
 enum TrendsStyle {
-    static let seriesColors: [Color] = PeriColor.cycleSeries
-
-    static func shape(for colorIndex: Int) -> CyclePointShape {
-        let group = (colorIndex % max(seriesColors.count, 1)) / 4
-        switch group {
-        case 0: return .circle
-        case 1: return .square
-        default: return .diamond
-        }
+    /// Newest cycle is age 0. Older cycles stay the same brand color, a little softer.
+    static func barOpacity(age: Int) -> Double {
+        let faded = 1 - Double(max(0, age)) * 0.035
+        return min(1, max(0.62, faded))
     }
 
-    static func dash(for colorIndex: Int) -> [CGFloat] {
-        switch colorIndex % 4 {
-        case 1: return [7, 4]
-        case 2: return [2, 3]
-        case 3: return [7, 3, 2, 3]
-        default: return []
+    static func periodLabelWidth(spansYears: Bool) -> CGFloat {
+        if spansYears {
+            return PeriSpace.minControl * 3 + PeriSpace.pad
         }
+        return PeriSpace.minControl * 2
     }
 }
 

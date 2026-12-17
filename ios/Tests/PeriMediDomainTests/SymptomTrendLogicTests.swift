@@ -117,22 +117,28 @@ final class SymptomTrendLogicTests: XCTestCase {
         XCTAssertEqual(chart(cycleCount: 99)?.cycleCount, 12)
     }
 
-    func testTwelveCyclesUseTwelveColorIndexes() {
+    func testTwelveCyclesIncludeTheOldestLoggedCycle() {
         let chart = chart(cycleCount: 12)
         XCTAssertEqual(chart?.cycles.count, 12)
-        XCTAssertEqual(chart?.cycles.map(\.colorIndex), Array((0..<12).reversed()))
         XCTAssertEqual(chart?.cycles.first?.start, TrendsFixture.olderStarts[0])
+        XCTAssertEqual(chart?.cycles.last?.start, TrendsFixture.cycleC)
         let oldest = chart?.charts.first { $0.id == "hot_flash" }?
-            .curves.first { $0.cycleStart == TrendsFixture.olderStarts[0] }
+            .strips.first { $0.cycleStart == TrendsFixture.olderStarts[0] }
         XCTAssertEqual(oldest?.points.map(\.cycleDay), [2, 3])
     }
 
-    func testNewestCycleKeepsColorIndexZero() {
+    func testNewestCycleKeepsItsPointsWhenAnOlderCycleIsAdded() {
         let three = chart()
         let four = chart(cycleCount: 4)
-        XCTAssertEqual(three?.cycles.last?.colorIndex, 0)
-        XCTAssertEqual(four?.cycles.last?.colorIndex, 0)
-        XCTAssertEqual(four?.cycles.first?.colorIndex, 3)
+        let newest = TrendsFixture.cycleC
+        XCTAssertEqual(three?.cycles.last?.start, newest)
+        XCTAssertEqual(four?.cycles.last?.start, newest)
+        let threePoints = three?.charts.first { $0.id == "hot_flash" }?
+            .strips.first { $0.cycleStart == newest }?.points
+        let fourPoints = four?.charts.first { $0.id == "hot_flash" }?
+            .strips.first { $0.cycleStart == newest }?.points
+        XCTAssertEqual(threePoints, fourPoints)
+        XCTAssertEqual(four?.cycles.first?.start, TrendsFixture.emptyStart)
     }
 
     func testSharedAxisUsesTheLongestDisplayedCycle() {
@@ -152,15 +158,15 @@ final class SymptomTrendLogicTests: XCTestCase {
         XCTAssertEqual(chart?.cycles.map(\.dayCount), [31, 5])
         XCTAssertEqual(chart?.maxCycleDay, 31)
         let flash = chart?.charts.first { $0.id == "hot_flash" }
-        XCTAssertEqual(flash?.curves.first { $0.cycleStart == "2026-01-01" }?.points, [])
-        XCTAssertEqual(flash?.curves.first { $0.cycleStart == "2026-02-01" }?.points.first?.cycleDay, 2)
+        XCTAssertEqual(flash?.strips.first { $0.cycleStart == "2026-01-01" }?.points, [])
+        XCTAssertEqual(flash?.strips.first { $0.cycleStart == "2026-02-01" }?.points.first?.cycleDay, 2)
     }
 
     func testYIsStrengthOnTheCycleDay() {
         let chart = chart()
         let flash = chart?.charts.first { $0.id == "hot_flash" }
-        let early = flash?.curves.first { $0.cycleStart == TrendsFixture.cycleA }?.points ?? []
-        let later = flash?.curves.first { $0.cycleStart == TrendsFixture.cycleB }?.points ?? []
+        let early = flash?.strips.first { $0.cycleStart == TrendsFixture.cycleA }?.points ?? []
+        let later = flash?.strips.first { $0.cycleStart == TrendsFixture.cycleB }?.points ?? []
         XCTAssertEqual(early.map(\.cycleDay), [2, 3, 4, 5, 6, 7, 8, 9])
         XCTAssertTrue(early.allSatisfy { $0.severity == 1 })
         XCTAssertEqual(later.map(\.cycleDay), [3, 4])
@@ -171,7 +177,7 @@ final class SymptomTrendLogicTests: XCTestCase {
     func testHotFlashDoesNotUseEpisodeCount() {
         let chart = chart()
         let first = chart?.charts.first { $0.id == "hot_flash" }?
-            .curves.first { $0.cycleStart == TrendsFixture.cycleA }?
+            .strips.first { $0.cycleStart == TrendsFixture.cycleA }?
             .points.first
         XCTAssertEqual(first?.severity, 1)
         XCTAssertNotEqual(first?.severity, 99)
@@ -180,12 +186,12 @@ final class SymptomTrendLogicTests: XCTestCase {
     func testGapIsNotAZero() {
         let chart = chart()
         let sleep = chart?.charts.first { $0.id == "sleep" }
-        XCTAssertEqual(sleep?.curves.first { $0.cycleStart == TrendsFixture.cycleA }?.points, [])
+        XCTAssertEqual(sleep?.strips.first { $0.cycleStart == TrendsFixture.cycleA }?.points, [])
         XCTAssertEqual(
-            sleep?.curves.first { $0.cycleStart == TrendsFixture.cycleB }?.points.map(\.cycleDay),
+            sleep?.strips.first { $0.cycleStart == TrendsFixture.cycleB }?.points.map(\.cycleDay),
             [5, 6, 7, 8]
         )
-        let severities = sleep?.curves.flatMap(\.points).map(\.severity) ?? []
+        let severities = sleep?.strips.flatMap(\.points).map(\.severity) ?? []
         XCTAssertFalse(severities.contains(0))
     }
 
@@ -196,7 +202,7 @@ final class SymptomTrendLogicTests: XCTestCase {
             SymptomScore(id: "hot_flash", date: "2026-03-02", severity: 2, loggedAt: "t"),
         ]
         let chart = chart(periods: periods, scores: scores, changes: [])
-        let points = chart?.charts.first?.curves.flatMap(\.points) ?? []
+        let points = chart?.charts.first?.strips.flatMap(\.points) ?? []
         XCTAssertEqual(points.map(\.date), ["2026-03-02"])
         XCTAssertEqual(points.first?.cycleDay, 2)
     }
@@ -241,28 +247,34 @@ final class SymptomTrendLogicTests: XCTestCase {
         ]
         let chart = chart(periods: periods, scores: scores, changes: [])
         XCTAssertEqual(chart?.cycles.count, 1)
-        XCTAssertEqual(chart?.charts.first?.curves.first?.points.count, 1)
-        XCTAssertEqual(chart?.charts.first?.curves.first?.points.first?.cycleDay, 2)
-        XCTAssertEqual(chart?.charts.first?.curves.first?.points.first?.severity, 3)
+        XCTAssertEqual(chart?.charts.first?.strips.first?.points.count, 1)
+        XCTAssertEqual(chart?.charts.first?.strips.first?.points.first?.cycleDay, 2)
+        XCTAssertEqual(chart?.charts.first?.strips.first?.points.first?.severity, 3)
     }
 
-    func testDoseChangeOnAScoredLineSitsOnTheCurve() {
+    func testDoseChangeOnAScoredDayKeepsTheScore() {
         let chart = chart()
         let mood = chart?.charts.first { $0.id == "mood" }
         let mark = mood?.marks.first { $0.id == "chg-dose" }
         XCTAssertEqual(mark?.cycleStart, TrendsFixture.cycleB)
         XCTAssertEqual(mark?.cycleDay, 10)
-        XCTAssertEqual(mark?.placement, .onCurve(2))
+        let scored = mood?.strips.first { $0.cycleStart == TrendsFixture.cycleB }?
+            .points.first { $0.cycleDay == 10 }
+        XCTAssertEqual(scored?.severity, 2)
         XCTAssertEqual(mark?.nameSnapshot, TrendsFixture.doseMedName)
         XCTAssertEqual(mark?.newValue, TrendsFixture.doseNewValue)
     }
 
-    func testDoseChangeOnAGapIsDistinct() {
+    func testDoseChangeOnAGapHasNoScore() {
         let chart = chart()
         let flash = chart?.charts.first { $0.id == "hot_flash" }
         XCTAssertEqual(flash?.marks.map(\.id), ["chg-dose", "chg-dose-2"])
-        XCTAssertTrue(flash?.marks.allSatisfy { $0.placement == .distinct } ?? false)
         XCTAssertEqual(flash?.marks.map(\.cycleDay), [10, 8])
+        for mark in flash?.marks ?? [] {
+            let scored = flash?.strips.first { $0.cycleStart == mark.cycleStart }?
+                .points.contains { $0.cycleDay == mark.cycleDay }
+            XCTAssertEqual(scored, false)
+        }
     }
 
     func testEachChangeInOneCycleGetsItsOwnMark() {
@@ -293,7 +305,7 @@ final class SymptomTrendLogicTests: XCTestCase {
         XCTAssertEqual(flash?.marks.map(\.cycleDay), [10, 12])
     }
 
-    func testIsolatedScoreDayMarkIsDistinct() {
+    func testChangeOnASingleScoredDayKeepsTheScore() {
         let periods = [Period(id: "p1", startDate: "2026-03-01")]
         let scores = [
             SymptomScore(id: "hot_flash", date: "2026-03-04", severity: 3, loggedAt: "t"),
@@ -309,8 +321,10 @@ final class SymptomTrendLogicTests: XCTestCase {
             loggedAt: "t"
         )
         let chart = chart(periods: periods, scores: scores, changes: [change])
-        XCTAssertEqual(chart?.charts.first?.marks.first?.placement, .distinct)
         XCTAssertEqual(chart?.charts.first?.marks.first?.cycleDay, 4)
+        let point = chart?.charts.first?.strips.first?.points.first
+        XCTAssertEqual(point?.cycleDay, 4)
+        XCTAssertEqual(point?.severity, 3)
     }
 
     func testChangeBeforeTheFirstPeriodIsOmitted() {
