@@ -102,20 +102,7 @@ struct TrendsView: View {
             }
             .overlay {
                 if let shown {
-                    rulerLine(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-            .overlay {
-                if let shown {
-                    TrendsRulerBadge(
-                        title: dayBadgeCopy(shown.day),
-                        day: shown.day,
-                        labelWidth: labelW,
-                        maxDay: chart.maxCycleDay
-                    )
-                    .allowsHitTesting(false)
+                    stackRuler(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
                 }
             }
             .onChange(of: selectionScope(chart)) { _, _ in
@@ -646,8 +633,9 @@ struct TrendsView: View {
         app.t("trends.dayBadge", ["day": "\(day)"])
     }
 
-    private func rulerLine(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
-        GeometryReader { geo in
+    private func stackRuler(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
+        let badge = dayBadgeCopy(day)
+        return GeometryReader { geo in
             let lane = TrendsStyle.plotLane(
                 containerWidth: geo.size.width,
                 labelWidth: labelWidth,
@@ -660,19 +648,47 @@ struct TrendsView: View {
                 day: day,
                 maxDay: maxDay
             )
-            Path { path in
-                path.move(to: CGPoint(x: center, y: 0))
-                path.addLine(to: CGPoint(x: center, y: geo.size.height))
-            }
-            .stroke(
-                PeriColor.ink.opacity(TrendsStyle.rulerOpacity),
-                style: StrokeStyle(lineWidth: TrendsStyle.rulerStroke, dash: TrendsStyle.rulerDash)
+            let origin = TrendsStyle.clampedBadgeMinX(
+                centerX: center,
+                badgeWidth: badgeWidth(badge),
+                plotMinX: lane.minX,
+                plotWidth: lane.width
             )
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            ZStack(alignment: .topLeading) {
+                Path { path in
+                    path.move(to: CGPoint(x: center, y: 0))
+                    path.addLine(to: CGPoint(x: center, y: geo.size.height))
+                }
+                .stroke(
+                    PeriColor.ink.opacity(TrendsStyle.rulerOpacity),
+                    style: StrokeStyle(lineWidth: TrendsStyle.rulerStroke, dash: TrendsStyle.rulerDash)
+                )
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                Text(badge)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(PeriColor.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, PeriSpace.row)
+                    .padding(.vertical, PeriSpace.hairline * 2)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
+                    .fixedSize()
+                    .alignmentGuide(.leading) { _ in -origin }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(badge)
+                    .accessibilityValue("day:\(day)")
+                    .accessibilityIdentifier(A11yID.trendsRuler)
+            }
         }
         .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+
+    private func badgeWidth(_ title: String) -> CGFloat {
+        let font = UIFont.preferredFont(forTextStyle: .caption2)
+        let weighted = UIFont.systemFont(ofSize: font.pointSize, weight: .semibold)
+        let text = (title as NSString).size(withAttributes: [.font: weighted]).width
+        return ceil(text) + PeriSpace.row * 2
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -782,115 +798,6 @@ struct TrendsView: View {
             path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
             path.closeSubpath()
             return path
-        }
-    }
-}
-
-/// The Day / Tag capsule. Its accessibility frame is the capsule, so a tap on a
-/// bar or a change mark is not covered by the card stack.
-private struct TrendsRulerBadge: UIViewRepresentable {
-    var title: String
-    var day: Int
-    var labelWidth: CGFloat
-    var maxDay: Int
-
-    func makeUIView(context: Context) -> Badge {
-        let view = Badge()
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-        view.isAccessibilityElement = false
-        return view
-    }
-
-    func updateUIView(_ uiView: Badge, context: Context) {
-        uiView.title = title
-        uiView.day = day
-        uiView.labelWidth = labelWidth
-        uiView.maxDay = maxDay
-        uiView.apply()
-    }
-
-    final class Badge: UIView {
-        var title = ""
-        var day = 1
-        var labelWidth: CGFloat = 0
-        var maxDay = 28
-        private let chip = UILabel()
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isAccessibilityElement = false
-            chip.isAccessibilityElement = true
-            chip.accessibilityIdentifier = A11yID.trendsRuler
-            chip.textAlignment = .center
-            chip.backgroundColor = .white
-            chip.clipsToBounds = true
-            addSubview(chip)
-        }
-
-        required init?(coder: NSCoder) {
-            return nil
-        }
-
-        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-            nil
-        }
-
-        override var accessibilityElements: [Any]? {
-            get { [chip] }
-            set {}
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            apply()
-        }
-
-        func apply() {
-            let font = UIFont.preferredFont(forTextStyle: .caption2)
-            let weighted = UIFont.systemFont(ofSize: font.pointSize, weight: .semibold)
-            chip.font = weighted
-            chip.text = title
-            chip.textColor = Self.ui(PeriColor.ink)
-            chip.layer.borderWidth = PeriSpace.hairline
-            chip.layer.borderColor = Self.ui(PeriColor.blush200).cgColor
-            chip.accessibilityLabel = title
-            chip.accessibilityValue = "day:\(day)"
-            let textWidth = ceil((title as NSString).size(withAttributes: [.font: weighted]).width)
-            let width = textWidth + PeriSpace.row * 2
-            let height = ceil(weighted.lineHeight) + PeriSpace.hairline * 4
-            guard bounds.width > 0 else { return }
-            let lane = TrendsStyle.plotLane(
-                containerWidth: bounds.width,
-                labelWidth: labelWidth,
-                inset: PeriSpace.row,
-                gap: PeriSpace.row / 2
-            )
-            let center = TrendsStyle.dayCenterX(
-                plotMinX: lane.minX,
-                plotWidth: lane.width,
-                day: day,
-                maxDay: maxDay
-            )
-            let origin = TrendsStyle.clampedBadgeMinX(
-                centerX: center,
-                badgeWidth: width,
-                plotMinX: lane.minX,
-                plotWidth: lane.width
-            )
-            chip.frame = CGRect(x: origin, y: 0, width: width, height: height)
-            chip.layer.cornerRadius = height / 2
-        }
-
-        private static func ui(_ color: Color) -> UIColor {
-            let resolved = color.resolve(in: EnvironmentValues())
-            let cg = CGColor(
-                srgbRed: CGFloat(resolved.red),
-                green: CGFloat(resolved.green),
-                blue: CGFloat(resolved.blue),
-                alpha: CGFloat(resolved.opacity)
-            )
-            return UIColor(cgColor: cg)
         }
     }
 }

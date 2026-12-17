@@ -23,25 +23,20 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
         XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
-        robot.tap("trends.dot.sleep.2026-03-01.7")
-        robot.waitFor(id: "trends.detail")
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("id:sleep"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("day:7"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:4"))
-        XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
-        let ruler = robot.element("trends.ruler")
-        XCTAssertEqual(ruler.label, "Day 7")
-        XCTAssertEqual(ruler.value as? String, "day:7")
+        showDay7(label: "Day 7", checkDetail: true)
         keep("trends-charts-en")
+
+        launch(flag: "-en", clear: false)
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2025-04-27.2"), "day:2,strength:1")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
-        keep("trends-charts-12-en")
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
+        showDay7(label: "Day 7", checkDetail: false)
+        keep("trends-charts-12-en")
 
+        launch(flag: "-en", clear: false)
         chooseCycles(4, label: "4 cycles")
         XCTAssertEqual(shownCycleCount(), "4")
         robot.tap("trends.change")
@@ -99,20 +94,35 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertFalse(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
-        robot.tap("trends.dot.sleep.2026-03-01.7")
-        robot.waitFor(id: "trends.detail")
+        showDay7(label: "Tag 7", checkDetail: false)
         let readout = robot.element("trends.detail").label
         XCTAssertTrue(readout.contains("Tag"), readout)
         XCTAssertTrue(readout.contains("Stärke"), readout)
         XCTAssertFalse(readout.contains("Beschwerde"), readout)
-        let ruler = robot.element("trends.ruler")
-        XCTAssertEqual(ruler.label, "Tag 7")
-        XCTAssertEqual(ruler.value as? String, "day:7")
         keep("trends-charts-de")
+
+        launch(flag: "-de", clear: false)
         chooseCycles(12, label: "12 Zyklen")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
+        showDay7(label: "Tag 7", checkDetail: false)
         keep("trends-charts-12-de")
+    }
+
+    /// Last step on this launch. The next tap is a new launch, so the ruler is not up.
+    private func showDay7(label: String, checkDetail: Bool) {
+        robot.tap("trends.dot.sleep.2026-03-01.7")
+        robot.waitFor(id: "trends.detail")
+        if checkDetail {
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("id:sleep"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("day:7"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:4"))
+            XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
+        }
+        let ruler = robot.element("trends.ruler")
+        XCTAssertEqual(ruler.label, label)
+        XCTAssertEqual(ruler.value as? String, "day:7")
     }
 
     private func launch(flag: String, clear: Bool) {
