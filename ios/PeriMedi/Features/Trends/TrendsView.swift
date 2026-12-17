@@ -210,6 +210,20 @@ struct TrendsView: View {
                     selectedDay: selection?.day
                 )
             }
+            .overlay {
+                TrendsStripScrub(plotMinX: lane.minX) { point in
+                    scrub(
+                        point,
+                        symptomId: symptom.id,
+                        cycles: newestFirst,
+                        plotMinX: lane.minX,
+                        slot: slot,
+                        maxDay: chart.maxCycleDay
+                    )
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
         }
         .frame(height: boardHeight(chart.cycles.count))
         .accessibilityElement(children: .contain)
@@ -288,20 +302,30 @@ struct TrendsView: View {
             .frame(width: plotW, alignment: .leading)
         }
         .frame(width: plotW, height: StripMetrics.height, alignment: .topLeading)
-        .background {
-            TrendsStripScrub { x in
-                let day = TrendsStyle.day(at: x, slot: slot, maxDay: maxDay)
-                let next = TrendsBarTarget(
-                    symptomId: symptom.id,
-                    cycleStart: cycle.start,
-                    day: day
-                )
-                if selected != next {
-                    selected = next
-                }
-            }
-        }
         .accessibilityElement(children: .contain)
+    }
+
+    private func scrub(
+        _ point: CGPoint,
+        symptomId: String,
+        cycles: [TrendCycle],
+        plotMinX: CGFloat,
+        slot: CGFloat,
+        maxDay: Int
+    ) {
+        let stride = StripMetrics.height + StripMetrics.gap
+        guard stride > 0 else { return }
+        let row = Int(floor(point.y / stride))
+        guard row >= 0, row < cycles.count else { return }
+        let within = point.y - CGFloat(row) * stride
+        guard within <= StripMetrics.height else { return }
+        let x = point.x - plotMinX
+        guard x >= 0 else { return }
+        let day = TrendsStyle.day(at: x, slot: slot, maxDay: maxDay)
+        let next = TrendsBarTarget(symptomId: symptomId, cycleStart: cycles[row].start, day: day)
+        if selected != next {
+            selected = next
+        }
     }
 
     private func dayColumn(
@@ -776,13 +800,15 @@ struct TrendsView: View {
     }
 }
 
-/// Horizontal pan on the strip. A SwiftUI drag on the same view keeps the page
-/// scroll from settling, and XCTest then waits on the covered bar until the job dies.
+/// One horizontal pan for a symptom card. A recognizer on each strip attaches to
+/// the same SwiftUI host. This view does not hit-test, so a tap still reaches the
+/// bar. The pan is on the window and starts only for a sideways move inside the plot.
 private struct TrendsStripScrub: UIViewRepresentable {
-    var onChange: (CGFloat) -> Void
+    var plotMinX: CGFloat
+    var onChange: (CGPoint) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onChange: onChange)
+        Coordinator(plotMinX: plotMinX, onChange: onChange)
     }
 
     func makeUIView(context: Context) -> Anchor {
@@ -792,26 +818,48 @@ private struct TrendsStripScrub: UIViewRepresentable {
         view.accessibilityElementsHidden = true
         view.backgroundColor = .clear
         view.coordinator = context.coordinator
+        context.coordinator.board = view
         return view
     }
 
     func updateUIView(_ uiView: Anchor, context: Context) {
+        context.coordinator.plotMinX = plotMinX
         context.coordinator.onChange = onChange
+        context.coordinator.board = uiView
         uiView.coordinator = context.coordinator
         uiView.installIfNeeded()
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var onChange: (CGFloat) -> Void
+        var plotMinX: CGFloat
+        var onChange: (CGPoint) -> Void
+        weak var board: Anchor?
 
-        init(onChange: @escaping (CGFloat) -> Void) {
+        init(plotMinX: CGFloat, onChange: @escaping (CGPoint) -> Void) {
+            self.plotMinX = plotMinX
             self.onChange = onChange
         }
 
         @objc func panned(_ gesture: UIPanGestureRecognizer) {
-            guard let view = gesture.view else { return }
+            guard let board else { return }
             guard gesture.state == .began || gesture.state == .changed else { return }
-            onChange(gesture.location(in: view).x)
+            onChange(gesture.location(in: board))
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let board, let window = board.window else { return false }
+            let point = touch.location(in: board)
+            guard board.bounds.contains(point), point.x >= plotMinX else { return false }
+            guard let hit = window.hitTest(touch.location(in: window), with: nil) else { return false }
+            if hit === board || hit.isDescendant(of: board) { return true }
+            var host: UIView? = board.superview
+            var steps = 0
+            while let view = host, steps < 12, !(view is UIScrollView), view !== window {
+                if hit === view || hit.isDescendant(of: view) { return true }
+                host = view.superview
+                steps += 1
+            }
+            return false
         }
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
@@ -832,22 +880,39 @@ private struct TrendsStripScrub: UIViewRepresentable {
         weak var coordinator: Coordinator?
         private var pan: UIPanGestureRecognizer?
 
-        override func didMoveToSuperview() {
-            super.didMoveToSuperview()
-            if let pan {
-                pan.view?.removeGestureRecognizer(pan)
-                self.pan = nil
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+            nil
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if pan?.view !== window {
+                detach()
             }
             installIfNeeded()
         }
 
         func installIfNeeded() {
-            guard pan == nil, let parent = superview, let coordinator else { return }
+            guard pan == nil, let window, let coordinator else { return }
             let next = UIPanGestureRecognizer(target: coordinator, action: #selector(Coordinator.panned(_:)))
             next.delegate = coordinator
             next.cancelsTouchesInView = false
-            parent.addGestureRecognizer(next)
+            next.delaysTouchesBegan = false
+            next.delaysTouchesEnded = false
+            next.maximumNumberOfTouches = 1
+            window.addGestureRecognizer(next)
             pan = next
+        }
+
+        func detach() {
+            if let pan {
+                pan.view?.removeGestureRecognizer(pan)
+                self.pan = nil
+            }
+        }
+
+        deinit {
+            detach()
         }
     }
 }
