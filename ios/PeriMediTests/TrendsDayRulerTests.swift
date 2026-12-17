@@ -75,6 +75,28 @@ final class TrendsDayRulerTests: XCTestCase {
         XCTAssertEqual(last, origin + width - slot / 2, accuracy: 0.001)
     }
 
+    func testTheStackLaneAndTheCardLaneShareOnePlot() {
+        let stack: CGFloat = 360
+        let label: CGFloat = 64
+        let inset: CGFloat = 8
+        let gap: CGFloat = 4
+        let outer = TrendsStyle.plotLane(
+            containerWidth: stack,
+            labelWidth: label,
+            inset: inset,
+            gap: gap
+        )
+        let inner = TrendsStyle.plotLane(
+            containerWidth: stack - inset * 2,
+            labelWidth: label,
+            inset: 0,
+            gap: gap
+        )
+        XCTAssertEqual(outer.width, inner.width, accuracy: 0.001)
+        XCTAssertEqual(outer.minX, inner.minX + inset, accuracy: 0.001)
+        XCTAssertGreaterThan(outer.width, 0)
+    }
+
     func testTheBadgeStaysInsideThePlotOnTheEndDays() {
         let plotMin: CGFloat = 80
         let plotWidth: CGFloat = 240

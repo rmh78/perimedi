@@ -17,7 +17,11 @@ enum TrendsStyle {
     static let rulerOpacity = 0.55
     static let rulerStroke: CGFloat = PeriSpace.hairline + PeriSpace.hairline / 4
     static let rulerDash: [CGFloat] = [PeriSpace.row / 2, PeriSpace.hairline * 3]
-    static let cardSpace = "trends.cards"
+
+    struct PlotLane: Equatable {
+        var minX: CGFloat
+        var width: CGFloat
+    }
 
     static func barOpacity(age: Int) -> Double {
         age == 0 ? newestBarOpacity : olderBarOpacity
@@ -55,6 +59,19 @@ enum TrendsStyle {
               current.day <= days
         else { return nil }
         return current
+    }
+
+    /// One plot for every card. `inset` is the card padding when the container is the
+    /// card stack, and zero when the container is already inside that padding.
+    static func plotLane(
+        containerWidth: CGFloat,
+        labelWidth: CGFloat,
+        inset: CGFloat,
+        gap: CGFloat
+    ) -> PlotLane {
+        let minX = inset + labelWidth + gap
+        let width = max(gap, containerWidth - inset - minX)
+        return PlotLane(minX: minX, width: width)
     }
 
     static func dayCenterX(plotMinX: CGFloat, plotWidth: CGFloat, day: Int, maxDay: Int) -> CGFloat {

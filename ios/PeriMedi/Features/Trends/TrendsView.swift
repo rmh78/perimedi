@@ -88,6 +88,7 @@ struct TrendsView: View {
             }
             cues()
             let shown = shownSelection(in: chart)
+            let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears(chart.cycles))
             VStack(alignment: .leading, spacing: PeriSpace.pad) {
                 ForEach(Array(chart.charts.enumerated()), id: \.element.id) { index, symptom in
                     symptomBlock(
@@ -98,10 +99,9 @@ struct TrendsView: View {
                     )
                 }
             }
-            .coordinateSpace(name: TrendsStyle.cardSpace)
-            .overlayPreferenceValue(TrendsPlotLaneKey.self) { lane in
-                if let lane, let shown {
-                    dayRuler(day: shown.day, maxDay: chart.maxCycleDay, lane: lane)
+            .overlay {
+                if let shown {
+                    stackRuler(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
                 }
             }
             .onChange(of: selectionScope(chart)) { _, _ in
@@ -178,7 +178,13 @@ struct TrendsView: View {
         let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears)
         let newestFirst = Array(chart.cycles.reversed())
         return GeometryReader { geo in
-            let plotW = max(PeriSpace.row, geo.size.width - labelW - StripMetrics.labelGap)
+            let lane = TrendsStyle.plotLane(
+                containerWidth: geo.size.width,
+                labelWidth: labelW,
+                inset: 0,
+                gap: StripMetrics.labelGap
+            )
+            let plotW = lane.width
             let slot = plotW / CGFloat(max(chart.maxCycleDay, 1))
             VStack(alignment: .leading, spacing: StripMetrics.gap) {
                 ForEach(Array(newestFirst.enumerated()), id: \.element.start) { age, cycle in
@@ -281,7 +287,6 @@ struct TrendsView: View {
             .frame(width: plotW, alignment: .leading)
         }
         .frame(width: plotW, height: StripMetrics.height, alignment: .topLeading)
-        .background(plotLaneReporter)
         .simultaneousGesture(scrubGesture(symptom: symptom, cycle: cycle, slot: slot, maxDay: maxDay))
         .accessibilityElement(children: .contain)
     }
@@ -308,18 +313,6 @@ struct TrendsView: View {
                     selected = next
                 }
             }
-    }
-
-    private var plotLaneReporter: some View {
-        GeometryReader { geo in
-            Color.clear.preference(
-                key: TrendsPlotLaneKey.self,
-                value: TrendsPlotLane(
-                    minX: geo.frame(in: .named(TrendsStyle.cardSpace)).minX,
-                    width: geo.size.width
-                )
-            )
-        }
     }
 
     private func dayColumn(
@@ -625,7 +618,21 @@ struct TrendsView: View {
         app.t("trends.dayBadge", ["day": "\(day)"])
     }
 
-    private func dayRuler(day: Int, maxDay: Int, lane: TrendsPlotLane) -> some View {
+    private func stackRuler(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
+        GeometryReader { geo in
+            let lane = TrendsStyle.plotLane(
+                containerWidth: geo.size.width,
+                labelWidth: labelWidth,
+                inset: PeriSpace.row,
+                gap: StripMetrics.labelGap
+            )
+            dayRuler(day: day, maxDay: maxDay, lane: lane)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func dayRuler(day: Int, maxDay: Int, lane: TrendsStyle.PlotLane) -> some View {
         let badge = dayBadgeCopy(day)
         return GeometryReader { geo in
             let center = TrendsStyle.dayCenterX(
@@ -779,25 +786,6 @@ struct TrendsView: View {
             configuration.label
                 .contentShape(Rectangle())
                 .highPriorityGesture(TapGesture().onEnded { configuration.trigger() })
-        }
-    }
-
-    private struct TrendsPlotLane: Equatable {
-        var minX: CGFloat
-        var width: CGFloat
-    }
-
-    private struct TrendsPlotLaneKey: PreferenceKey {
-        static var defaultValue: TrendsPlotLane?
-        static func reduce(value: inout TrendsPlotLane?, nextValue: () -> TrendsPlotLane?) {
-            guard let next = nextValue(), next.width > 1 else { return }
-            guard let current = value else {
-                value = next
-                return
-            }
-            if next.width > current.width {
-                value = next
-            }
         }
     }
 
