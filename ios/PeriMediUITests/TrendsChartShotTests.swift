@@ -41,15 +41,6 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
         keep("trends-charts-12-en")
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
-        robot.tap("trends.tick.hot_flash.chg-dose")
-        robot.waitFor(id: "trends.tickCopy")
-        let tick = robot.value(of: "trends.tickCopy")
-        XCTAssertTrue(tick.contains("Estrogel"), tick)
-        XCTAssertTrue(tick.contains("2 pumps"), tick)
-        robot.waitFor(id: "trends.detail")
-        let gap = robot.value(of: "trends.detail")
-        XCTAssertTrue(gap.contains("day:10"), gap)
-        XCTAssertFalse(gap.contains("strength"), gap)
 
         chooseCycles(4, label: "4 cycles")
         XCTAssertEqual(shownCycleCount(), "4")
@@ -64,6 +55,15 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         launch(flag: "-en", clear: false)
         XCTAssertEqual(shownCycleCount(), "4")
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
+        robot.tap("trends.tick.hot_flash.chg-dose")
+        robot.waitFor(id: "trends.tickCopy")
+        let tick = robot.value(of: "trends.tickCopy")
+        XCTAssertTrue(tick.contains("Estrogel"), tick)
+        XCTAssertTrue(tick.contains("2 pumps"), tick)
+        robot.waitFor(id: "trends.detail")
+        let gap = robot.value(of: "trends.detail")
+        XCTAssertTrue(gap.contains("day:10"), gap)
+        XCTAssertFalse(gap.contains("strength"), gap)
     }
 
     private func chooseCycles(_ count: Int, label: String) {
