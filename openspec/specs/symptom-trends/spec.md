@@ -18,7 +18,11 @@ The system SHALL present Trends as a primary bottom-navigation destination, not 
 - **THEN** the Trends charts are not embedded on that screen
 
 ### Requirement: One chart per symptom
-The Trends screen SHALL show one strip block for each chosen symptom and SHALL NOT show the previous single chart of days scored. The user SHALL be able to show any number of symptom blocks. Blocks SHALL appear in the order the symptoms were added.
+The Trends screen SHALL show one strip block for each chosen symptom and SHALL NOT show the previous single chart of days scored. Each symptom block SHALL sit in its own bordered card with that symptom’s name, its strips, the day ticks, and any tapped-day readout. The user SHALL be able to show any number of symptom blocks. Blocks SHALL appear in the order the symptoms were added.
+
+#### Scenario: Each symptom is its own card
+- **WHEN** two symptoms are shown
+- **THEN** each symptom’s name, strips, day ticks, and readout sit in that symptom’s own bordered card
 
 #### Scenario: Added order is kept
 - **WHEN** the user turns on a symptom that was not shown
@@ -51,11 +55,18 @@ After the first change, an empty list SHALL stay empty. Turning every symptom of
 - **THEN** the cycle control and Choose Symptoms stay, no strip is drawn, and the no-scores explanation is not shown
 
 ### Requirement: Cycle day on X and strength as bar height
-Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4. The screen SHALL show a strength cue of 1–4.
+Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4.
 
 #### Scenario: Same cycle bounds as a logged period
 - **WHEN** logged periods start on 1 February and 1 March and today is 15 March
 - **THEN** the February cycle is 1 February through 28 February and the March cycle is 1 March through 15 March, and a score on 2 March is cycle day 2
+
+### Requirement: The cue names bar height
+The screen SHALL show a compact cue that bar height is strength 1–4. English SHALL read “Bar height = Strength 1–4”. German SHALL read “Balkenhöhe = Stärke 1 bis 4”. The cue SHALL sit beside the dose or schedule marker cue.
+
+#### Scenario: The cue names bar height
+- **WHEN** a chart is shown
+- **THEN** the cue reads “Bar height = Strength 1–4” in English and “Balkenhöhe = Stärke 1 bis 4” in German
 
 ### Requirement: Predicted starts are not cycles
 Predicted period starts SHALL NOT define chart cycles.
@@ -108,7 +119,11 @@ When fewer cycles are logged than the chosen number, the system SHALL show every
 - **THEN** both cycles are shown and the control still shows 12
 
 ### Requirement: Shared axis ends at the longest cycle
-The x axis SHALL be shared by every strip and SHALL end at the last day of the longest displayed cycle. Day ticks SHALL mark day 1 and later days about a week apart, plus the last day when it is not already marked. A displayed cycle SHALL count toward that length even when one symptom has no scores in it.
+The x axis SHALL be shared by every strip and SHALL end at the last day of the longest displayed cycle. Day ticks SHALL mark day 1 and later days about a week apart, plus the last day when it is not already marked. The day 1 tick SHALL read “Day 1” in English and “Tag 1” in German. Later ticks SHALL stay numerals. A displayed cycle SHALL count toward that length even when one symptom has no scores in it.
+
+#### Scenario: The first tick names day 1
+- **WHEN** Trends draws the shared day axis
+- **THEN** the first tick reads “Day 1” in English and “Tag 1” in German, and later weekly ticks stay numerals
 
 #### Scenario: The axis follows the longest displayed cycle
 - **WHEN** the displayed cycles last 31 days and 5 days
@@ -119,11 +134,11 @@ The x axis SHALL be shared by every strip and SHALL end at the last day of the l
 - **THEN** every strip’s x axis still ends on that cycle’s last day
 
 ### Requirement: One brand color for every bar
-Every bar SHALL use one brand color. The newest cycle SHALL be full opacity and older cycles SHALL be that same color, slightly softer. The screen SHALL NOT use a different color per cycle, shape groups, or a legend that names cycles by color.
+Every bar SHALL use one brand color. The newest cycle SHALL read clearly stronger, and older cycles SHALL be that same color, clearly softer. The screen SHALL NOT use a different color per cycle, shape groups, or a legend that names cycles by color.
 
 #### Scenario: Older cycles keep the brand color
 - **WHEN** the user includes an older cycle
-- **THEN** every bar stays the brand color, the newest cycle stays full opacity, and no color legend lists the cycles
+- **THEN** every bar stays the brand color, the newest cycle reads stronger than the older cycles, and no color legend lists the cycles
 
 ### Requirement: The choice stays on the device
 The system SHALL store the chosen symptoms, the order of those charts, and the chosen cycle count on the device so Trends looks the same the next time it opens, including after the app is opened again. The system SHALL NOT add that choice to the JSON backup and SHALL NOT sync it through iCloud. A deleted custom symptom SHALL drop out of the saved list without a message.
@@ -179,7 +194,7 @@ Activating empty plot area SHALL clear the selected day, its highlight, and its 
 - **THEN** the highlight and readout are gone
 
 ### Requirement: A change mark sits on its cycle strip
-When a stored dose or schedule change falls inside a displayed cycle, each symptom block SHALL mark that cycle day on that cycle’s strip with a high-contrast downward triangle. The triangle SHALL sit above the strip the same way on a scored day and on a gap day. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked. A compact legend SHALL name the marker as a dose or schedule change.
+When a stored dose or schedule change falls inside a displayed cycle, each symptom block SHALL mark that cycle day on that cycle’s strip with a high-contrast downward triangle. The triangle SHALL sit at the top edge of that strip the same way on a scored day and on a gap day. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked. A compact legend SHALL name the marker as a dose or schedule change.
 
 #### Scenario: Each change is marked on every block
 - **WHEN** a displayed cycle contains one dose change and one schedule change

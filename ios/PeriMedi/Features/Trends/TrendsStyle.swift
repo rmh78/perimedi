@@ -3,10 +3,12 @@ import PeriMediDomain
 import PeriDesign
 
 enum TrendsStyle {
-    /// Newest cycle is age 0. Older cycles stay the same brand color, a little softer.
+    static let barColor = PeriColor.blush600
+    static let newestBarOpacity = 0.95
+    static let olderBarOpacity = 0.70
+
     static func barOpacity(age: Int) -> Double {
-        let faded = 1 - Double(max(0, age)) * 0.035
-        return min(1, max(0.62, faded))
+        age == 0 ? newestBarOpacity : olderBarOpacity
     }
 
     static func periodLabelWidth(spansYears: Bool) -> CGFloat {
