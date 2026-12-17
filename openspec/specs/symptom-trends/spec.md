@@ -55,15 +55,18 @@ After the first change, an empty list SHALL stay empty. Turning every symptom of
 - **THEN** the cycle control and Choose Symptoms stay, no strip is drawn, and the no-scores explanation is not shown
 
 ### Requirement: Cycle day on X and strength as bar height
-Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4. The screen SHALL show a compact cue that bar height is strength 1–4, reading “Bar height = Strength 1–4” in English and “Balkenhöhe = Stärke 1 bis 4” in German, beside the dose or schedule marker cue.
-
-#### Scenario: The cue names bar height
-- **WHEN** a chart is shown
-- **THEN** the cue reads “Bar height = Strength 1–4” in English and “Balkenhöhe = Stärke 1 bis 4” in German
+Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4.
 
 #### Scenario: Same cycle bounds as a logged period
 - **WHEN** logged periods start on 1 February and 1 March and today is 15 March
 - **THEN** the February cycle is 1 February through 28 February and the March cycle is 1 March through 15 March, and a score on 2 March is cycle day 2
+
+### Requirement: The cue names bar height
+The screen SHALL show a compact cue that bar height is strength 1–4. English SHALL read “Bar height = Strength 1–4”. German SHALL read “Balkenhöhe = Stärke 1 bis 4”. The cue SHALL sit beside the dose or schedule marker cue.
+
+#### Scenario: The cue names bar height
+- **WHEN** a chart is shown
+- **THEN** the cue reads “Bar height = Strength 1–4” in English and “Balkenhöhe = Stärke 1 bis 4” in German
 
 ### Requirement: Predicted starts are not cycles
 Predicted period starts SHALL NOT define chart cycles.
