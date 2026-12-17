@@ -653,20 +653,14 @@ struct TrendsView: View {
                 DayRulerMarks(
                     centerX: center,
                     plotMinX: lane.minX,
-                    plotWidth: lane.width,
-                    stroke: TrendsStyle.rulerStroke
+                    plotWidth: lane.width
                 ) {
-                    VStack(spacing: 0) {
-                        Text(badge)
-                            .font(.caption2)
-                            .foregroundStyle(.clear)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(badge)
-                    .accessibilityValue("day:\(day)")
-                    .accessibilityIdentifier(A11yID.trendsRuler)
+                    Color.clear
+                        .frame(width: PeriSpace.row, height: geo.size.height)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(badge)
+                        .accessibilityValue("day:\(day)")
+                        .accessibilityIdentifier(A11yID.trendsRuler)
                     dayBadge(badge)
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -793,20 +787,18 @@ struct TrendsView: View {
         var centerX: CGFloat
         var plotMinX: CGFloat
         var plotWidth: CGFloat
-        var stroke: CGFloat
 
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
             proposal.replacingUnspecifiedDimensions()
         }
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            let laidOut = proposal.replacingUnspecifiedDimensions(by: .init(width: bounds.width, height: bounds.height))
-            guard let probe = subviews.first else { return }
-            let probeWidth = max(stroke, PeriSpace.row)
-            let lineHeight = max(bounds.height, laidOut.height)
-            probe.place(
-                at: CGPoint(x: bounds.minX + centerX - probeWidth / 2, y: bounds.minY),
-                proposal: ProposedViewSize(width: probeWidth, height: lineHeight)
+            guard let guide = subviews.first else { return }
+            let laidOut = proposal.replacingUnspecifiedDimensions(by: CGSize(width: bounds.width, height: bounds.height))
+            let guideWidth = PeriSpace.row
+            guide.place(
+                at: CGPoint(x: bounds.minX + centerX - guideWidth / 2, y: bounds.minY),
+                proposal: ProposedViewSize(width: guideWidth, height: max(bounds.height, laidOut.height))
             )
             guard subviews.count > 1 else { return }
             let badge = subviews[1]
