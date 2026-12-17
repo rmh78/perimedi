@@ -136,6 +136,9 @@ enum A11yID {
     static func trendsDot(_ id: String, _ cycleStart: String, _ day: Int) -> String {
         "trends.dot.\(id).\(cycleStart).\(day)"
     }
+    static func trendsCycleLabel(_ start: String) -> String {
+        "trends.cycle.\(start)"
+    }
     static func trendsCycleOption(_ count: Int) -> String {
         "trends.cycles.\(count)"
     }

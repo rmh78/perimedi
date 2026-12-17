@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Give the user a Trends page (German: Verlauf) where each chosen symptom has its own chart. The x axis is the cycle day and the y axis is the symptom strength, so she can compare cycles by when a symptom showed up and how strong it was. This replaces the earlier single chart of days scored. It is not a stats dashboard and not medical advice. The doctor visit summary stays a symptom table.
+Give the user a Trends page (German: Verlauf) where each chosen symptom is a stack of mini-strips. Each strip is one displayed cycle, newest on top, and the bar height is strength 1–4 on a shared cycle-day axis, so she can see when a symptom showed up and how strong it was. This replaces overlapping multi-color curves. It is not a stats dashboard and not medical advice. The doctor visit summary stays a symptom table.
 
 ## Requirements
 
@@ -18,19 +18,19 @@ The system SHALL present Trends as a primary bottom-navigation destination, not 
 - **THEN** the Trends charts are not embedded on that screen
 
 ### Requirement: One chart per symptom
-The Trends screen SHALL show one chart for each chosen symptom and SHALL NOT show the previous single chart of days scored. The user SHALL be able to show any number of symptom charts. Charts SHALL appear in the order the symptoms were added.
+The Trends screen SHALL show one strip block for each chosen symptom and SHALL NOT show the previous single chart of days scored. The user SHALL be able to show any number of symptom blocks. Blocks SHALL appear in the order the symptoms were added.
 
 #### Scenario: Added order is kept
 - **WHEN** the user turns on a symptom that was not shown
-- **THEN** that symptom’s chart is added at the end and the charts already shown stay in their order
+- **THEN** that symptom’s block is added at the end and the blocks already shown stay in their order
 
 #### Scenario: Turning a symptom off removes its chart
 - **WHEN** the user turns a shown symptom off
-- **THEN** that chart is gone and the other charts stay
+- **THEN** that block is gone and the other blocks stay
 
 #### Scenario: A fourth symptom is added
-- **WHEN** three charts are shown and the user turns on a symptom that is not among them
-- **THEN** that symptom becomes a fourth chart and the three charts stay
+- **WHEN** three blocks are shown and the user turns on a symptom that is not among them
+- **THEN** that symptom becomes a fourth block and the three blocks stay
 
 ### Requirement: Default charts before the first choice
 Before the first choice, the system SHALL show the three symptoms logged on the most days in the displayed cycles. A tie SHALL keep the earlier symptom in catalog order. After the first change, the system SHALL keep exactly that list.
@@ -44,14 +44,14 @@ Before the first choice, the system SHALL show the three symptoms logged on the 
 - **THEN** the earlier symptom in catalog order is preferred
 
 ### Requirement: An empty choice keeps the page
-After the first change, an empty list SHALL stay empty. Turning every symptom off SHALL leave the chart page up, draw no symptom curve, and SHALL NOT show the no-scores explanation.
+After the first change, an empty list SHALL stay empty. Turning every symptom off SHALL leave the page up, draw no strip, and SHALL NOT show the no-scores explanation.
 
 #### Scenario: An empty choice keeps the page
 - **WHEN** the user turns off every symptom
-- **THEN** the cycle control and Choose Symptoms stay, no symptom curve is drawn, and the no-scores explanation is not shown
+- **THEN** the cycle control and Choose Symptoms stay, no strip is drawn, and the no-scores explanation is not shown
 
-### Requirement: Cycle day on X and strength on Y
-Each chart SHALL plot cycle day on the x axis and strength on the y axis. Cycle day 1 SHALL be the first day of a logged period. The cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Strength SHALL be the logged value 1–4, and the y axis SHALL run from 1 to 4.
+### Requirement: Cycle day on X and strength as bar height
+Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4. The screen SHALL show a strength cue of 1–4.
 
 #### Scenario: Same cycle bounds as a logged period
 - **WHEN** logged periods start on 1 February and 1 March and today is 15 March
@@ -65,29 +65,33 @@ Predicted period starts SHALL NOT define chart cycles.
 - **THEN** that predicted start does not split or label a Trends cycle
 
 ### Requirement: A missing day is a gap
-A day without a score SHALL be a gap in the curve, not a point at 0. A line SHALL connect scored days that follow one another and SHALL break across a gap.
+A day without a score SHALL be an empty gap on that cycle’s strip, not a bar at strength 0.
 
 #### Scenario: A missing day is a gap
 - **WHEN** a symptom is scored on cycle days 2 and 4 and not on cycle day 3
-- **THEN** the curve has no point on cycle day 3 and the line does not pass through that day
+- **THEN** that strip has no bar on cycle day 3
 
 ### Requirement: Hot flush uses strength
-For `hot_flash`, the plotted value SHALL be the logged strength. The system SHALL NOT plot an episode count.
+For `hot_flash`, the bar height SHALL be the logged strength. The system SHALL NOT use an episode count as the bar height.
 
 #### Scenario: Hot flush uses strength
 - **WHEN** a `hot_flash` row includes an optional episode count
 - **THEN** the plotted value is the logged strength, not that episode count
 
-### Requirement: One curve per displayed cycle
-Each chart SHALL draw one curve per displayed cycle. By default the system SHALL show 3 cycles. The running cycle SHALL count. One logged cycle with scores SHALL still draw that one curve.
+### Requirement: One strip per displayed cycle
+Each symptom block SHALL draw one strip per displayed cycle, newest on top. By default the system SHALL show 3 cycles. The running cycle SHALL count. One logged cycle with scores SHALL still draw that one strip. Each strip SHALL name its period start, and SHALL include the year when displayed cycles span more than one calendar year.
 
 #### Scenario: Default is the current cycle and two before it
 - **WHEN** four cycles are logged and the user has not changed the cycle count
-- **THEN** the charts show the current cycle and the two before it
+- **THEN** the blocks show the current cycle and the two before it, newest on top
 
 #### Scenario: One logged cycle still draws
 - **WHEN** only one cycle is logged and it has a score
-- **THEN** Trends draws that one curve
+- **THEN** Trends draws that one strip
+
+#### Scenario: The year shows when cycles cross a year
+- **WHEN** displayed cycles start in two calendar years
+- **THEN** each strip’s period-start label includes the year
 
 ### Requirement: The cycle count changes one step at a time
 A dropdown SHALL change the chosen cycle count one step at a time, up to 12. The choices SHALL be the whole numbers from 1 through 12.
@@ -104,26 +108,22 @@ When fewer cycles are logged than the chosen number, the system SHALL show every
 - **THEN** both cycles are shown and the control still shows 12
 
 ### Requirement: Shared axis ends at the longest cycle
-The x axis SHALL be shared by every chart and SHALL end at the last day of the longest displayed cycle. A displayed cycle SHALL count toward that length even when one symptom has no scores in it.
+The x axis SHALL be shared by every strip and SHALL end at the last day of the longest displayed cycle. Day ticks SHALL mark day 1 and later days about a week apart, plus the last day when it is not already marked. A displayed cycle SHALL count toward that length even when one symptom has no scores in it.
 
 #### Scenario: The axis follows the longest displayed cycle
 - **WHEN** the displayed cycles last 31 days and 5 days
-- **THEN** every chart’s x axis runs through day 31, and the shorter cycle’s curve stops on its last day
+- **THEN** every strip’s x axis runs through day 31, and the shorter cycle’s strip stops on its last day
 
 #### Scenario: A quiet symptom still extends the axis
 - **WHEN** one displayed cycle is the longest and a symptom has no scores in that cycle
-- **THEN** every chart’s x axis still ends on that cycle’s last day
+- **THEN** every strip’s x axis still ends on that cycle’s last day
 
-### Requirement: One color per cycle
-One cycle SHALL keep the same color on every chart. The newest displayed cycle SHALL keep that color when the user includes older cycles. A legend SHALL name each displayed period start with its color. Curves SHALL stay distinguishable through 12 cycles.
+### Requirement: One brand color for every bar
+Every bar SHALL use one brand color. The newest cycle SHALL be full opacity and older cycles SHALL be that same color, slightly softer. The screen SHALL NOT use a different color per cycle, shape groups, or a legend that names cycles by color.
 
-#### Scenario: The newest cycle keeps its color
+#### Scenario: Older cycles keep the brand color
 - **WHEN** the user includes an older cycle
-- **THEN** the newest cycle keeps the color it already had, and that color is the same on every chart
-
-#### Scenario: The legend names period starts
-- **WHEN** cycles are displayed
-- **THEN** a legend names each period start with the color of that cycle
+- **THEN** every bar stays the brand color, the newest cycle stays full opacity, and no color legend lists the cycles
 
 ### Requirement: The choice stays on the device
 The system SHALL store the chosen symptoms, the order of those charts, and the chosen cycle count on the device so Trends looks the same the next time it opens, including after the app is opened again. The system SHALL NOT add that choice to the JSON backup and SHALL NOT sync it through iCloud. A deleted custom symptom SHALL drop out of the saved list without a message.
@@ -164,45 +164,37 @@ A selected name SHALL use the same filled pill as the active language. An unsele
 - **WHEN** the Choose Symptoms sheet is open
 - **THEN** a selected name uses the filled language pill, an unselected name uses the outlined language pill, and the sheet does not paint a series color or a status dot
 
-### Requirement: Tap shows the cycle day and the strength
-Activating a point SHALL show that symptom’s name, the period start, the cycle day, and the strength, and SHALL highlight the selected point with a strong ring. Copy SHALL be English and German according to the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”. When two curves meet on the same cycle day with the same strength, activating that point again SHALL switch from one curve to the other. Activating empty plot area SHALL clear the selection.
+### Requirement: Tap a scored day
+Activating a scored day column SHALL use the full height of that strip as the hit target, highlight that day, and show a readout under that symptom’s block. The readout SHALL name the symptom, the period start, the cycle day, and the strength. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”.
 
-#### Scenario: Tap a point
-- **WHEN** the user activates a plotted point
-- **THEN** Trends shows the symptom, the period start, the cycle day, and the strength, and the point is strongly highlighted
+#### Scenario: Tap a scored day
+- **WHEN** the user activates a day column that has a score
+- **THEN** Trends shows the symptom, the period start, the cycle day, and the strength under that symptom’s block, and that day is highlighted
 
-#### Scenario: Overlapping curves switch
-- **WHEN** two displayed cycles have the same strength on the same cycle day and the user activates that point twice
-- **THEN** the detail switches from one cycle to the other
+### Requirement: Tap empty plot clears the selection
+Activating empty plot area SHALL clear the selected day, its highlight, and its readout.
 
 #### Scenario: Tap empty plot clears
-- **WHEN** a point is selected and the user taps the plot away from any point
-- **THEN** the selection highlight and detail are gone
+- **WHEN** a day is selected and the user taps the plot away from any day column
+- **THEN** the highlight and readout are gone
 
-### Requirement: A change is marked on its cycle day
-When a stored dose or schedule change has an effective date inside a displayed cycle, the system SHALL mark that cycle day on each symptom chart. The mark SHALL belong to the cycle that contains the effective date. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked.
+### Requirement: A change mark sits on its cycle strip
+When a stored dose or schedule change falls inside a displayed cycle, each symptom block SHALL mark that cycle day on that cycle’s strip with a high-contrast downward triangle. The triangle SHALL sit above the strip the same way on a scored day and on a gap day. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked. A compact legend SHALL name the marker as a dose or schedule change.
 
-#### Scenario: Each change is marked on every chart
+#### Scenario: Each change is marked on every block
 - **WHEN** a displayed cycle contains one dose change and one schedule change
-- **THEN** each symptom chart marks both changes on their cycle days
+- **THEN** each symptom block marks both changes on their cycle strips
 
-### Requirement: A scored line keeps the mark on the curve
-When that symptom is scored on the change’s cycle day and on a neighboring cycle day, the mark SHALL sit on the curve.
+#### Scenario: A scored day keeps its bar
+- **WHEN** a change falls on a scored day
+- **THEN** that strip draws the strength bar and the triangle
 
-#### Scenario: A change on a scored line
-- **WHEN** a stored dose change is effective on a cycle day that has a score and a score on the next or previous cycle day
-- **THEN** that symptom’s chart marks that day on the curve
-
-### Requirement: A gap-day mark is not a strength
-When the change’s day is a gap, or the score has no neighboring day, the mark SHALL sit at that cycle day and SHALL NOT be drawn as a strength.
+### Requirement: A gap-day mark is not a bar
+When the change’s day has no score, the strip SHALL show the triangle and SHALL NOT draw a strength bar. Activating that day SHALL show the change note and SHALL NOT show a strength.
 
 #### Scenario: A change on a gap day
 - **WHEN** a stored dose or schedule change falls on a displayed cycle day with no score for that symptom
-- **THEN** the chart marks that cycle day off the curve
-
-#### Scenario: An isolated score day
-- **WHEN** a change falls on a scored day that has no score on the previous or next cycle day
-- **THEN** the mark sits at that cycle day and is not drawn as a strength
+- **THEN** that strip shows the triangle, draws no bar, and activating the day shows the change note without a strength
 
 ### Requirement: Changes and scores before a cycle day are omitted
 A change whose effective date is before the first logged period start, or outside the displayed cycles, SHALL NOT be shown. A score dated before the first logged period start SHALL NOT be plotted.
@@ -225,6 +217,10 @@ Activating a mark SHALL show the medication name snapshot and the new value. The
 #### Scenario: Activating a mark
 - **WHEN** the user activates a dose-change mark
 - **THEN** Trends shows the medication name and the new dose, and does not claim the change caused a symptom difference or advise a treatment change
+
+#### Scenario: A scored day includes the change note
+- **WHEN** the user activates a day that has a score and a dose change
+- **THEN** the readout shows the strength and the medication name and new dose, and does not claim the change caused a symptom difference
 
 #### Scenario: German pump unit on the mark
 - **WHEN** the active language is German and the user activates a dose-change mark for a pump medication

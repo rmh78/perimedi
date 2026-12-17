@@ -13,7 +13,8 @@ public struct SymptomCyclePoint: Equatable, Sendable {
     }
 }
 
-public struct SymptomCycleCurve: Equatable, Sendable {
+/// Logged days for one cycle. Days without a score are omitted, not stored as 0.
+public struct SymptomCycleStrip: Equatable, Sendable {
     public var cycleStart: String
     public var points: [SymptomCyclePoint]
 
@@ -21,14 +22,6 @@ public struct SymptomCycleCurve: Equatable, Sendable {
         self.cycleStart = cycleStart
         self.points = points
     }
-}
-
-/// Where a dose or schedule change sits on one symptom chart.
-public enum ChangeMarkPlacement: Equatable, Sendable {
-    /// The symptom is scored that day and a neighboring day, so the mark lies on the line.
-    case onCurve(Int)
-    /// Gap day, or a scored day with no line segment.
-    case distinct
 }
 
 public struct SymptomChangeMark: Equatable, Sendable {
@@ -39,7 +32,6 @@ public struct SymptomChangeMark: Equatable, Sendable {
     public var nameSnapshot: String
     public var newValue: String
     public var field: MedicationChangeField
-    public var placement: ChangeMarkPlacement
 
     public init(
         id: String,
@@ -48,8 +40,7 @@ public struct SymptomChangeMark: Equatable, Sendable {
         effectiveDate: String,
         nameSnapshot: String,
         newValue: String,
-        field: MedicationChangeField,
-        placement: ChangeMarkPlacement
+        field: MedicationChangeField
     ) {
         self.id = id
         self.cycleStart = cycleStart
@@ -58,34 +49,31 @@ public struct SymptomChangeMark: Equatable, Sendable {
         self.nameSnapshot = nameSnapshot
         self.newValue = newValue
         self.field = field
-        self.placement = placement
     }
 }
 
 public struct SymptomDayChart: Equatable, Sendable {
     public var id: String
-    public var curves: [SymptomCycleCurve]
+    public var strips: [SymptomCycleStrip]
     public var marks: [SymptomChangeMark]
 
-    public init(id: String, curves: [SymptomCycleCurve], marks: [SymptomChangeMark]) {
+    public init(id: String, strips: [SymptomCycleStrip], marks: [SymptomChangeMark]) {
         self.id = id
-        self.curves = curves
+        self.strips = strips
         self.marks = marks
     }
 }
 
-/// One displayed cycle. `colorIndex` 0 is the newest, so adding older cycles does not recolor it.
+/// One displayed cycle, oldest first. The view stacks the newest on top.
 public struct TrendCycle: Equatable, Sendable {
     public var start: String
     public var end: String
     public var dayCount: Int
-    public var colorIndex: Int
 
-    public init(start: String, end: String, dayCount: Int, colorIndex: Int) {
+    public init(start: String, end: String, dayCount: Int) {
         self.start = start
         self.end = end
         self.dayCount = dayCount
-        self.colorIndex = colorIndex
     }
 }
 
@@ -215,17 +203,17 @@ public enum SymptomTrendLogic {
             selected = defaultIds
         }
 
+        let sharedMarks = marks(in: changes, cycles: cycles)
         let charts = selected.map { id in
-            let curves = cycles.map { cycle in
-                SymptomCycleCurve(
-                    cycleStart: cycle.start,
-                    points: points(scores, id: id, cycle: cycle)
-                )
-            }
-            return SymptomDayChart(
+            SymptomDayChart(
                 id: id,
-                curves: curves,
-                marks: marks(in: changes, cycles: cycles, curves: curves)
+                strips: cycles.map { cycle in
+                    SymptomCycleStrip(
+                        cycleStart: cycle.start,
+                        points: points(scores, id: id, cycle: cycle)
+                    )
+                },
+                marks: sharedMarks
             )
         }
         return SymptomTrendResult(
@@ -265,12 +253,11 @@ public enum SymptomTrendLogic {
     }
 
     private static func trendCycles(_ windows: [LoggedCycle]) -> [TrendCycle] {
-        windows.enumerated().map { index, cycle in
+        windows.map { cycle in
             TrendCycle(
                 start: cycle.start,
                 end: cycle.end,
-                dayCount: max(1, DateKeys.differenceInCalendarDays(fromKey: cycle.start, toKey: cycle.end) + 1),
-                colorIndex: windows.count - 1 - index
+                dayCount: max(1, DateKeys.differenceInCalendarDays(fromKey: cycle.start, toKey: cycle.end) + 1)
             )
         }
     }
@@ -316,33 +303,15 @@ public enum SymptomTrendLogic {
 
     private static func marks(
         in changes: [MedicationChange],
-        cycles: [TrendCycle],
-        curves: [SymptomCycleCurve]
+        cycles: [TrendCycle]
     ) -> [SymptomChangeMark] {
         var out: [SymptomChangeMark] = []
         for cycle in cycles {
-            let curveDays = Set(
-                curves.first { $0.cycleStart == cycle.start }?.points.map(\.cycleDay) ?? []
-            )
-            let inCycle = changes.filter { change in
-                let day = DateKeys.toDateKey(change.effectiveDate)
-                return day >= cycle.start && day <= cycle.end
-            }
-            for change in inCycle {
+            for change in changes {
                 let date = DateKeys.toDateKey(change.effectiveDate)
+                if date < cycle.start || date > cycle.end { continue }
                 let day = DateKeys.differenceInCalendarDays(fromKey: cycle.start, toKey: date) + 1
                 guard day >= 1 else { continue }
-                let severity = curves
-                    .first { $0.cycleStart == cycle.start }?
-                    .points.first { $0.cycleDay == day }?
-                    .severity
-                let onLine = severity != nil && (curveDays.contains(day - 1) || curveDays.contains(day + 1))
-                let placement: ChangeMarkPlacement
-                if onLine, let severity {
-                    placement = .onCurve(severity)
-                } else {
-                    placement = .distinct
-                }
                 out.append(
                     SymptomChangeMark(
                         id: change.id,
@@ -351,8 +320,7 @@ public enum SymptomTrendLogic {
                         effectiveDate: date,
                         nameSnapshot: change.nameSnapshot,
                         newValue: change.newValue,
-                        field: change.field,
-                        placement: placement
+                        field: change.field
                     )
                 )
             }
