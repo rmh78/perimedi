@@ -148,8 +148,8 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     private func scrubForward(from id: String) {
         let bar = robot.element(id)
         let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let end = start.withOffset(CGVector(dx: 90, dy: 0))
-        start.press(forDuration: 0.05, thenDragTo: end)
+        let end = start.withOffset(CGVector(dx: 36, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.05)
     }
 
     private func assertRulerSpans(bars: [String]) {

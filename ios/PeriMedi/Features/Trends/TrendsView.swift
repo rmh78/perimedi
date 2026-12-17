@@ -656,7 +656,8 @@ struct TrendsView: View {
                     plotWidth: lane.width
                 ) {
                     Color.clear
-                        .frame(width: PeriSpace.row, height: geo.size.height)
+                        .frame(width: PeriSpace.row)
+                        .frame(maxHeight: .infinity)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(badge)
                         .accessibilityValue("day:\(day)")
