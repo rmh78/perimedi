@@ -23,7 +23,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
         XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
-        robot.tap("trends.dot.hot_flash.2026-03-01.2")
+        tapPoint("trends.dot.hot_flash.2026-03-01.2")
         robot.waitFor(id: "trends.detail")
         XCTAssertTrue(robot.value(of: "trends.detail").contains("id:hot_flash"))
         XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
@@ -38,10 +38,10 @@ final class TrendsChartShotTests: PeriMediUITestCase {
                 "trends.dot.hot_flash.2026-01-04.2",
             ]
         )
-        robot.tap("trends.dot.hot_flash.2026-03-01.2")
+        tapPoint("trends.dot.hot_flash.2026-03-01.2")
         robot.waitGone(id: "trends.ruler")
         robot.waitGone(id: "trends.detail")
-        robot.tap("trends.dot.sleep.2026-03-01.7")
+        tapPoint("trends.dot.sleep.2026-03-01.7")
         robot.waitFor(id: "trends.detail")
         XCTAssertEqual(robot.value(of: "trends.ruler"), "day:7")
         XCTAssertEqual(robot.element("trends.ruler").label, "Day 7")
@@ -64,7 +64,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         hideSleepAndRestore()
         XCTAssertFalse(robot.exists("trends.ruler"))
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
-        robot.tap("trends.tick.hot_flash.chg-dose")
+        tapPoint("trends.tick.hot_flash.chg-dose")
         robot.waitFor(id: "trends.tickCopy")
         let tick = robot.value(of: "trends.tickCopy")
         XCTAssertTrue(tick.contains("Estrogel"), tick)
@@ -123,7 +123,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertFalse(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
-        robot.tap("trends.dot.sleep.2026-03-01.7")
+        tapPoint("trends.dot.sleep.2026-03-01.7")
         robot.waitFor(id: "trends.detail")
         let readout = robot.element("trends.detail").label
         XCTAssertTrue(readout.contains("Tag"), readout)
@@ -138,6 +138,20 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.ruler"), "day:7")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         keep("trends-charts-12-de")
+    }
+
+    /// Tap the screen point. `element.coordinate.tap()` scrolls until the bar is
+    /// the frontmost accessibility element, and the ruler kept that from happening.
+    private func tapPoint(_ id: String) {
+        let bar = robot.element(id)
+        XCTAssertTrue(bar.exists, id)
+        let frame = bar.frame
+        let bounds = robot.app.frame
+        let point = robot.app.coordinate(withNormalizedOffset: CGVector(
+            dx: frame.midX / bounds.width,
+            dy: frame.midY / bounds.height
+        ))
+        point.tap()
     }
 
     private func assertRulerSpans(bars: [String]) {

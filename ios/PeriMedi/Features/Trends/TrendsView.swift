@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PeriMediDomain
 import PeriDesign
 
@@ -287,23 +288,9 @@ struct TrendsView: View {
             .frame(width: plotW, alignment: .leading)
         }
         .frame(width: plotW, height: StripMetrics.height, alignment: .topLeading)
-        .simultaneousGesture(scrubGesture(symptom: symptom, cycle: cycle, slot: slot, maxDay: maxDay))
-        .accessibilityElement(children: .contain)
-    }
-
-    private func scrubGesture(
-        symptom: SymptomDayChart,
-        cycle: TrendCycle,
-        slot: CGFloat,
-        maxDay: Int
-    ) -> some Gesture {
-        DragGesture(minimumDistance: PeriSpace.row, coordinateSpace: .local)
-            .onChanged { value in
-                guard TrendsStyle.claimsHorizontalScrub(
-                    dx: value.translation.width,
-                    dy: value.translation.height
-                ) else { return }
-                let day = TrendsStyle.day(at: value.location.x, slot: slot, maxDay: maxDay)
+        .background {
+            TrendsStripScrub { x in
+                let day = TrendsStyle.day(at: x, slot: slot, maxDay: maxDay)
                 let next = TrendsBarTarget(
                     symptomId: symptom.id,
                     cycleStart: cycle.start,
@@ -313,6 +300,8 @@ struct TrendsView: View {
                     selected = next
                 }
             }
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private func dayColumn(
@@ -619,27 +608,25 @@ struct TrendsView: View {
     }
 
     private func stackRuler(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
-        GeometryReader { geo in
+        let badge = dayBadgeCopy(day)
+        return GeometryReader { geo in
             let lane = TrendsStyle.plotLane(
                 containerWidth: geo.size.width,
                 labelWidth: labelWidth,
                 inset: PeriSpace.row,
                 gap: StripMetrics.labelGap
             )
-            dayRuler(day: day, maxDay: maxDay, lane: lane)
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-        }
-        .allowsHitTesting(false)
-    }
-
-    private func dayRuler(day: Int, maxDay: Int, lane: TrendsStyle.PlotLane) -> some View {
-        let badge = dayBadgeCopy(day)
-        return GeometryReader { geo in
             let center = TrendsStyle.dayCenterX(
                 plotMinX: lane.minX,
                 plotWidth: lane.width,
                 day: day,
                 maxDay: maxDay
+            )
+            let origin = TrendsStyle.clampedBadgeMinX(
+                centerX: center,
+                badgeWidth: badgeWidth(badge),
+                plotMinX: lane.minX,
+                plotWidth: lane.width
             )
             ZStack(alignment: .topLeading) {
                 Path { path in
@@ -650,34 +637,32 @@ struct TrendsView: View {
                     PeriColor.ink.opacity(TrendsStyle.rulerOpacity),
                     style: StrokeStyle(lineWidth: TrendsStyle.rulerStroke, dash: TrendsStyle.rulerDash)
                 )
-                DayRulerMarks(
-                    centerX: center,
-                    plotMinX: lane.minX,
-                    plotWidth: lane.width
-                ) {
-                    dayBadge(badge, day: day)
-                }
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                Text(badge)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(PeriColor.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, PeriSpace.row)
+                    .padding(.vertical, PeriSpace.hairline * 2)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
+                    .fixedSize()
+                    .alignmentGuide(.leading) { _ in -origin }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(badge)
+                    .accessibilityValue("day:\(day)")
+                    .accessibilityIdentifier(A11yID.trendsRuler)
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-            .allowsHitTesting(false)
         }
         .allowsHitTesting(false)
     }
 
-    private func dayBadge(_ title: String, day: Int) -> some View {
-        Text(title)
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(PeriColor.ink)
-            .lineLimit(1)
-            .padding(.horizontal, PeriSpace.row)
-            .padding(.vertical, PeriSpace.hairline * 2)
-            .background(Capsule().fill(Color.white))
-            .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(title)
-            .accessibilityValue("day:\(day)")
-            .accessibilityIdentifier(A11yID.trendsRuler)
+    private func badgeWidth(_ title: String) -> CGFloat {
+        let font = UIFont.preferredFont(forTextStyle: .caption2)
+        let weighted = UIFont.systemFont(ofSize: font.pointSize, weight: .semibold)
+        let text = (title as NSString).size(withAttributes: [.font: weighted]).width
+        return ceil(text) + PeriSpace.row * 2
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -779,31 +764,6 @@ struct TrendsView: View {
         }
     }
 
-    private struct DayRulerMarks: Layout {
-        var centerX: CGFloat
-        var plotMinX: CGFloat
-        var plotWidth: CGFloat
-
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            proposal.replacingUnspecifiedDimensions()
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            guard let badge = subviews.first else { return }
-            let size = badge.sizeThatFits(.unspecified)
-            let origin = TrendsStyle.clampedBadgeMinX(
-                centerX: bounds.minX + centerX,
-                badgeWidth: size.width,
-                plotMinX: bounds.minX + plotMinX,
-                plotWidth: plotWidth
-            )
-            badge.place(
-                at: CGPoint(x: origin, y: bounds.minY),
-                proposal: ProposedViewSize(width: size.width, height: size.height)
-            )
-        }
-    }
-
     private struct DownTriangle: Shape {
         func path(in rect: CGRect) -> Path {
             var path = Path()
@@ -812,6 +772,82 @@ struct TrendsView: View {
             path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
             path.closeSubpath()
             return path
+        }
+    }
+}
+
+/// Horizontal pan on the strip. A SwiftUI drag on the same view keeps the page
+/// scroll from settling, and XCTest then waits on the covered bar until the job dies.
+private struct TrendsStripScrub: UIViewRepresentable {
+    var onChange: (CGFloat) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onChange: onChange)
+    }
+
+    func makeUIView(context: Context) -> Anchor {
+        let view = Anchor()
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        view.backgroundColor = .clear
+        view.coordinator = context.coordinator
+        return view
+    }
+
+    func updateUIView(_ uiView: Anchor, context: Context) {
+        context.coordinator.onChange = onChange
+        uiView.coordinator = context.coordinator
+        uiView.installIfNeeded()
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var onChange: (CGFloat) -> Void
+
+        init(onChange: @escaping (CGFloat) -> Void) {
+            self.onChange = onChange
+        }
+
+        @objc func panned(_ gesture: UIPanGestureRecognizer) {
+            guard let view = gesture.view else { return }
+            guard gesture.state == .began || gesture.state == .changed else { return }
+            onChange(gesture.location(in: view).x)
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return TrendsStyle.claimsHorizontalScrub(dx: velocity.x, dy: velocity.y)
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            true
+        }
+    }
+
+    final class Anchor: UIView {
+        weak var coordinator: Coordinator?
+        private var pan: UIPanGestureRecognizer?
+
+        override func didMoveToSuperview() {
+            super.didMoveToSuperview()
+            if let pan {
+                pan.view?.removeGestureRecognizer(pan)
+                self.pan = nil
+            }
+            installIfNeeded()
+        }
+
+        func installIfNeeded() {
+            guard pan == nil, let parent = superview, let coordinator else { return }
+            let next = UIPanGestureRecognizer(target: coordinator, action: #selector(Coordinator.panned(_:)))
+            next.delegate = coordinator
+            next.cancelsTouchesInView = false
+            parent.addGestureRecognizer(next)
+            pan = next
         }
     }
 }
