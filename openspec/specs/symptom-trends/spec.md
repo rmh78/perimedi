@@ -219,6 +219,28 @@ Changing the cycle count or the shown symptoms SHALL keep that ruler when the ta
 - **WHEN** a day is selected and the user turns that symptom off
 - **THEN** the ruler and the readout are gone
 
+### Requirement: Compact dates and wider bars
+Each symptom card SHALL place the cycle-date label close to the card’s left edge. The label column SHALL fit a short English or German date, such as “Mar 1” or “12. Okt”, without clipping or wrapping. A thin gap SHALL separate that label from day 1. Mini bars SHALL use the wider plot and SHALL keep a thin gap so neighboring days stay separate.
+
+#### Scenario: Short dates stay on one line
+- **WHEN** Trends shows cycles from one calendar year in English or German
+- **THEN** each cycle-date label sits close to the card’s left edge and is fully visible on one line
+
+#### Scenario: Neighboring bars stay separate
+- **WHEN** a strip shows scored days next to each other
+- **THEN** each bar is wider than half its day column and a thin gap remains between neighbors
+
+### Requirement: A horizontal scrub moves the ruler
+Dragging horizontally along a cycle strip SHALL move the selected cycle day and the dashed ruler with the finger. A vertical drag SHALL keep scrolling the Trends page.
+
+#### Scenario: A sideways drag slides the ruler
+- **WHEN** the user drags horizontally along a cycle strip
+- **THEN** the selected day and the dashed ruler follow the finger
+
+#### Scenario: A vertical drag still scrolls
+- **WHEN** the user drags vertically on the Trends page
+- **THEN** the page scrolls
+
 ### Requirement: A change mark sits on its cycle strip
 When a stored dose or schedule change falls inside a displayed cycle, each symptom block SHALL mark that cycle day on that cycle’s strip with a high-contrast downward triangle. The triangle SHALL sit at the top edge of that strip the same way on a scored day and on a gap day. Each change in one cycle SHALL get its own mark. Schedule changes SHALL stay marked. A compact legend SHALL name the marker as a dose or schedule change.
 

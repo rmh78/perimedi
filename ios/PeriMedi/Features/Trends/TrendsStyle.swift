@@ -79,7 +79,24 @@ enum TrendsStyle {
         if spansYears {
             return PeriSpace.minControl * 3 + PeriSpace.pad
         }
-        return PeriSpace.minControl * 2
+        return PeriSpace.minControl + PeriSpace.pad + PeriSpace.row
+    }
+
+    static func barWidth(slot: CGFloat) -> CGFloat {
+        let gap = PeriSpace.hairline * 2
+        if slot <= gap { return max(slot, PeriSpace.hairline) }
+        return min(PeriSpace.pad, slot - gap)
+    }
+
+    static func day(at x: CGFloat, slot: CGFloat, maxDay: Int) -> Int {
+        let days = max(maxDay, 1)
+        guard slot > 0 else { return 1 }
+        let index = Int(floor(x / slot))
+        return min(max(index + 1, 1), days)
+    }
+
+    static func claimsHorizontalScrub(dx: CGFloat, dy: CGFloat) -> Bool {
+        abs(dx) > abs(dy)
     }
 }
 

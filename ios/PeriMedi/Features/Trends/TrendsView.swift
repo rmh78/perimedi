@@ -13,9 +13,8 @@ struct TrendsView: View {
         static var height: CGFloat { PeriSpace.pad * 2 }
         static var barArea: CGFloat { PeriSpace.pad + PeriSpace.row }
         static var gap: CGFloat { (PeriSpace.pad + PeriSpace.row) / 2 }
-        static var labelGap: CGFloat { PeriSpace.row }
+        static var labelGap: CGFloat { PeriSpace.row / 2 }
         static var tickRow: CGFloat { PeriSpace.pad }
-        static var barWidthRatio: CGFloat { 0.55 }
         static var barCorner: CGFloat { PeriSpace.hairline * 3 }
         static var selectionStroke: CGFloat { PeriSpace.hairline + PeriSpace.hairline / 2 }
     }
@@ -126,9 +125,13 @@ struct TrendsView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func borderedCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func borderedCard<Content: View>(
+        horizontal: CGFloat = PeriSpace.pad,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
         content()
-            .padding(PeriSpace.pad)
+            .padding(.horizontal, horizontal)
+            .padding(.vertical, PeriSpace.pad)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: PeriRadius.card, style: .continuous)
@@ -146,7 +149,7 @@ struct TrendsView: View {
         exposeCycleLabels: Bool,
         selection: TrendsBarTarget?
     ) -> some View {
-        borderedCard {
+        borderedCard(horizontal: PeriSpace.row) {
             VStack(alignment: .leading, spacing: PeriSpace.row) {
                 Text(app.symptomTitle(symptom.id))
                     .font(.caption.weight(.semibold))
@@ -279,7 +282,32 @@ struct TrendsView: View {
         }
         .frame(width: plotW, height: StripMetrics.height, alignment: .topLeading)
         .background(plotLaneReporter)
+        .simultaneousGesture(scrubGesture(symptom: symptom, cycle: cycle, slot: slot, maxDay: maxDay))
         .accessibilityElement(children: .contain)
+    }
+
+    private func scrubGesture(
+        symptom: SymptomDayChart,
+        cycle: TrendCycle,
+        slot: CGFloat,
+        maxDay: Int
+    ) -> some Gesture {
+        DragGesture(minimumDistance: PeriSpace.row, coordinateSpace: .local)
+            .onChanged { value in
+                guard TrendsStyle.claimsHorizontalScrub(
+                    dx: value.translation.width,
+                    dy: value.translation.height
+                ) else { return }
+                let day = TrendsStyle.day(at: value.location.x, slot: slot, maxDay: maxDay)
+                let next = TrendsBarTarget(
+                    symptomId: symptom.id,
+                    cycleStart: cycle.start,
+                    day: day
+                )
+                if selected != next {
+                    selected = next
+                }
+            }
     }
 
     private var plotLaneReporter: some View {
@@ -437,7 +465,7 @@ struct TrendsView: View {
     }
 
     private func barWidth(slot: CGFloat) -> CGFloat {
-        min(PeriSpace.pad, max(PeriSpace.hairline * 2, slot * StripMetrics.barWidthRatio))
+        TrendsStyle.barWidth(slot: slot)
     }
 
     private func dayTicks(

@@ -53,6 +53,12 @@ final class TrendsChartShotTests: PeriMediUITestCase {
             ]
         )
         keep("trends-charts-en")
+        scrubForward(from: "trends.dot.sleep.2026-03-01.7")
+        let scrubbed = robot.value(of: "trends.ruler")
+        let scrubDay = Int(scrubbed.replacingOccurrences(of: "day:", with: "")) ?? 0
+        XCTAssertGreaterThan(scrubDay, 7, scrubbed)
+        robot.tap("trends.dot.sleep.2026-03-01.7")
+        XCTAssertEqual(robot.value(of: "trends.ruler"), "day:7")
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertEqual(robot.value(of: "trends.ruler"), "day:7")
@@ -137,6 +143,13 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.ruler"), "day:7")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         keep("trends-charts-12-de")
+    }
+
+    private func scrubForward(from id: String) {
+        let bar = robot.element(id)
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 90, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end)
     }
 
     private func assertRulerSpans(bars: [String]) {

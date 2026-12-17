@@ -111,6 +111,24 @@ final class TrendsDayRulerTests: XCTestCase {
         XCTAssertGreaterThan(calmerNewest, calmerOlder)
     }
 
+    func testBarsKeepAThinGapAndUseMostOfTheColumn() {
+        let slot: CGFloat = 10
+        let width = TrendsStyle.barWidth(slot: slot)
+        XCTAssertGreaterThan(width, slot * 0.55)
+        XCTAssertEqual(slot - width, 2)
+        XCTAssertLessThan(width, slot)
+    }
+
+    func testAHorizontalDragMapsToTheDayUnderTheFinger() {
+        let slot: CGFloat = 10
+        XCTAssertEqual(TrendsStyle.day(at: 0, slot: slot, maxDay: 28), 1)
+        XCTAssertEqual(TrendsStyle.day(at: slot * 6.5, slot: slot, maxDay: 28), 7)
+        XCTAssertEqual(TrendsStyle.day(at: slot * 40, slot: slot, maxDay: 28), 28)
+        XCTAssertEqual(TrendsStyle.day(at: -4, slot: slot, maxDay: 28), 1)
+        XCTAssertTrue(TrendsStyle.claimsHorizontalScrub(dx: 24, dy: 4))
+        XCTAssertFalse(TrendsStyle.claimsHorizontalScrub(dx: 4, dy: 24))
+    }
+
     func testTheGuideUsesTheSpecifiedStroke() {
         XCTAssertEqual(TrendsStyle.rulerStroke, 1.25 as CGFloat)
         XCTAssertEqual(TrendsStyle.rulerDash, [4, 3] as [CGFloat])
