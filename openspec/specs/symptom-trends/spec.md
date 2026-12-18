@@ -180,21 +180,49 @@ A selected name SHALL use the same filled pill as the active language. An unsele
 - **THEN** a selected name uses the filled language pill, an unselected name uses the outlined language pill, and the sheet does not paint a series color or a status dot
 
 ### Requirement: Tap a scored day
-Activating a scored day column SHALL use the full height of that strip as the hit target, highlight that day, and show a readout under that symptom’s block. The readout SHALL name the symptom, the period start, the cycle day, and the strength. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”.
+Activating a scored day column SHALL use the full height of that strip as the hit target and SHALL select that cycle day on every visible symptom card.
 
-#### Scenario: Tap a scored day
+#### Scenario: A tap selects that day on every card
+- **WHEN** the user activates a scored day column on one symptom card
+- **THEN** that cycle day is selected on every visible symptom card
+
+### Requirement: Scored strips on the selected day are outlined
+Every displayed cycle strip that has a logged score on the selected cycle day SHALL show the selected bar outline.
+
+#### Scenario: Matching strips are outlined
+- **WHEN** hot flushes and sleep are each scored on day 7 of two displayed cycles and the user activates day 7
+- **THEN** every one of those hot-flush and sleep strips shows the selected bar outline
+
+### Requirement: Each card lists its matching cycles
+Each symptom card that has at least one logged score or dose or schedule change on the selected day SHALL list every matching cycle under that card’s day ticks, newest cycle first.
+
+#### Scenario: One day lists every matching cycle
+- **WHEN** hot flushes are scored on day 7 of two displayed cycles, sleep is scored on day 7 of two displayed cycles, and the user activates day 7
+- **THEN** hot flushes and sleep each list both matching cycles newest first under their own day ticks
+
+### Requirement: A listed cycle names the score
+Each listed cycle SHALL name the symptom, the period start, and the cycle day, and SHALL name the strength when that cycle has a score. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”.
+
+#### Scenario: A listed cycle names the score
 - **WHEN** the user activates a day column that has a score
-- **THEN** Trends shows the symptom, the period start, the cycle day, and the strength under that symptom’s block, and that day is highlighted
+- **THEN** that cycle’s line under its card names the symptom, the period start, the cycle day, and the strength, and German copy uses Symptom and does not use Beschwerde
+
+### Requirement: A quiet card has no readout
+A card with no score and no dose or schedule change on the selected day SHALL show the dashed ruler, no selected outline, and no readout under its ticks.
+
+#### Scenario: Low mood has no readout on day 7
+- **WHEN** low mood has no score and no dose or schedule change on day 7 and the user activates day 7
+- **THEN** low mood shows the ruler with no outline and no readout
 
 ### Requirement: Tap empty plot clears the selection
-Activating empty plot area SHALL clear the selected day, its highlight, its readout, and the day ruler.
+Activating empty plot area SHALL clear the selected day, every bar outline, every card readout, and the day ruler.
 
 #### Scenario: Tap empty plot clears
 - **WHEN** a day is selected and the user taps the plot away from any day column
-- **THEN** the highlight, the readout, and the day ruler are gone
+- **THEN** every outline, every readout, and the day ruler are gone
 
 ### Requirement: One day ruler across the cards
-Selecting a scored day SHALL set that cycle day on every symptom card. A dashed line SHALL run through every card and the gaps between cards, centered on that day, and SHALL NOT intercept taps. A badge at the top SHALL read “Day D” in English and “Tag D” in German and SHALL stay inside the plot.
+Selecting a cycle day SHALL set that day on every symptom card. A dashed line SHALL run through every card and the gaps between cards, centered on that day, and SHALL NOT intercept taps. On a card that lists matching cycles, the line SHALL stop above that readout so the text stays legible. A badge at the top SHALL read “Day D” in English and “Tag D” in German and SHALL stay inside the plot.
 
 #### Scenario: A tap draws the ruler on every card
 - **WHEN** the user activates a scored day on one symptom card
@@ -208,12 +236,16 @@ Selecting a scored day SHALL set that cycle day on every symptom card. A dashed 
 - **WHEN** the selected day is the first or last day of the shared axis
 - **THEN** the badge stays inside the plot and the line stays centered on that day
 
-### Requirement: The same bar clears the ruler
-Tapping the already selected bar again SHALL clear the dashed line, the badge, and the readout.
+#### Scenario: The line stops above the readout
+- **WHEN** a card lists one or more matching cycles under its day ticks
+- **THEN** the dashed line ends above that text and the readout stays readable in both the 3-cycle and 12-cycle layouts
 
-#### Scenario: The same bar clears the ruler
-- **WHEN** the user activates the already selected bar again
-- **THEN** the dashed line, the badge, and the readout are gone
+### Requirement: The selected day clears the ruler
+Activating the already selected cycle day again SHALL clear the dashed line, the badge, every bar outline, and every card readout.
+
+#### Scenario: The selected day clears the ruler
+- **WHEN** the user activates a column on the already selected cycle day
+- **THEN** the dashed line, the badge, every outline, and every readout are gone
 
 ### Requirement: The selected day reads stronger
 Bars on the selected cycle day SHALL read at full strength. Bars on other days SHALL read slightly calmer. The matching day tick SHALL read stronger.
@@ -223,15 +255,19 @@ Bars on the selected cycle day SHALL read at full strength. Bars on other days S
 - **THEN** bars on that day read at full strength, other bars read slightly calmer, and that day’s tick reads stronger
 
 ### Requirement: The ruler follows what is shown
-Changing the cycle count or the shown symptoms SHALL keep that ruler when the tapped symptom and cycle remain on screen, and SHALL clear it when the tapped symptom or cycle is no longer shown.
+Changing the cycle count or the shown symptoms SHALL keep the selected day while at least one symptom card remains and that day is still on the shared axis. Each remaining card SHALL update its outlines and its readout for that day. The system SHALL clear the ruler, the outlines, and the readouts when no symptom card remains, or when the day is past the shared axis.
 
 #### Scenario: More cycles keep the selected day
-- **WHEN** a day is selected and the user shows more cycles that still include that cycle
-- **THEN** the ruler stays on that day
+- **WHEN** a day is selected and the user shows more cycles that still include that day
+- **THEN** the ruler stays on that day and a newly shown cycle with a score on that day is added to that symptom’s readout, newest cycle first
 
-#### Scenario: Turning the symptom off clears the ruler
-- **WHEN** a day is selected and the user turns that symptom off
-- **THEN** the ruler and the readout are gone
+#### Scenario: Turning one symptom off keeps the day
+- **WHEN** a day is selected and the user turns off one shown symptom while another symptom card remains
+- **THEN** the ruler stays on that day and the remaining cards update their outlines and readouts
+
+#### Scenario: Turning every symptom off clears the ruler
+- **WHEN** a day is selected and the user turns off every symptom
+- **THEN** the ruler and every readout are gone
 
 ### Requirement: Compact dates and wider bars
 Each symptom card SHALL place the cycle-date label close to the card’s left edge. The label column SHALL fit a short English or German date, such as “Mar 1” or “12. Okt”, without clipping or wrapping. A thin gap SHALL separate that label from day 1. Mini bars SHALL use the wider plot and SHALL keep a thin gap so neighboring days stay separate.
@@ -267,11 +303,11 @@ When a stored dose or schedule change falls inside a displayed cycle, each sympt
 - **THEN** that strip draws the strength bar and the triangle
 
 ### Requirement: A gap-day mark is not a bar
-When the change’s day has no score, the strip SHALL show the triangle and SHALL NOT draw a strength bar. Activating that day SHALL show the change note and SHALL NOT show a strength.
+When the change’s day has no score, the strip SHALL show the triangle and SHALL NOT draw a strength bar. That cycle’s line SHALL name the change and SHALL NOT name a strength.
 
 #### Scenario: A change on a gap day
 - **WHEN** a stored dose or schedule change falls on a displayed cycle day with no score for that symptom
-- **THEN** that strip shows the triangle, draws no bar, and activating the day shows the change note without a strength
+- **THEN** that strip shows the triangle, draws no strength bar, and that cycle’s line under the card names the change and does not name a strength
 
 ### Requirement: Changes and scores before a cycle day are omitted
 A change whose effective date is before the first logged period start, or outside the displayed cycles, SHALL NOT be shown. A score dated before the first logged period start SHALL NOT be plotted.

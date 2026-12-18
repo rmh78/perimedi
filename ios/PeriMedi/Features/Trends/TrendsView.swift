@@ -3,12 +3,39 @@ import UIKit
 import PeriMediDomain
 import PeriDesign
 
+struct TrendsRulerPiece: Equatable {
+    var minY: CGFloat? = nil
+    var maxY: CGFloat? = nil
+    var plotMaxY: CGFloat? = nil
+    var clips: Bool? = nil
+
+    func merged(with other: TrendsRulerPiece) -> TrendsRulerPiece {
+        TrendsRulerPiece(
+            minY: other.minY ?? minY,
+            maxY: other.maxY ?? maxY,
+            plotMaxY: other.plotMaxY ?? plotMaxY,
+            clips: other.clips ?? clips
+        )
+    }
+}
+
+private struct TrendsRulerLayoutKey: PreferenceKey {
+    static var defaultValue: [String: TrendsRulerPiece] = [:]
+
+    static func reduce(
+        value: inout [String: TrendsRulerPiece],
+        nextValue: () -> [String: TrendsRulerPiece]
+    ) {
+        value.merge(nextValue(), uniquingKeysWith: { old, new in old.merged(with: new) })
+    }
+}
+
 struct TrendsView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
-    @State private var selected: TrendsBarTarget?
+    @State private var selectedDay: Int?
 
     private enum StripMetrics {
         static var height: CGFloat { PeriSpace.pad * 2 }
@@ -88,7 +115,7 @@ struct TrendsView: View {
                 }
             }
             cues()
-            let shown = shownSelection(in: chart)
+            let shown = shownDay(in: chart)
             let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears(chart.cycles))
             VStack(alignment: .leading, spacing: PeriSpace.pad) {
                 ForEach(Array(chart.charts.enumerated()), id: \.element.id) { index, symptom in
@@ -96,24 +123,30 @@ struct TrendsView: View {
                         chart,
                         symptom: symptom,
                         exposeCycleLabels: index == 0,
-                        selection: shown
+                        selectedDay: shown
                     )
                 }
             }
-            .overlay {
+            .coordinateSpace(name: "trendsCards")
+            .overlayPreferenceValue(TrendsRulerLayoutKey.self) { pieces in
                 if let shown {
-                    stackRuler(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
+                    stackRuler(
+                        day: shown,
+                        maxDay: chart.maxCycleDay,
+                        labelWidth: labelW,
+                        spans: rulerSpans(chartCount: chart.charts.count, pieces: pieces)
+                    )
                 }
             }
             .onChange(of: selectionScope(chart)) { _, _ in
-                selected = shownSelection(in: chart)
+                selectedDay = shownDay(in: chart)
             }
             .frame(minHeight: PeriSpace.row, alignment: .topLeading)
             .accessibilityIdentifier(A11yID.trendsPlot)
             .accessibilityElement(children: .contain)
             .overlay {
                 if let shown {
-                    rulerBadge(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
+                    rulerBadge(day: shown, maxDay: chart.maxCycleDay, labelWidth: labelW)
                 }
             }
         }
@@ -153,24 +186,56 @@ struct TrendsView: View {
         _ chart: SymptomTrendChart,
         symptom: SymptomDayChart,
         exposeCycleLabels: Bool,
-        selection: TrendsBarTarget?
+        selectedDay: Int?
     ) -> some View {
-        borderedCard(horizontal: PeriSpace.row) {
+        let lines = selectedDay.map {
+            TrendsStyle.dayLines(day: $0, symptom: symptom, cycles: chart.cycles)
+        } ?? []
+        return borderedCard(horizontal: PeriSpace.row) {
             VStack(alignment: .leading, spacing: PeriSpace.row) {
-                Text(app.symptomTitle(symptom.id))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(PeriColor.ink)
-                    .accessibilityIdentifier(A11yID.trendsSeries(symptom.id))
-                    .accessibilityValue("on")
-                stripBoard(
-                    chart,
-                    symptom: symptom,
-                    exposeCycleLabels: exposeCycleLabels,
-                    selection: selection
-                )
-                readout(for: symptom, selection: selection)
+                VStack(alignment: .leading, spacing: PeriSpace.row) {
+                    Text(app.symptomTitle(symptom.id))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(PeriColor.ink)
+                        .accessibilityIdentifier(A11yID.trendsSeries(symptom.id))
+                        .accessibilityValue("on")
+                    stripBoard(
+                        chart,
+                        symptom: symptom,
+                        exposeCycleLabels: exposeCycleLabels,
+                        selectedDay: selectedDay
+                    )
+                }
+                .background {
+                    GeometryReader { geo in
+                        Color.clear.preference(
+                            key: TrendsRulerLayoutKey.self,
+                            value: [
+                                symptom.id: TrendsRulerPiece(
+                                    plotMaxY: geo.frame(in: .named("trendsCards")).maxY
+                                ),
+                            ]
+                        )
+                    }
+                }
+                readout(symptom: symptom, lines: lines)
             }
             .accessibilityElement(children: .contain)
+        }
+        .background {
+            GeometryReader { geo in
+                let frame = geo.frame(in: .named("trendsCards"))
+                Color.clear.preference(
+                    key: TrendsRulerLayoutKey.self,
+                    value: [
+                        symptom.id: TrendsRulerPiece(
+                            minY: frame.minY,
+                            maxY: frame.maxY,
+                            clips: !lines.isEmpty
+                        ),
+                    ]
+                )
+            }
         }
     }
 
@@ -178,7 +243,7 @@ struct TrendsView: View {
         _ chart: SymptomTrendChart,
         symptom: SymptomDayChart,
         exposeCycleLabels: Bool,
-        selection: TrendsBarTarget?
+        selectedDay: Int?
     ) -> some View {
         let spansYears = spansYears(chart.cycles)
         let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears)
@@ -204,7 +269,7 @@ struct TrendsView: View {
                         plotW: plotW,
                         maxDay: chart.maxCycleDay,
                         slot: slot,
-                        selection: selection
+                        selectedDay: selectedDay
                     )
                 }
                 dayTicks(
@@ -212,14 +277,13 @@ struct TrendsView: View {
                     labelW: labelW,
                     plotW: plotW,
                     slot: slot,
-                    selectedDay: selection?.day
+                    selectedDay: selectedDay
                 )
             }
             .overlay {
                 TrendsStripScrub(plotMinX: lane.minX) { point in
                     scrub(
                         point,
-                        symptomId: symptom.id,
                         cycles: newestFirst,
                         plotMinX: lane.minX,
                         slot: slot,
@@ -249,7 +313,7 @@ struct TrendsView: View {
         plotW: CGFloat,
         maxDay: Int,
         slot: CGFloat,
-        selection: TrendsBarTarget?
+        selectedDay: Int?
     ) -> some View {
         HStack(alignment: .bottom, spacing: StripMetrics.labelGap) {
             periodTitle(cycle.start, spansYears: spansYears, age: age, exposeId: exposeCycleLabels)
@@ -261,7 +325,7 @@ struct TrendsView: View {
                 plotW: plotW,
                 maxDay: maxDay,
                 slot: slot,
-                selection: selection
+                selectedDay: selectedDay
             )
             .frame(width: plotW, height: StripMetrics.height)
         }
@@ -275,7 +339,7 @@ struct TrendsView: View {
         plotW: CGFloat,
         maxDay: Int,
         slot: CGFloat,
-        selection: TrendsBarTarget?
+        selectedDay: Int?
     ) -> some View {
         let strip = symptom.strips.first { $0.cycleStart == cycle.start }
         var points: [Int: SymptomCyclePoint] = [:]
@@ -298,9 +362,9 @@ struct TrendsView: View {
                         opacity: TrendsStyle.barOpacity(
                             age: age,
                             day: day,
-                            selectedDay: selection?.day
+                            selectedDay: selectedDay
                         ),
-                        selection: selection
+                        selectedDay: selectedDay
                     )
                 }
             }
@@ -312,7 +376,6 @@ struct TrendsView: View {
 
     private func scrub(
         _ point: CGPoint,
-        symptomId: String,
         cycles: [TrendCycle],
         plotMinX: CGFloat,
         slot: CGFloat,
@@ -327,9 +390,8 @@ struct TrendsView: View {
         let x = point.x - plotMinX
         guard x >= 0 else { return }
         let day = TrendsStyle.day(at: x, slot: slot, maxDay: maxDay)
-        let next = TrendsBarTarget(symptomId: symptomId, cycleStart: cycles[row].start, day: day)
-        if selected != next {
-            selected = next
+        if selectedDay != day {
+            selectedDay = day
         }
     }
 
@@ -341,11 +403,21 @@ struct TrendsView: View {
         marks: [SymptomChangeMark],
         slot: CGFloat,
         opacity: Double,
-        selection: TrendsBarTarget?
+        selectedDay: Int?
     ) -> some View {
-        let highlighted = selection?.symptomId == symptom.id
-            && selection?.cycleStart == cycle.start
-            && selection?.day == day
+        let scored = point != nil
+        let changed = !marks.isEmpty
+        let barOutline = TrendsStyle.outlinesScore(
+            day: day,
+            selectedDay: selectedDay,
+            hasScore: scored
+        )
+        let gapOutline = TrendsStyle.outlinesChangeColumn(
+            day: day,
+            selectedDay: selectedDay,
+            hasScore: scored,
+            hasChange: changed
+        )
         return ZStack(alignment: .bottom) {
             if let point {
                 dayButton(
@@ -356,20 +428,20 @@ struct TrendsView: View {
                     slot: slot,
                     opacity: opacity
                 )
-                if highlighted {
+                if barOutline {
                     barStroke(severity: point.severity, slot: slot)
                 }
             } else if !marks.isEmpty {
                 ForEach(Array(marks.enumerated()), id: \.element.id) { index, mark in
                     changeButton(symptom: symptom, mark: mark, fullHeight: true, stack: index)
                 }
-                if highlighted {
+                if gapOutline {
                     emptyDayOutline()
                 }
             } else {
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { selected = nil }
+                    .onTapGesture { self.selectedDay = nil }
                     .accessibilityHidden(true)
             }
         }
@@ -418,7 +490,7 @@ struct TrendsView: View {
         opacity: Double
     ) -> some View {
         Button {
-            select(symptom: symptom.id, cycleStart: cycleStart, day: day)
+            select(day: day)
         } label: {
             ZStack(alignment: .bottom) {
                 Color.clear
@@ -442,7 +514,7 @@ struct TrendsView: View {
         stack: Int
     ) -> some View {
         Button {
-            select(symptom: symptom.id, cycleStart: mark.cycleStart, day: mark.cycleDay)
+            select(day: mark.cycleDay)
         } label: {
             VStack(spacing: 0) {
                 changeTriangle()
@@ -540,40 +612,22 @@ struct TrendsView: View {
     }
 
     @ViewBuilder
-    private func readout(for symptom: SymptomDayChart, selection: TrendsBarTarget?) -> some View {
-        if let selected = selection, selected.symptomId == symptom.id {
-            let marks = symptom.marks.filter {
-                $0.cycleStart == selected.cycleStart && $0.cycleDay == selected.day
-            }
-            let point = symptom.strips.first { $0.cycleStart == selected.cycleStart }?
-                .points.first { $0.cycleDay == selected.day }
-            if let point {
-                readoutLine(
-                    detailCopy(selected, day: point.cycleDay, strength: point.severity),
-                    value: "id:\(selected.symptomId),start:\(selected.cycleStart),day:\(point.cycleDay),strength:\(point.severity)"
-                )
-            } else if !marks.isEmpty {
-                readoutLine(
-                    gapCopy(selected),
-                    value: "id:\(selected.symptomId),start:\(selected.cycleStart),day:\(selected.day)"
-                )
-            }
+    private func readout(symptom: SymptomDayChart, lines: [TrendsDayLine]) -> some View {
+        if !lines.isEmpty {
+            let marks = lines.flatMap(\.marks)
+            Text(lines.map { lineCopy($0) }.joined(separator: "\n"))
+                .font(.caption)
+                .foregroundStyle(PeriColor.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(A11yID.trendsDetail(symptom.id))
+                .accessibilityValue(lines.map { lineValue($0) }.joined(separator: "\n"))
             if !marks.isEmpty {
-                tickCopy(marks)
+                tickCopy(marks, symptomId: symptom.id)
             }
         }
     }
 
-    private func readoutLine(_ text: String, value: String) -> some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(PeriColor.inkSoft)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier(A11yID.trendsDetail)
-            .accessibilityValue(value)
-    }
-
-    private func tickCopy(_ marks: [SymptomChangeMark]) -> some View {
+    private func tickCopy(_ marks: [SymptomChangeMark], symptomId: String) -> some View {
         let lines = marks.map { mark -> String in
             let key = mark.field == .dose ? "trends.tick.dose" : "trends.tick.schedule"
             return app.t(key, [
@@ -587,34 +641,35 @@ struct TrendsView: View {
             .font(.caption)
             .foregroundStyle(PeriColor.inkMuted)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier(A11yID.trendsTickCopy)
+            .accessibilityIdentifier(A11yID.trendsTickCopy(symptomId))
             .accessibilityValue(value)
     }
 
-    private func detailCopy(_ selected: TrendsBarTarget, day: Int, strength: Int) -> String {
-        app.t("trends.detail", [
-            "name": app.symptomTitle(selected.symptomId),
-            "start": DateCopy.day(selected.cycleStart, locale: app.locale.language.locale),
-            "day": "\(day)",
-            "strength": "\(strength)",
+    private func lineCopy(_ line: TrendsDayLine) -> String {
+        if let strength = line.strength {
+            return app.t("trends.detail", [
+                "name": app.symptomTitle(line.symptomId),
+                "start": DateCopy.day(line.cycleStart, locale: app.locale.language.locale),
+                "day": "\(line.day)",
+                "strength": "\(strength)",
+            ])
+        }
+        return app.t("trends.detail.gap", [
+            "name": app.symptomTitle(line.symptomId),
+            "start": DateCopy.day(line.cycleStart, locale: app.locale.language.locale),
+            "day": "\(line.day)",
         ])
     }
 
-    private func gapCopy(_ selected: TrendsBarTarget) -> String {
-        app.t("trends.detail.gap", [
-            "name": app.symptomTitle(selected.symptomId),
-            "start": DateCopy.day(selected.cycleStart, locale: app.locale.language.locale),
-            "day": "\(selected.day)",
-        ])
+    private func lineValue(_ line: TrendsDayLine) -> String {
+        if let strength = line.strength {
+            return "id:\(line.symptomId),start:\(line.cycleStart),day:\(line.day),strength:\(strength)"
+        }
+        return "id:\(line.symptomId),start:\(line.cycleStart),day:\(line.day)"
     }
 
-    private func select(symptom: String, cycleStart: String, day: Int) {
-        selected = TrendsStyle.toggle(
-            selected,
-            symptomId: symptom,
-            cycleStart: cycleStart,
-            day: day
-        )
+    private func select(day: Int) {
+        selectedDay = TrendsStyle.toggleDay(selectedDay, day: day)
     }
 
     private func selectionScope(_ chart: SymptomTrendChart) -> String {
@@ -623,20 +678,45 @@ struct TrendsView: View {
         return "\(ids)|\(cycles)|\(chart.maxCycleDay)"
     }
 
-    private func shownSelection(in chart: SymptomTrendChart) -> TrendsBarTarget? {
-        TrendsStyle.reconcile(
-            selected,
-            symptomIds: chart.charts.map(\.id),
-            cycleStarts: chart.cycles.map(\.start),
+    private func shownDay(in chart: SymptomTrendChart) -> Int? {
+        TrendsStyle.reconcileDay(
+            selectedDay,
+            chartCount: chart.charts.count,
             maxDay: chart.maxCycleDay
         )
+    }
+
+    private func rulerSpans(
+        chartCount: Int,
+        pieces: [String: TrendsRulerPiece]
+    ) -> [TrendsRulerSpan] {
+        let spans = pieces.compactMap { _, piece -> TrendsRulerSpan? in
+            guard let minY = piece.minY,
+                  let maxY = piece.maxY,
+                  let plotMaxY = piece.plotMaxY,
+                  let clips = piece.clips
+            else { return nil }
+            return TrendsRulerSpan(
+                minY: minY,
+                maxY: maxY,
+                plotMaxY: plotMaxY,
+                clips: clips
+            )
+        }
+        guard spans.count == chartCount else { return [] }
+        return spans
     }
 
     private func dayBadgeCopy(_ day: Int) -> String {
         app.t("trends.dayBadge", ["day": "\(day)"])
     }
 
-    private func stackRuler(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
+    private func stackRuler(
+        day: Int,
+        maxDay: Int,
+        labelWidth: CGFloat,
+        spans: [TrendsRulerSpan]
+    ) -> some View {
         GeometryReader { geo in
             let lane = TrendsStyle.plotLane(
                 containerWidth: geo.size.width,
@@ -650,9 +730,12 @@ struct TrendsView: View {
                 day: day,
                 maxDay: maxDay
             )
+            let segments = TrendsStyle.rulerSegments(spans)
             Path { path in
-                path.move(to: CGPoint(x: center, y: 0))
-                path.addLine(to: CGPoint(x: center, y: geo.size.height))
+                for segment in segments {
+                    path.move(to: CGPoint(x: center, y: segment.minY))
+                    path.addLine(to: CGPoint(x: center, y: segment.maxY))
+                }
             }
             .stroke(
                 PeriColor.ink.opacity(TrendsStyle.rulerOpacity),

@@ -2,10 +2,24 @@ import SwiftUI
 import PeriMediDomain
 import PeriDesign
 
-struct TrendsBarTarget: Equatable {
+struct TrendsDayLine: Equatable {
     var symptomId: String
     var cycleStart: String
     var day: Int
+    var strength: Int?
+    var marks: [SymptomChangeMark]
+}
+
+struct TrendsRulerSpan: Equatable {
+    var minY: CGFloat
+    var maxY: CGFloat
+    var plotMaxY: CGFloat
+    var clips: Bool
+}
+
+struct TrendsRulerSegment: Equatable {
+    var minY: CGFloat
+    var maxY: CGFloat
 }
 
 enum TrendsStyle {
@@ -34,31 +48,73 @@ enum TrendsStyle {
         return resting * unselectedDayFactor
     }
 
-    static func toggle(
-        _ current: TrendsBarTarget?,
-        symptomId: String,
-        cycleStart: String,
-        day: Int
-    ) -> TrendsBarTarget? {
-        let next = TrendsBarTarget(symptomId: symptomId, cycleStart: cycleStart, day: day)
-        if current == next { return nil }
-        return next
+    static func toggleDay(_ current: Int?, day: Int) -> Int? {
+        if current == day { return nil }
+        return day
     }
 
-    static func reconcile(
-        _ current: TrendsBarTarget?,
-        symptomIds: [String],
-        cycleStarts: [String],
-        maxDay: Int
-    ) -> TrendsBarTarget? {
-        guard let current else { return nil }
+    static func reconcileDay(_ current: Int?, chartCount: Int, maxDay: Int) -> Int? {
+        guard let current, chartCount > 0 else { return nil }
         let days = max(maxDay, 1)
-        guard symptomIds.contains(current.symptomId),
-              cycleStarts.contains(current.cycleStart),
-              current.day >= 1,
-              current.day <= days
-        else { return nil }
+        guard current >= 1, current <= days else { return nil }
         return current
+    }
+
+    static func dayLines(
+        day: Int,
+        symptom: SymptomDayChart,
+        cycles: [TrendCycle]
+    ) -> [TrendsDayLine] {
+        var lines: [TrendsDayLine] = []
+        for cycle in cycles.reversed() {
+            guard day >= 1, day <= cycle.dayCount else { continue }
+            let point = symptom.strips
+                .first { $0.cycleStart == cycle.start }?
+                .points
+                .first { $0.cycleDay == day }
+            let marks = symptom.marks.filter { $0.cycleStart == cycle.start && $0.cycleDay == day }
+            if point == nil && marks.isEmpty { continue }
+            lines.append(
+                TrendsDayLine(
+                    symptomId: symptom.id,
+                    cycleStart: cycle.start,
+                    day: day,
+                    strength: point?.severity,
+                    marks: marks
+                )
+            )
+        }
+        return lines
+    }
+
+    static func outlinesScore(day: Int, selectedDay: Int?, hasScore: Bool) -> Bool {
+        selectedDay == day && hasScore
+    }
+
+    static func outlinesChangeColumn(
+        day: Int,
+        selectedDay: Int?,
+        hasScore: Bool,
+        hasChange: Bool
+    ) -> Bool {
+        selectedDay == day && !hasScore && hasChange
+    }
+
+    static func rulerSegments(_ cards: [TrendsRulerSpan]) -> [TrendsRulerSegment] {
+        let ordered = cards.sorted { $0.minY < $1.minY }
+        var segments: [TrendsRulerSegment] = []
+        for (index, card) in ordered.enumerated() {
+            let end = card.clips ? min(max(card.plotMaxY, card.minY), card.maxY) : card.maxY
+            if end > card.minY {
+                segments.append(TrendsRulerSegment(minY: card.minY, maxY: end))
+            }
+            guard index + 1 < ordered.count else { continue }
+            let next = ordered[index + 1]
+            if next.minY > card.maxY {
+                segments.append(TrendsRulerSegment(minY: card.maxY, maxY: next.minY))
+            }
+        }
+        return segments
     }
 
     /// One plot for every card. `inset` is the card padding when the container is the

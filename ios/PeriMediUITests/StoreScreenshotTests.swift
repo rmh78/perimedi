@@ -75,7 +75,7 @@ final class StoreScreenshotTests: PeriMediUITestCase {
         StoreShot(file: "01-cycle.png", waitID: "cycle.effect") { robot in
             robot.tap("tab.cycle")
         },
-        StoreShot(file: "02-trends.png", waitID: "trends.detail") { robot in
+        StoreShot(file: "02-trends.png", waitID: "trends.detail.hot_flash") { robot in
             robot.tap("tab.trends")
             selectTrendDot(robot)
         },
