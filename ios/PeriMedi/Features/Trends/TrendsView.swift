@@ -9,6 +9,7 @@ struct TrendsView: View {
     @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     @State private var selected: TrendsBarTarget?
+    @State private var rulerBadgeWidth: CGFloat = 0
 
     private enum StripMetrics {
         static var height: CGFloat { PeriSpace.pad * 2 }
@@ -648,6 +649,12 @@ struct TrendsView: View {
                 day: day,
                 maxDay: maxDay
             )
+            let minX = TrendsStyle.clampedBadgeMinX(
+                centerX: center,
+                badgeWidth: rulerBadgeWidth,
+                plotMinX: lane.minX,
+                plotWidth: lane.width
+            )
             ZStack(alignment: .topLeading) {
                 Path { path in
                     path.move(to: CGPoint(x: center, y: 0))
@@ -659,11 +666,7 @@ struct TrendsView: View {
                 )
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                DayRulerBadge(
-                    centerX: center,
-                    plotMinX: lane.minX,
-                    plotWidth: lane.width
-                ) {
+                DayRulerBadge {
                     Text(badge)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(PeriColor.ink)
@@ -672,16 +675,27 @@ struct TrendsView: View {
                         .padding(.vertical, PeriSpace.hairline * 2)
                         .background(Capsule().fill(Color.white))
                         .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(badge)
-                        .accessibilityValue("day:\(day)")
-                        .accessibilityIdentifier(A11yID.trendsRuler)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(badge)
+                .accessibilityValue("day:\(day)")
+                .accessibilityIdentifier(A11yID.trendsRuler)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: RulerBadgeWidthKey.self, value: proxy.size.width)
+                    }
+                }
+                .onPreferenceChange(RulerBadgeWidthKey.self) { width in
+                    let next = width.rounded()
+                    if next > 0, rulerBadgeWidth != next {
+                        rulerBadgeWidth = next
+                    }
+                }
+                .offset(x: minX)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
-        .accessibilityElement(children: .contain)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -773,32 +787,29 @@ struct TrendsView: View {
         return days
     }
 
-    /// Places the badge on the line. The layout fills the stack so the badge
-    /// can sit on day 1 or day 28 without moving the cards. The accessibility
-    /// element is the badge, not this layout.
+    /// The capsule's own size. `trends.ruler` is this view. A full-height
+    /// container on the line, and an alignment guide on the badge, both kept
+    /// the next accessibility query from returning.
     private struct DayRulerBadge: Layout {
-        var centerX: CGFloat
-        var plotMinX: CGFloat
-        var plotWidth: CGFloat
-
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            proposal.replacingUnspecifiedDimensions()
+            subviews.first?.sizeThatFits(.unspecified) ?? .zero
         }
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
             guard let badge = subviews.first else { return }
             let size = badge.sizeThatFits(.unspecified)
-            let origin = TrendsStyle.clampedBadgeMinX(
-                centerX: bounds.minX + centerX,
-                badgeWidth: size.width,
-                plotMinX: bounds.minX + plotMinX,
-                plotWidth: plotWidth
-            )
             badge.place(
-                at: CGPoint(x: origin, y: bounds.minY),
+                at: bounds.origin,
                 anchor: .topLeading,
                 proposal: ProposedViewSize(width: size.width, height: size.height)
             )
+        }
+    }
+
+    private struct RulerBadgeWidthKey: PreferenceKey {
+        static var defaultValue: CGFloat = 0
+        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+            value = nextValue()
         }
     }
 
