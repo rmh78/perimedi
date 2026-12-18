@@ -220,7 +220,7 @@ struct ScreenCatalogWriter {
         try write("trends-tick-en")
         robot.waitFor(id: "trends.dot.hot_flash.2026-03-01.2")
         robot.tap("trends.dot.hot_flash.2026-03-01.2")
-        robot.waitFor(id: "trends.detail")
+        robot.waitFor(id: "trends.detail.hot_flash")
         try write("trends-tap-en")
         robot.scrollTo("trends.change")
         robot.tap("trends.change")

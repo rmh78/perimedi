@@ -172,6 +172,9 @@ final class AppRobot {
         if id.hasSuffix(".status") || id.hasPrefix("trends.group.") {
             return [.staticText]
         }
+        if id.hasPrefix("trends.detail.") || id.hasPrefix("trends.tickCopy.") {
+            return [.staticText, .other, .group]
+        }
         if id.hasPrefix("trends.series.") {
             return [.button, .staticText]
         }

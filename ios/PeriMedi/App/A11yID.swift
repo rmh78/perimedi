@@ -38,13 +38,17 @@ enum A11yID {
     static let trendsStatus = "trends.status"
     static let trendsEmpty = "trends.empty"
     static let trendsIntro = "trends.intro"
-    static let trendsDetail = "trends.detail"
+    static func trendsDetail(_ symptomId: String) -> String {
+        "trends.detail.\(symptomId)"
+    }
     static let trendsPlot = "trends.plot"
     static let trendsAxis = "trends.axis"
     static let trendsMarkKey = "trends.markKey"
     static let trendsCycles = "trends.cycles"
     static let trendsChange = "trends.change"
-    static let trendsTickCopy = "trends.tickCopy"
+    static func trendsTickCopy(_ symptomId: String) -> String {
+        "trends.tickCopy.\(symptomId)"
+    }
 
     static let sheetMed = "sheet.med"
     static let sheetPeriod = "sheet.period"

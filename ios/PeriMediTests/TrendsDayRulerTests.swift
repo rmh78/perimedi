@@ -1,63 +1,125 @@
 import XCTest
+import PeriMediDomain
 @testable import PeriMedi
 
 final class TrendsDayRulerTests: XCTestCase {
-    func testTappingTheSameBarClearsTheSelection() {
-        let first = TrendsStyle.toggle(nil, symptomId: "hot_flash", cycleStart: "2026-03-01", day: 2)
+    func testTappingTheSelectedDayClearsIt() {
+        XCTAssertEqual(TrendsStyle.toggleDay(nil, day: 7), 7)
+        XCTAssertNil(TrendsStyle.toggleDay(7, day: 7))
+    }
+
+    func testADifferentDayMovesTheSelection() {
+        XCTAssertEqual(TrendsStyle.toggleDay(2, day: 7), 7)
+        XCTAssertEqual(TrendsStyle.toggleDay(7, day: 2), 2)
+    }
+
+    func testAWiderCycleCountKeepsTheDay() {
+        XCTAssertEqual(TrendsStyle.reconcileDay(7, chartCount: 3, maxDay: 31), 7)
+    }
+
+    func testTheDayStaysWhenOtherChartsRemain() {
+        XCTAssertEqual(TrendsStyle.reconcileDay(7, chartCount: 2, maxDay: 28), 7)
+    }
+
+    func testNoChartsOrAShortAxisClearsTheDay() {
+        XCTAssertNil(TrendsStyle.reconcileDay(7, chartCount: 0, maxDay: 31))
+        XCTAssertNil(TrendsStyle.reconcileDay(7, chartCount: 1, maxDay: 6))
+        XCTAssertNil(TrendsStyle.reconcileDay(nil, chartCount: 2, maxDay: 28))
+    }
+
+    func testDayLinesListEveryMatchingCycleNewestFirst() {
+        let cycles = [
+            TrendCycle(start: "2026-01-04", end: "2026-01-31", dayCount: 28),
+            TrendCycle(start: "2026-02-01", end: "2026-02-28", dayCount: 28),
+            TrendCycle(start: "2026-03-01", end: "2026-03-15", dayCount: 15),
+        ]
+        let hotFlash = SymptomDayChart(
+            id: "hot_flash",
+            strips: [
+                SymptomCycleStrip(cycleStart: "2026-01-04", points: [
+                    SymptomCyclePoint(cycleDay: 7, date: "2026-01-10", severity: 1),
+                ]),
+                SymptomCycleStrip(cycleStart: "2026-02-01", points: []),
+                SymptomCycleStrip(cycleStart: "2026-03-01", points: [
+                    SymptomCyclePoint(cycleDay: 7, date: "2026-03-07", severity: 2),
+                ]),
+            ],
+            marks: [
+                SymptomChangeMark(
+                    id: "chg",
+                    cycleStart: "2026-02-01",
+                    cycleDay: 10,
+                    effectiveDate: "2026-02-10",
+                    nameSnapshot: "Estrogel",
+                    newValue: "2 pumps",
+                    field: .dose
+                ),
+            ]
+        )
+        let sleep = SymptomDayChart(
+            id: "sleep",
+            strips: [
+                SymptomCycleStrip(cycleStart: "2026-01-04", points: []),
+                SymptomCycleStrip(cycleStart: "2026-02-01", points: [
+                    SymptomCyclePoint(cycleDay: 7, date: "2026-02-07", severity: 3),
+                ]),
+                SymptomCycleStrip(cycleStart: "2026-03-01", points: [
+                    SymptomCyclePoint(cycleDay: 7, date: "2026-03-07", severity: 4),
+                ]),
+            ],
+            marks: hotFlash.marks
+        )
+        let mood = SymptomDayChart(
+            id: "mood",
+            strips: cycles.map { SymptomCycleStrip(cycleStart: $0.start, points: []) },
+            marks: []
+        )
+
+        let hotDay7 = TrendsStyle.dayLines(day: 7, symptom: hotFlash, cycles: cycles)
+        XCTAssertEqual(hotDay7.map(\.cycleStart), ["2026-03-01", "2026-01-04"])
+        XCTAssertEqual(hotDay7.map(\.strength), [2, 1])
+        XCTAssertTrue(hotDay7.allSatisfy { $0.marks.isEmpty })
+
+        let sleepDay7 = TrendsStyle.dayLines(day: 7, symptom: sleep, cycles: cycles)
+        XCTAssertEqual(sleepDay7.map(\.cycleStart), ["2026-03-01", "2026-02-01"])
+        XCTAssertEqual(sleepDay7.map(\.strength), [4, 3])
+
+        XCTAssertTrue(TrendsStyle.dayLines(day: 7, symptom: mood, cycles: cycles).isEmpty)
+
+        let hotDay10 = TrendsStyle.dayLines(day: 10, symptom: hotFlash, cycles: cycles)
+        XCTAssertEqual(hotDay10.map(\.cycleStart), ["2026-02-01"])
+        XCTAssertNil(hotDay10.first?.strength)
+        XCTAssertEqual(hotDay10.first?.marks.map(\.id), ["chg"])
+    }
+
+    func testOutlinesFollowScoresAndChangeColumnsOnTheSelectedDay() {
+        XCTAssertTrue(TrendsStyle.outlinesScore(day: 7, selectedDay: 7, hasScore: true))
+        XCTAssertFalse(TrendsStyle.outlinesScore(day: 3, selectedDay: 7, hasScore: true))
+        XCTAssertFalse(TrendsStyle.outlinesScore(day: 7, selectedDay: 7, hasScore: false))
+        XCTAssertFalse(TrendsStyle.outlinesScore(day: 7, selectedDay: nil, hasScore: true))
+        XCTAssertTrue(
+            TrendsStyle.outlinesChangeColumn(day: 10, selectedDay: 10, hasScore: false, hasChange: true)
+        )
+        XCTAssertFalse(
+            TrendsStyle.outlinesChangeColumn(day: 10, selectedDay: 10, hasScore: true, hasChange: true)
+        )
+        XCTAssertFalse(
+            TrendsStyle.outlinesChangeColumn(day: 4, selectedDay: 10, hasScore: false, hasChange: false)
+        )
+    }
+
+    func testTheRulerStopsAboveAReadoutAndStillCrossesTheGap() {
+        let segments = TrendsStyle.rulerSegments([
+            TrendsRulerSpan(minY: 220, maxY: 400, plotMaxY: 360, clips: false),
+            TrendsRulerSpan(minY: 0, maxY: 200, plotMaxY: 150, clips: true),
+        ])
         XCTAssertEqual(
-            first,
-            TrendsBarTarget(symptomId: "hot_flash", cycleStart: "2026-03-01", day: 2)
-        )
-        XCTAssertNil(
-            TrendsStyle.toggle(first, symptomId: "hot_flash", cycleStart: "2026-03-01", day: 2)
-        )
-    }
-
-    func testADifferentBarMovesTheSelection() {
-        let current = TrendsBarTarget(symptomId: "hot_flash", cycleStart: "2026-03-01", day: 2)
-        let next = TrendsStyle.toggle(current, symptomId: "sleep", cycleStart: "2026-03-01", day: 7)
-        XCTAssertEqual(
-            next,
-            TrendsBarTarget(symptomId: "sleep", cycleStart: "2026-03-01", day: 7)
-        )
-    }
-
-    func testAWiderCycleCountKeepsAVisibleSelection() {
-        let selected = TrendsBarTarget(symptomId: "sleep", cycleStart: "2026-03-01", day: 7)
-        let kept = TrendsStyle.reconcile(
-            selected,
-            symptomIds: ["hot_flash", "mood", "sleep"],
-            cycleStarts: ["2025-04-27", "2026-02-01", "2026-03-01"],
-            maxDay: 31
-        )
-        XCTAssertEqual(kept, selected)
-    }
-
-    func testHidingTheSymptomOrCycleClearsTheSelection() {
-        let selected = TrendsBarTarget(symptomId: "sleep", cycleStart: "2026-01-04", day: 7)
-        XCTAssertNil(
-            TrendsStyle.reconcile(
-                selected,
-                symptomIds: ["hot_flash", "mood"],
-                cycleStarts: ["2026-01-04", "2026-03-01"],
-                maxDay: 31
-            )
-        )
-        XCTAssertNil(
-            TrendsStyle.reconcile(
-                selected,
-                symptomIds: ["hot_flash", "mood", "sleep"],
-                cycleStarts: ["2026-02-01", "2026-03-01"],
-                maxDay: 31
-            )
-        )
-        XCTAssertNil(
-            TrendsStyle.reconcile(
-                selected,
-                symptomIds: ["sleep"],
-                cycleStarts: ["2026-01-04"],
-                maxDay: 6
-            )
+            segments,
+            [
+                TrendsRulerSegment(minY: 0, maxY: 150),
+                TrendsRulerSegment(minY: 200, maxY: 220),
+                TrendsRulerSegment(minY: 220, maxY: 400),
+            ]
         )
     }
 
