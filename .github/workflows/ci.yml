@@ -179,7 +179,24 @@ jobs:
           UI_BUILD_CACHE_HIT: ${{ steps.ui-build-cache.outputs.cache-hit }}
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
           PERIMEDI_UI_SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
-        run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
+        run: |
+          set +e
+          set -m
+          .grok/skills/verify-perimedi/scripts/control-perimedi verify &
+          verify_pid=$!
+          (
+            sleep 2280
+            echo "stopping verify before the 45-minute job limit so the result bundle can be uploaded $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            kill -TERM -- "-$verify_pid" 2>/dev/null || kill -TERM "$verify_pid" 2>/dev/null || true
+            sleep 20
+            kill -KILL -- "-$verify_pid" 2>/dev/null || kill -KILL "$verify_pid" 2>/dev/null || true
+          ) &
+          watch_pid=$!
+          wait "$verify_pid"
+          status=$?
+          kill "$watch_pid" 2>/dev/null || true
+          wait "$watch_pid" 2>/dev/null || true
+          exit "$status"
       - name: Export UI screenshots
         if: always()
         run: |
@@ -335,7 +352,24 @@ jobs:
           UI_BUILD_CACHE_HIT: ${{ steps.ui-build-cache.outputs.cache-hit }}
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
           PERIMEDI_UI_SUITE: full
-        run: .grok/skills/verify-perimedi/scripts/control-perimedi verify
+        run: |
+          set +e
+          set -m
+          .grok/skills/verify-perimedi/scripts/control-perimedi verify &
+          verify_pid=$!
+          (
+            sleep 2280
+            echo "stopping verify before the 45-minute job limit so the result bundle can be uploaded $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            kill -TERM -- "-$verify_pid" 2>/dev/null || kill -TERM "$verify_pid" 2>/dev/null || true
+            sleep 20
+            kill -KILL -- "-$verify_pid" 2>/dev/null || kill -KILL "$verify_pid" 2>/dev/null || true
+          ) &
+          watch_pid=$!
+          wait "$verify_pid"
+          status=$?
+          kill "$watch_pid" 2>/dev/null || true
+          wait "$watch_pid" 2>/dev/null || true
+          exit "$status"
       - name: Upload xcresult on failure
         if: failure()
         uses: actions/upload-artifact@v4

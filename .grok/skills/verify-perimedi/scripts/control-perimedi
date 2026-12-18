@@ -537,6 +537,8 @@ xcode_test() {
       -skipPackagePluginValidation
       -skipPackageSignatureValidation
       -destination-timeout 30
+      -test-timeouts-enabled YES
+      -maximum-test-execution-time-allowance 600
     )
   else
     local team="${PERIMEDI_DEVELOPMENT_TEAM:-7H4A6PWSPS}"
