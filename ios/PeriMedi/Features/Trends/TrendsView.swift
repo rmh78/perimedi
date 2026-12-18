@@ -441,7 +441,7 @@ struct TrendsView: View {
             } else {
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { selectedDay = nil }
+                    .onTapGesture { self.selectedDay = nil }
                     .accessibilityHidden(true)
             }
         }
