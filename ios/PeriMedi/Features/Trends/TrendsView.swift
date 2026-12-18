@@ -9,7 +9,6 @@ struct TrendsView: View {
     @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     @State private var selected: TrendsBarTarget?
-    @State private var rulerBadgeWidth: CGFloat = 0
 
     private enum StripMetrics {
         static var height: CGFloat { PeriSpace.pad * 2 }
@@ -112,6 +111,11 @@ struct TrendsView: View {
             .frame(minHeight: PeriSpace.row, alignment: .topLeading)
             .accessibilityIdentifier(A11yID.trendsPlot)
             .accessibilityElement(children: .contain)
+            .overlay {
+                if let shown {
+                    rulerBadge(day: shown.day, maxDay: chart.maxCycleDay, labelWidth: labelW)
+                }
+            }
         }
     }
 
@@ -635,7 +639,42 @@ struct TrendsView: View {
     }
 
     private func stackRuler(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
+        GeometryReader { geo in
+            let lane = TrendsStyle.plotLane(
+                containerWidth: geo.size.width,
+                labelWidth: labelWidth,
+                inset: PeriSpace.row,
+                gap: StripMetrics.labelGap
+            )
+            let center = TrendsStyle.dayCenterX(
+                plotMinX: lane.minX,
+                plotWidth: lane.width,
+                day: day,
+                maxDay: maxDay
+            )
+            Path { path in
+                path.move(to: CGPoint(x: center, y: 0))
+                path.addLine(to: CGPoint(x: center, y: geo.size.height))
+            }
+            .stroke(
+                PeriColor.ink.opacity(TrendsStyle.rulerOpacity),
+                style: StrokeStyle(lineWidth: TrendsStyle.rulerStroke, dash: TrendsStyle.rulerDash)
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The Day / Tag capsule sits outside the plot's accessibility container.
+    /// A full-height container on the line, and a width preference that writes
+    /// state while the ruler is up, both kept the next query from returning.
+    /// The capsule uses a fixed box so it stays one short element.
+    private func rulerBadge(day: Int, maxDay: Int, labelWidth: CGFloat) -> some View {
         let badge = dayBadgeCopy(day)
+        let badgeWidth = PeriSpace.minControl * 2 + PeriSpace.pad
         return GeometryReader { geo in
             let lane = TrendsStyle.plotLane(
                 containerWidth: geo.size.width,
@@ -651,49 +690,24 @@ struct TrendsView: View {
             )
             let minX = TrendsStyle.clampedBadgeMinX(
                 centerX: center,
-                badgeWidth: rulerBadgeWidth,
+                badgeWidth: badgeWidth,
                 plotMinX: lane.minX,
                 plotWidth: lane.width
             )
-            ZStack(alignment: .topLeading) {
-                Path { path in
-                    path.move(to: CGPoint(x: center, y: 0))
-                    path.addLine(to: CGPoint(x: center, y: geo.size.height))
-                }
-                .stroke(
-                    PeriColor.ink.opacity(TrendsStyle.rulerOpacity),
-                    style: StrokeStyle(lineWidth: TrendsStyle.rulerStroke, dash: TrendsStyle.rulerDash)
-                )
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                DayRulerBadge {
-                    Text(badge)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(PeriColor.ink)
-                        .lineLimit(1)
-                        .padding(.horizontal, PeriSpace.row)
-                        .padding(.vertical, PeriSpace.hairline * 2)
-                        .background(Capsule().fill(Color.white))
-                        .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-                }
+            Text(badge)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(PeriColor.ink)
+                .lineLimit(1)
+                .padding(.horizontal, PeriSpace.row)
+                .padding(.vertical, PeriSpace.hairline * 2)
+                .background(Capsule().fill(Color.white))
+                .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
+                .frame(width: badgeWidth, height: PeriSpace.minControl, alignment: .center)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(badge)
                 .accessibilityValue("day:\(day)")
                 .accessibilityIdentifier(A11yID.trendsRuler)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: RulerBadgeWidthKey.self, value: proxy.size.width)
-                    }
-                }
-                .onPreferenceChange(RulerBadgeWidthKey.self) { width in
-                    let next = width.rounded()
-                    if next > 0, rulerBadgeWidth != next {
-                        rulerBadgeWidth = next
-                    }
-                }
                 .offset(x: minX)
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
     }
@@ -785,32 +799,6 @@ struct TrendsView: View {
         }
         days.append(maxDay)
         return days
-    }
-
-    /// The capsule's own size. `trends.ruler` is this view. A full-height
-    /// container on the line, and an alignment guide on the badge, both kept
-    /// the next accessibility query from returning.
-    private struct DayRulerBadge: Layout {
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            subviews.first?.sizeThatFits(.unspecified) ?? .zero
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            guard let badge = subviews.first else { return }
-            let size = badge.sizeThatFits(.unspecified)
-            badge.place(
-                at: bounds.origin,
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: size.width, height: size.height)
-            )
-        }
-    }
-
-    private struct RulerBadgeWidthKey: PreferenceKey {
-        static var defaultValue: CGFloat = 0
-        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-            value = nextValue()
-        }
     }
 
     /// Daily columns sit inside the page scroll view. A plain button that small
