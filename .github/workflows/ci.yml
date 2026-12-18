@@ -185,10 +185,10 @@ jobs:
           .grok/skills/verify-perimedi/scripts/control-perimedi verify &
           verify_pid=$!
           (
-            sleep 2280
-            echo "stopping verify before the 45-minute job limit so the result bundle can be uploaded $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            sleep 1920
+            echo "stopping verify before the 45-minute job limit so this job can finish and keep its log $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             kill -TERM -- "-$verify_pid" 2>/dev/null || kill -TERM "$verify_pid" 2>/dev/null || true
-            sleep 20
+            sleep 30
             kill -KILL -- "-$verify_pid" 2>/dev/null || kill -KILL "$verify_pid" 2>/dev/null || true
           ) &
           watch_pid=$!
@@ -196,6 +196,12 @@ jobs:
           status=$?
           kill "$watch_pid" 2>/dev/null || true
           wait "$watch_pid" 2>/dev/null || true
+          src="ios/DerivedData/PeriMedi.xcresult"
+          if [[ -d "$src" ]]; then
+            xcrun xcresulttool get test-results tests --path "$src" || echo "xcresult present but unreadable"
+          else
+            echo "no xcresult at $src"
+          fi
           exit "$status"
       - name: Export UI screenshots
         if: always()
@@ -358,10 +364,10 @@ jobs:
           .grok/skills/verify-perimedi/scripts/control-perimedi verify &
           verify_pid=$!
           (
-            sleep 2280
-            echo "stopping verify before the 45-minute job limit so the result bundle can be uploaded $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            sleep 1920
+            echo "stopping verify before the 45-minute job limit so this job can finish and keep its log $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             kill -TERM -- "-$verify_pid" 2>/dev/null || kill -TERM "$verify_pid" 2>/dev/null || true
-            sleep 20
+            sleep 30
             kill -KILL -- "-$verify_pid" 2>/dev/null || kill -KILL "$verify_pid" 2>/dev/null || true
           ) &
           watch_pid=$!
@@ -369,6 +375,12 @@ jobs:
           status=$?
           kill "$watch_pid" 2>/dev/null || true
           wait "$watch_pid" 2>/dev/null || true
+          src="ios/DerivedData/PeriMedi.xcresult"
+          if [[ -d "$src" ]]; then
+            xcrun xcresulttool get test-results tests --path "$src" || echo "xcresult present but unreadable"
+          else
+            echo "no xcresult at $src"
+          fi
           exit "$status"
       - name: Upload xcresult on failure
         if: failure()

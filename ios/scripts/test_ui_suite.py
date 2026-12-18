@@ -80,7 +80,7 @@ class UiSuiteTests(unittest.TestCase):
         self.assertIn("-onlyUsePackageVersionsFromResolvedFile", script)
         self.assertIn("-test-timeouts-enabled YES", script)
         self.assertIn("-maximum-test-execution-time-allowance 600", script)
-        self.assertEqual(text.count("sleep 2280"), 2)
+        self.assertEqual(text.count("sleep 1920"), 2)
         self.assertEqual(text.count("timeout-minutes: 45"), 2)
         self.assertNotIn("perimedi-plugin-warm", script)
         self.assertIn("DTServiceHub", script)
