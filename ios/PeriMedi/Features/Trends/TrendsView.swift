@@ -659,7 +659,11 @@ struct TrendsView: View {
                 )
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                DayRulerBadge {
+                DayRulerBadge(
+                    centerX: center,
+                    plotMinX: lane.minX,
+                    plotWidth: lane.width
+                ) {
                     Text(badge)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(PeriColor.ink)
@@ -668,24 +672,16 @@ struct TrendsView: View {
                         .padding(.vertical, PeriSpace.hairline * 2)
                         .background(Capsule().fill(Color.white))
                         .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(badge)
-                .accessibilityValue("day:\(day)")
-                .accessibilityIdentifier(A11yID.trendsRuler)
-                .alignmentGuide(.leading) { dimensions in
-                    let minX = TrendsStyle.clampedBadgeMinX(
-                        centerX: center,
-                        badgeWidth: dimensions.width,
-                        plotMinX: lane.minX,
-                        plotWidth: lane.width
-                    )
-                    return -minX
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(badge)
+                        .accessibilityValue("day:\(day)")
+                        .accessibilityIdentifier(A11yID.trendsRuler)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -777,18 +773,29 @@ struct TrendsView: View {
         return days
     }
 
-    /// The badge's own size. The line is drawn beside it. A full-size layout
-    /// here published Day 7 on `trends.plot` and dropped `trends.ruler`.
+    /// Places the badge on the line. The layout fills the stack so the badge
+    /// can sit on day 1 or day 28 without moving the cards. The accessibility
+    /// element is the badge, not this layout.
     private struct DayRulerBadge: Layout {
+        var centerX: CGFloat
+        var plotMinX: CGFloat
+        var plotWidth: CGFloat
+
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            subviews.first?.sizeThatFits(.unspecified) ?? .zero
+            proposal.replacingUnspecifiedDimensions()
         }
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
             guard let badge = subviews.first else { return }
             let size = badge.sizeThatFits(.unspecified)
+            let origin = TrendsStyle.clampedBadgeMinX(
+                centerX: bounds.minX + centerX,
+                badgeWidth: size.width,
+                plotMinX: bounds.minX + plotMinX,
+                plotWidth: plotWidth
+            )
             badge.place(
-                at: bounds.origin,
+                at: CGPoint(x: origin, y: bounds.minY),
                 anchor: .topLeading,
                 proposal: ProposedViewSize(width: size.width, height: size.height)
             )
