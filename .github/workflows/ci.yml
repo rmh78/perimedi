@@ -129,7 +129,7 @@ jobs:
       actions: write
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
-      SIM_OS: "27.0"
+      SIM_OS: "27.2"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -175,6 +175,7 @@ jobs:
       - name: Boot the simulator
         run: .grok/skills/verify-perimedi/scripts/control-perimedi boot
       - name: UI tests
+        timeout-minutes: 36
         env:
           UI_BUILD_CACHE_HIT: ${{ steps.ui-build-cache.outputs.cache-hit }}
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
@@ -285,7 +286,7 @@ jobs:
       actions: write
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
-      SIM_OS: "27.0"
+      SIM_OS: "27.2"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -331,6 +332,7 @@ jobs:
       - name: Boot the simulator
         run: .grok/skills/verify-perimedi/scripts/control-perimedi boot
       - name: UI tests
+        timeout-minutes: 36
         env:
           UI_BUILD_CACHE_HIT: ${{ steps.ui-build-cache.outputs.cache-hit }}
           TEST_RUNNER_PERIMEDI_SAMPLE_TAKEN: "1"
