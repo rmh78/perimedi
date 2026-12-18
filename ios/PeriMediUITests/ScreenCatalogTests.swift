@@ -216,7 +216,7 @@ struct ScreenCatalogWriter {
         robot.launchCatalog(.trendsChart)
         robot.waitFor(id: "trends.tick.hot_flash.chg-dose")
         robot.tap("trends.tick.hot_flash.chg-dose")
-        robot.waitFor(id: "trends.tickCopy")
+        robot.waitFor(id: "trends.tickCopy.hot_flash")
         try write("trends-tick-en")
         robot.waitFor(id: "trends.dot.hot_flash.2026-03-01.2")
         robot.tap("trends.dot.hot_flash.2026-03-01.2")
