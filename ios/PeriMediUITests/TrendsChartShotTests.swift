@@ -110,19 +110,46 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     }
 
     /// Last step on this launch. The next tap is a new launch, so the ruler is not up.
+    ///
+    /// Day 7 of the 4 Jan hot-flush row is the third strip of the first card, on screen
+    /// at 3 cycles and at 12. `element.coordinate.tap()` (what `robot.tap` calls) scrolls
+    /// until that element is hittable. The sleep bar on the third card is below the fold
+    /// once 12 cycles are mounted, and that scroll does not return before the job limit.
     private func showDay7(label: String, checkDetail: Bool) {
-        robot.tap("trends.dot.sleep.2026-03-01.7")
+        tapOnScreen("trends.dot.hot_flash.2026-01-04.7")
         robot.waitFor(id: "trends.detail")
         if checkDetail {
-            XCTAssertTrue(robot.value(of: "trends.detail").contains("id:sleep"))
-            XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("id:hot_flash"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-01-04"))
             XCTAssertTrue(robot.value(of: "trends.detail").contains("day:7"))
-            XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:4"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:1"))
             XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
         }
         let ruler = robot.element("trends.ruler")
         XCTAssertEqual(ruler.label, label)
         XCTAssertEqual(ruler.value as? String, "day:7")
+    }
+
+    /// Tap a point that is already inside the window. A miss fails this assertion.
+    /// It does not ask XCTest to scroll the element into place.
+    private func tapOnScreen(_ id: String) {
+        let bar = robot.element(id)
+        XCTAssertTrue(bar.exists, id)
+        let frame = bar.frame
+        let bounds = robot.app.frame
+        XCTAssertGreaterThan(bounds.width, 1)
+        XCTAssertGreaterThan(bounds.height, 1)
+        let onScreen = frame.width > 1
+            && frame.height > 1
+            && frame.midX >= bounds.minX
+            && frame.midX <= bounds.maxX
+            && frame.midY >= bounds.minY
+            && frame.midY <= bounds.maxY
+        XCTAssertTrue(onScreen, "\(id) is off screen \(frame) in \(bounds)")
+        robot.app.coordinate(withNormalizedOffset: CGVector(
+            dx: frame.midX / bounds.width,
+            dy: frame.midY / bounds.height
+        )).tap()
     }
 
     private func launch(flag: String, clear: Bool) {
