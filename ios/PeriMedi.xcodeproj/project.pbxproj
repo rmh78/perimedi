@@ -93,6 +93,7 @@
 		A182E0A10000000000000002 /* MoreRowTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A182E0A10000000000000001 /* MoreRowTextTests.swift */; };
 		S70REBEH0000000000000002 /* StoreBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = S70REBEH0000000000000001 /* StoreBehaviorTests.swift */; };
 		S7A1E0DA7000000000000002 /* StaleSelectedDayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = S7A1E0DA7000000000000001 /* StaleSelectedDayTests.swift */; };
+		R7L3R0DAY0000000000002 /* TrendsDayRulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = R7L3R0DAY0000000000001 /* TrendsDayRulerTests.swift */; };
 		A11C0DE0000000000000000E /* PeriMediDomain in Frameworks */ = {isa = PBXBuildFile; productRef = A11C0DE0000000000000000F /* PeriMediDomain */; };
 		A11C0DE0000000000000011 /* PeriDesign in Frameworks */ = {isa = PBXBuildFile; productRef = A11C0DE0000000000000010 /* PeriDesign */; };
 /* End PBXBuildFile section */
@@ -181,6 +182,7 @@
 		A182E0A10000000000000001 /* MoreRowTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreRowTextTests.swift; sourceTree = "<group>"; };
 		S70REBEH0000000000000001 /* StoreBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBehaviorTests.swift; sourceTree = "<group>"; };
 		S7A1E0DA7000000000000001 /* StaleSelectedDayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaleSelectedDayTests.swift; sourceTree = "<group>"; };
+		R7L3R0DAY0000000000001 /* TrendsDayRulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsDayRulerTests.swift; sourceTree = "<group>"; };
 		A11C0DE00000000000000003 /* PeriMediTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeriMediTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -380,6 +382,7 @@
 				A182E0A10000000000000001 /* MoreRowTextTests.swift */,
 				S70REBEH0000000000000001 /* StoreBehaviorTests.swift */,
 				S7A1E0DA7000000000000001 /* StaleSelectedDayTests.swift */,
+				R7L3R0DAY0000000000001 /* TrendsDayRulerTests.swift */,
 			);
 			path = PeriMediTests;
 			sourceTree = "<group>";
@@ -655,6 +658,7 @@
 				A182E0A10000000000000002 /* MoreRowTextTests.swift in Sources */,
 				S70REBEH0000000000000002 /* StoreBehaviorTests.swift in Sources */,
 				S7A1E0DA7000000000000002 /* StaleSelectedDayTests.swift in Sources */,
+				R7L3R0DAY0000000000002 /* TrendsDayRulerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

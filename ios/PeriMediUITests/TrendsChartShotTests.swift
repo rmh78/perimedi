@@ -1,6 +1,7 @@
 import XCTest
 
 /// Cycle-day Trends charts for the pull request artifact. Normal text size.
+/// Selects cycle day 7 on the top strip so the screenshots show the day ruler.
 final class TrendsChartShotTests: PeriMediUITestCase {
     override func setUp() {
         super.setUp()
@@ -23,13 +24,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
         XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
-        robot.tap("trends.dot.hot_flash.2026-03-01.2")
-        robot.waitFor(id: "trends.detail")
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("id:hot_flash"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("day:2"))
-        XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:2"))
-        XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
+        showDay7(label: "Day 7", checkDetail: true)
         keep("trends-charts-en")
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
@@ -38,15 +33,6 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
         keep("trends-charts-12-en")
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
-        robot.tap("trends.tick.hot_flash.chg-dose")
-        robot.waitFor(id: "trends.tickCopy")
-        let tick = robot.value(of: "trends.tickCopy")
-        XCTAssertTrue(tick.contains("Estrogel"), tick)
-        XCTAssertTrue(tick.contains("2 pumps"), tick)
-        robot.waitFor(id: "trends.detail")
-        let gap = robot.value(of: "trends.detail")
-        XCTAssertTrue(gap.contains("day:10"), gap)
-        XCTAssertFalse(gap.contains("strength"), gap)
 
         chooseCycles(4, label: "4 cycles")
         XCTAssertEqual(shownCycleCount(), "4")
@@ -61,6 +47,15 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         launch(flag: "-en", clear: false)
         XCTAssertEqual(shownCycleCount(), "4")
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
+        robot.tap("trends.tick.hot_flash.chg-dose")
+        robot.waitFor(id: "trends.tickCopy")
+        let tick = robot.value(of: "trends.tickCopy")
+        XCTAssertTrue(tick.contains("Estrogel"), tick)
+        XCTAssertTrue(tick.contains("2 pumps"), tick)
+        robot.waitFor(id: "trends.detail")
+        let gap = robot.value(of: "trends.detail")
+        XCTAssertTrue(gap.contains("day:10"), gap)
+        XCTAssertFalse(gap.contains("strength"), gap)
     }
 
     private func chooseCycles(_ count: Int, label: String) {
@@ -96,8 +91,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertFalse(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
-        robot.tap("trends.dot.hot_flash.2026-03-01.2")
-        robot.waitFor(id: "trends.detail")
+        showDay7(label: "Tag 7", checkDetail: false)
         let readout = robot.element("trends.detail").label
         XCTAssertTrue(readout.contains("Tag"), readout)
         XCTAssertTrue(readout.contains("Stärke"), readout)
@@ -107,6 +101,22 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         keep("trends-charts-12-de")
+    }
+
+    /// Day 7 of the newest hot-flush row is on the top strip.
+    private func showDay7(label: String, checkDetail: Bool) {
+        robot.tap("trends.dot.hot_flash.2026-03-01.7")
+        robot.waitFor(id: "trends.detail")
+        if checkDetail {
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("id:hot_flash"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("start:2026-03-01"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("day:7"))
+            XCTAssertTrue(robot.value(of: "trends.detail").contains("strength:2"))
+            XCTAssertTrue(robot.element("trends.detail").label.contains("strength"))
+        }
+        let ruler = robot.element("trends.ruler")
+        XCTAssertEqual(ruler.label, label)
+        XCTAssertEqual(ruler.value as? String, "day:7")
     }
 
     private func launch(flag: String, clear: Bool) {

@@ -148,6 +148,7 @@ enum A11yID {
     static func trendsTick(_ symptomId: String, _ changeId: String) -> String {
         "trends.tick.\(symptomId).\(changeId)"
     }
+    static let trendsRuler = "trends.ruler"
     static let widgetTakeTrace = "widget.take.trace"
     static let confirmDelete = "confirm.delete"
     static let confirmCancel = "confirm.cancel"
