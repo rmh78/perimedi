@@ -180,15 +180,39 @@ A selected name SHALL use the same filled pill as the active language. An unsele
 - **THEN** a selected name uses the filled language pill, an unselected name uses the outlined language pill, and the sheet does not paint a series color or a status dot
 
 ### Requirement: Tap a scored day
-Activating a scored day column SHALL use the full height of that strip as the hit target and SHALL select that cycle day on every visible symptom card. Every displayed cycle strip that has a logged score on that day SHALL show the selected bar outline. Each symptom card that has at least one logged score or dose or schedule change on that day SHALL list every matching cycle under that card’s day ticks, newest cycle first. Each listed cycle SHALL name the symptom, the period start, and the cycle day, and SHALL name the strength when that cycle has a score. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”. A card with no score and no dose or schedule change on that day SHALL show the dashed ruler, no selected outline, and no readout under its ticks.
+Activating a scored day column SHALL use the full height of that strip as the hit target and SHALL select that cycle day on every visible symptom card.
 
-#### Scenario: One day selects every matching cycle on every card
-- **WHEN** hot flushes are scored on day 7 of two displayed cycles, sleep is scored on day 7 of two displayed cycles, low mood has no score and no dose or schedule change on day 7, and the user activates day 7 on one hot-flush strip
-- **THEN** every one of those hot-flush and sleep strips shows the selected bar outline, hot flushes and sleep each list both matching cycles newest first under their own day ticks, and low mood shows the ruler with no outline and no readout
+#### Scenario: A tap selects that day on every card
+- **WHEN** the user activates a scored day column on one symptom card
+- **THEN** that cycle day is selected on every visible symptom card
+
+### Requirement: Scored strips on the selected day are outlined
+Every displayed cycle strip that has a logged score on the selected cycle day SHALL show the selected bar outline.
+
+#### Scenario: Matching strips are outlined
+- **WHEN** hot flushes and sleep are each scored on day 7 of two displayed cycles and the user activates day 7
+- **THEN** every one of those hot-flush and sleep strips shows the selected bar outline
+
+### Requirement: Each card lists its matching cycles
+Each symptom card that has at least one logged score or dose or schedule change on the selected day SHALL list every matching cycle under that card’s day ticks, newest cycle first.
+
+#### Scenario: One day lists every matching cycle
+- **WHEN** hot flushes are scored on day 7 of two displayed cycles, sleep is scored on day 7 of two displayed cycles, and the user activates day 7
+- **THEN** hot flushes and sleep each list both matching cycles newest first under their own day ticks
+
+### Requirement: A listed cycle names the score
+Each listed cycle SHALL name the symptom, the period start, and the cycle day, and SHALL name the strength when that cycle has a score. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”.
 
 #### Scenario: A listed cycle names the score
 - **WHEN** the user activates a day column that has a score
-- **THEN** that cycle’s line under its card names the symptom, the period start, the cycle day, and the strength
+- **THEN** that cycle’s line under its card names the symptom, the period start, the cycle day, and the strength, and German copy uses Symptom and does not use Beschwerde
+
+### Requirement: A quiet card has no readout
+A card with no score and no dose or schedule change on the selected day SHALL show the dashed ruler, no selected outline, and no readout under its ticks.
+
+#### Scenario: Low mood has no readout on day 7
+- **WHEN** low mood has no score and no dose or schedule change on day 7 and the user activates day 7
+- **THEN** low mood shows the ruler with no outline and no readout
 
 ### Requirement: Tap empty plot clears the selection
 Activating empty plot area SHALL clear the selected day, every bar outline, every card readout, and the day ruler.
