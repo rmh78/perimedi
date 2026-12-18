@@ -153,7 +153,7 @@ final class AppRobot {
         case "trends.detail", "trends.markKey", "trends.ruler":
             return [.other, .staticText, .group]
         case "cycle.chip.period", "cycle.pager.label", "trends.status", "trends.empty",
-             "trends.axis", "trends.tickCopy", "visit.range":
+             "trends.axis", "visit.range":
             return [.staticText]
         case "sheet.med", "sheet.period", "sheet.symptom", "sheet.trends",
              "cycle.empty.meds", "cycle.effect", "visit.pdf.preview":
