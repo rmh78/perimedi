@@ -681,7 +681,6 @@ struct TrendsView: View {
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
-        .accessibilityElement(children: .contain)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -773,9 +772,10 @@ struct TrendsView: View {
         return days
     }
 
-    /// Places the day badge at its own size. An alignment guide on the badge
-    /// kept changing the stack width, so the ruler never went idle and the next
-    /// accessibility query did not return.
+    /// Places the day badge at its own size on the line. The ruler view stays
+    /// out of the accessibility tree. A full-height container there covers the
+    /// bars, and the next tap scrolls until the bar is hittable. That scroll
+    /// does not return.
     private struct DayRulerBadge: Layout {
         var centerX: CGFloat
         var plotMinX: CGFloat

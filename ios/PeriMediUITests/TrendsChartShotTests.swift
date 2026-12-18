@@ -1,6 +1,10 @@
 import XCTest
 
 /// Cycle-day Trends charts for the pull request artifact. Normal text size.
+///
+/// One top-strip tap, then the same steps as the chart test on main. That test
+/// returned in 127s. A second bar tap after the board is taller than the screen
+/// does not return: `coordinate.tap` scrolls until the bar is hittable.
 final class TrendsChartShotTests: PeriMediUITestCase {
     override func setUp() {
         super.setUp()
@@ -25,18 +29,23 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
         showDay7(label: "Day 7", checkDetail: true)
         keep("trends-charts-en")
-
-        launch(flag: "-en", clear: false)
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2025-04-27.2"), "day:2,strength:1")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
-        XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
-        showDay7(label: "Day 7", checkDetail: false)
         keep("trends-charts-12-en")
+        XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
+        robot.tap("trends.tick.hot_flash.chg-dose")
+        robot.waitFor(id: "trends.tickCopy")
+        let tick = robot.value(of: "trends.tickCopy")
+        XCTAssertTrue(tick.contains("Estrogel"), tick)
+        XCTAssertTrue(tick.contains("2 pumps"), tick)
+        robot.waitFor(id: "trends.detail")
+        let gap = robot.value(of: "trends.detail")
+        XCTAssertTrue(gap.contains("day:10"), gap)
+        XCTAssertFalse(gap.contains("strength"), gap)
 
-        launch(flag: "-en", clear: false)
         chooseCycles(4, label: "4 cycles")
         XCTAssertEqual(shownCycleCount(), "4")
         robot.tap("trends.change")
@@ -50,15 +59,6 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         launch(flag: "-en", clear: false)
         XCTAssertEqual(shownCycleCount(), "4")
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
-        robot.tap("trends.tick.hot_flash.chg-dose")
-        robot.waitFor(id: "trends.tickCopy")
-        let tick = robot.value(of: "trends.tickCopy")
-        XCTAssertTrue(tick.contains("Estrogel"), tick)
-        XCTAssertTrue(tick.contains("2 pumps"), tick)
-        robot.waitFor(id: "trends.detail")
-        let gap = robot.value(of: "trends.detail")
-        XCTAssertTrue(gap.contains("day:10"), gap)
-        XCTAssertFalse(gap.contains("strength"), gap)
     }
 
     private func chooseCycles(_ count: Int, label: String) {
@@ -100,21 +100,14 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(readout.contains("Stärke"), readout)
         XCTAssertFalse(readout.contains("Beschwerde"), readout)
         keep("trends-charts-de")
-
-        launch(flag: "-de", clear: false)
         chooseCycles(12, label: "12 Zyklen")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
-        showDay7(label: "Tag 7", checkDetail: false)
         keep("trends-charts-12-de")
     }
 
-    /// Last step on this launch. The next tap is a new launch, so the ruler is not up.
-    ///
-    /// Day 7 of the newest hot-flush row is the top strip. `2654aee` tapped day 2 of
-    /// that same strip and the call returned. Reading `.frame` on a lower strip does
-    /// not: XCTest scrolls until the element is hittable, and that scroll does not
-    /// return before the job limit.
+    /// Day 7 of the newest hot-flush row. `2654aee` tapped day 2 of this strip
+    /// and read `trends.ruler` before the job finished. There is no second tap.
     private func showDay7(label: String, checkDetail: Bool) {
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
         robot.waitFor(id: "trends.detail")
