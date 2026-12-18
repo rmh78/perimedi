@@ -648,12 +648,6 @@ struct TrendsView: View {
                 day: day,
                 maxDay: maxDay
             )
-            let origin = TrendsStyle.clampedBadgeMinX(
-                centerX: center,
-                badgeWidth: badgeWidth(badge),
-                plotMinX: lane.minX,
-                plotWidth: lane.width
-            )
             ZStack(alignment: .topLeading) {
                 Path { path in
                     path.move(to: CGPoint(x: center, y: 0))
@@ -665,30 +659,29 @@ struct TrendsView: View {
                 )
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                Text(badge)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(PeriColor.ink)
-                    .lineLimit(1)
-                    .padding(.horizontal, PeriSpace.row)
-                    .padding(.vertical, PeriSpace.hairline * 2)
-                    .background(Capsule().fill(Color.white))
-                    .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
-                    .fixedSize()
-                    .alignmentGuide(.leading) { _ in -origin }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(badge)
-                    .accessibilityValue("day:\(day)")
-                    .accessibilityIdentifier(A11yID.trendsRuler)
+                DayRulerBadge(
+                    centerX: center,
+                    plotMinX: lane.minX,
+                    plotWidth: lane.width
+                ) {
+                    Text(badge)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(PeriColor.ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, PeriSpace.row)
+                        .padding(.vertical, PeriSpace.hairline * 2)
+                        .background(Capsule().fill(Color.white))
+                        .overlay(Capsule().strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(badge)
+                        .accessibilityValue("day:\(day)")
+                        .accessibilityIdentifier(A11yID.trendsRuler)
+                }
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .allowsHitTesting(false)
-    }
-
-    private func badgeWidth(_ title: String) -> CGFloat {
-        let font = UIFont.preferredFont(forTextStyle: .caption2)
-        let weighted = UIFont.systemFont(ofSize: font.pointSize, weight: .semibold)
-        let text = (title as NSString).size(withAttributes: [.font: weighted]).width
-        return ceil(text) + PeriSpace.row * 2
+        .accessibilityElement(children: .contain)
     }
 
     private func cycleMenu(_ count: Int) -> some View {
@@ -778,6 +771,35 @@ struct TrendsView: View {
         }
         days.append(maxDay)
         return days
+    }
+
+    /// Places the day badge at its own size. An alignment guide on the badge
+    /// kept changing the stack width, so the ruler never went idle and the next
+    /// accessibility query did not return.
+    private struct DayRulerBadge: Layout {
+        var centerX: CGFloat
+        var plotMinX: CGFloat
+        var plotWidth: CGFloat
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            proposal.replacingUnspecifiedDimensions()
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard let badge = subviews.first else { return }
+            let size = badge.sizeThatFits(.unspecified)
+            let origin = TrendsStyle.clampedBadgeMinX(
+                centerX: bounds.minX + centerX,
+                badgeWidth: size.width,
+                plotMinX: bounds.minX + plotMinX,
+                plotWidth: plotWidth
+            )
+            badge.place(
+                at: CGPoint(x: origin, y: bounds.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: size.width, height: size.height)
+            )
+        }
     }
 
     /// Daily columns sit inside the page scroll view. A plain button that small
