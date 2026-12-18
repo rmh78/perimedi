@@ -48,8 +48,9 @@ public enum TrendsFixture {
         scores.append(contentsOf: days("2026-02-05", count: 4, id: .sleep, severity: 3))
         scores.append(contentsOf: days("2026-02-09", count: 3, id: .mood, severity: 2))
         scores.append(contentsOf: days("2026-02-12", count: 2, id: .anxiety, severity: 4))
-        // Cycle C
-        scores.append(contentsOf: days("2026-03-02", count: 5, id: .hot_flash, severity: 2))
+        // Cycle C. Day 7 is on this strip so the chart test can tap it
+        // without leaving the top row. The row below the fold does not return.
+        scores.append(contentsOf: days("2026-03-02", count: 6, id: .hot_flash, severity: 2))
         scores.append(contentsOf: days("2026-03-07", count: 2, id: .sleep, severity: 4))
         scores.append(contentsOf: days("2026-03-09", count: 3, id: .mood, severity: 3))
         for (index, start) in olderStarts.enumerated() {
