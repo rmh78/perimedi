@@ -83,12 +83,44 @@ public enum TrendsFixture {
             loggedAt: "t"
         )
 
+        let medication = Medication(
+            id: "m-estrogel",
+            name: doseMedName,
+            form: .CREAM,
+            doseLabel: doseNewValue2,
+            createdAt: "t"
+        )
+        let schedule = Schedule(
+            id: "sch-estrogel",
+            medicationId: medication.id,
+            daysOfWeek: [],
+            timeOfDay: "07:30",
+            times: ["07:30"],
+            active: true,
+            startDate: olderStarts[0],
+            cycleRule: .none
+        )
+        let day7Starts = olderStarts + [emptyStart, cycleA, cycleB, cycleC]
+        let doseLogs = day7Starts.map { start in
+            let date = DateKeys.addDaysKey(start, 6)
+            let dose = start == cycleC ? doseNewValue : "1 pump"
+            return DoseLog(
+                id: "log-d7-\(start)",
+                medicationId: medication.id,
+                scheduleId: schedule.id,
+                plannedFor: ScheduleLogic.plannedForIso(dateKey: date, timeOfDay: "07:30"),
+                status: .taken,
+                confirmedAt: "t",
+                doseLabel: dose
+            )
+        }
+
         return ExportPayload(
             version: 1,
             exportedAt: "t",
-            medications: [],
-            schedules: [],
-            doseLogs: [],
+            medications: [medication],
+            schedules: [schedule],
+            doseLogs: doseLogs,
             remarks: [],
             cycleSettings: CycleSettings(averageCycleLength: 28, averagePeriodLength: 5),
             periods: periods,

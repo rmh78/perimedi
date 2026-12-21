@@ -38,6 +38,7 @@
 		BFCE4246E08FC9F7A4EBD816 /* Features/More/VisitStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CB5909C20F02206B1E0BDA /* Features/More/VisitStrings.swift */; };
 		ACE731121577B9A356303D1A /* Features/Sheets/DialogChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957780ADFD525A78BAA2F7CF /* Features/Sheets/DialogChrome.swift */; };
 		TREN235CACHE0000000002 /* Features/Trends/TrendsChartCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = TREN235CACHE0000000001 /* Features/Trends/TrendsChartCache.swift */; };
+		TREN233MEDS0000000002 /* Features/Trends/TrendsTakenMedsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TREN233MEDS0000000001 /* Features/Trends/TrendsTakenMedsCard.swift */; };
 		TREN235SCRUB0000000002 /* Features/Trends/TrendsChartScrub.swift in Sources */ = {isa = PBXBuildFile; fileRef = TREN235SCRUB0000000001 /* Features/Trends/TrendsChartScrub.swift */; };
 		D638B4AE03469DEC352F0BD9 /* Features/Trends/TrendsPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C59E6BB7692766581BEC15F /* Features/Trends/TrendsPickerSheet.swift */; };
 		6211768B14E85F259F060B4C /* Features/Trends/TrendsStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */; };
@@ -139,6 +140,7 @@
 		F8CB5909C20F02206B1E0BDA /* Features/More/VisitStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/More/VisitStrings.swift; sourceTree = "<group>"; };
 		957780ADFD525A78BAA2F7CF /* Features/Sheets/DialogChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sheets/DialogChrome.swift; sourceTree = "<group>"; };
 		TREN235CACHE0000000001 /* Features/Trends/TrendsChartCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsChartCache.swift; sourceTree = "<group>"; };
+		TREN233MEDS0000000001 /* Features/Trends/TrendsTakenMedsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsTakenMedsCard.swift; sourceTree = "<group>"; };
 		TREN235SCRUB0000000001 /* Features/Trends/TrendsChartScrub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsChartScrub.swift; sourceTree = "<group>"; };
 		8C59E6BB7692766581BEC15F /* Features/Trends/TrendsPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsPickerSheet.swift; sourceTree = "<group>"; };
 		E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsStrings.swift; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 				F8CB5909C20F02206B1E0BDA /* Features/More/VisitStrings.swift */,
 				957780ADFD525A78BAA2F7CF /* Features/Sheets/DialogChrome.swift */,
 				TREN235CACHE0000000001 /* Features/Trends/TrendsChartCache.swift */,
+				TREN233MEDS0000000001 /* Features/Trends/TrendsTakenMedsCard.swift */,
 				TREN235SCRUB0000000001 /* Features/Trends/TrendsChartScrub.swift */,
 				8C59E6BB7692766581BEC15F /* Features/Trends/TrendsPickerSheet.swift */,
 				E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */,
@@ -614,6 +617,7 @@
 				BFCE4246E08FC9F7A4EBD816 /* Features/More/VisitStrings.swift in Sources */,
 				ACE731121577B9A356303D1A /* Features/Sheets/DialogChrome.swift in Sources */,
 				TREN235CACHE0000000002 /* Features/Trends/TrendsChartCache.swift in Sources */,
+				TREN233MEDS0000000002 /* Features/Trends/TrendsTakenMedsCard.swift in Sources */,
 				TREN235SCRUB0000000002 /* Features/Trends/TrendsChartScrub.swift in Sources */,
 				D638B4AE03469DEC352F0BD9 /* Features/Trends/TrendsPickerSheet.swift in Sources */,
 				6211768B14E85F259F060B4C /* Features/Trends/TrendsStrings.swift in Sources */,

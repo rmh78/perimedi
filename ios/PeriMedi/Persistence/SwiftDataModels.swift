@@ -109,6 +109,7 @@ final class SDDoseLog {
     var statusRaw: String = DoseStatus.pending.rawValue
     var confirmedAt: String?
     var skipReason: String?
+    var doseLabel: String?
 
     init() {}
 
@@ -120,7 +121,8 @@ final class SDDoseLog {
             plannedFor: plannedFor,
             status: DoseStatus(rawValue: statusRaw) ?? .pending,
             confirmedAt: confirmedAt,
-            skipReason: skipReason
+            skipReason: skipReason,
+            doseLabel: doseLabel
         )
     }
 
@@ -132,6 +134,7 @@ final class SDDoseLog {
         statusRaw = l.status.rawValue
         confirmedAt = l.confirmedAt
         skipReason = l.skipReason
+        doseLabel = l.doseLabel
     }
 }
 

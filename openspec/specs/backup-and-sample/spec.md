@@ -37,6 +37,21 @@ The system SHALL allow the user to export all app data as a JSON file and import
 - **WHEN** the user imports a valid version-1 backup that has no change-event list
 - **THEN** medications, periods, scores, and other payload fields restore and change events are empty
 
+#### Scenario: Import older backup without a stored taken dose
+- **WHEN** the user imports a valid version-1 backup whose dose logs have no stored taken dose
+- **THEN** those dose logs restore and have no stored taken dose
+
+### Requirement: Taken dose round-trips in backup
+New exports SHALL include the stored taken dose when a dose log has one. Import SHALL restore that dose when present. Sample taken logs SHALL store the dose that applied when the sample was built.
+
+#### Scenario: Export after a take
+- **WHEN** the user records a planned dose as taken and exports
+- **THEN** that dose log in the JSON includes the stored taken dose
+
+#### Scenario: Sample taken logs store a dose
+- **WHEN** the user loads sample data
+- **THEN** each sample dose log recorded as taken includes the dose that applied for that slot
+
 ### Requirement: Import asks before it replaces entries
 After the user picks a valid backup, and before any current entry is written over, the system SHALL show the same inset cream confirm card used for sample data, with Cancel on the left and one primary confirm action on the right. The card SHALL say that all current entries will be replaced. Cancel SHALL leave current entries unchanged. Confirm SHALL replace local data with that backup. An invalid file SHALL show the import failure, SHALL NOT ask, and SHALL NOT change current entries.
 

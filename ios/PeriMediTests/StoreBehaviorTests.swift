@@ -92,6 +92,76 @@ final class StoreBehaviorTests: XCTestCase {
         XCTAssertNil(store.lastError)
     }
 
+    func testTakenDoseKeepsSnapshotAfterLaterDoseChange() throws {
+        let store = try Self.seedDoseStore(name: "dose-snapshot")
+        try store.setDoseStatus(
+            medicationId: "snap-med",
+            scheduleId: "snap-sched",
+            date: "2026-03-07",
+            timeOfDay: "07:30",
+            status: .taken,
+            existingLogId: nil
+        )
+        XCTAssertEqual(store.doseLogs.map(\.doseLabel), ["1 pump"])
+
+        try store.setDoseStatus(
+            medicationId: "snap-med",
+            scheduleId: "snap-sched",
+            date: "2026-03-07",
+            timeOfDay: "07:30",
+            status: .taken,
+            existingLogId: store.doseLogs.first?.id
+        )
+        XCTAssertEqual(store.doseLogs.map(\.doseLabel), ["1 pump"])
+
+        try store.upsertMedication(
+            Medication(
+                id: "snap-med",
+                name: "Estrogel",
+                form: .CREAM,
+                doseLabel: "2 pumps",
+                createdAt: "t"
+            )
+        )
+        XCTAssertEqual(store.doseLogs.map(\.doseLabel), ["1 pump"])
+        XCTAssertEqual(store.medications.first?.doseLabel, "2 pumps")
+
+        try store.setDoseStatus(
+            medicationId: "snap-med",
+            scheduleId: "snap-sched",
+            date: "2026-03-07",
+            timeOfDay: "07:30",
+            status: .pending,
+            existingLogId: store.doseLogs.first?.id
+        )
+        XCTAssertEqual(store.doseLogs.map(\.status), [.pending])
+        XCTAssertEqual(store.doseLogs.map(\.doseLabel), [nil])
+    }
+
+    func testExportImportKeepsDoseLabelAndLegacyImportDecodesNil() throws {
+        let store = try Self.seedDoseStore(name: "dose-export")
+        try store.setDoseStatus(
+            medicationId: "snap-med",
+            scheduleId: "snap-sched",
+            date: "2026-03-07",
+            timeOfDay: "07:30",
+            status: .taken,
+            existingLogId: nil
+        )
+        let exported = store.exportPayload()
+        XCTAssertEqual(exported.doseLogs.first?.doseLabel, "1 pump")
+        try store.clearAll()
+        try store.replaceAll(with: exported)
+        XCTAssertEqual(store.doseLogs.first?.doseLabel, "1 pump")
+
+        let legacy = """
+        {"version":1,"exportedAt":"t","medications":[{"id":"snap-med","name":"Estrogel","form":"CREAM","doseLabel":"2 pumps","createdAt":"t"}],"schedules":[{"id":"snap-sched","medicationId":"snap-med","daysOfWeek":[],"timeOfDay":"07:30","times":["07:30"],"active":true,"cycleRule":"none"}],"doseLogs":[{"id":"legacy-log","medicationId":"snap-med","scheduleId":"snap-sched","plannedFor":"2026-03-07T07:30:00","status":"taken"}],"remarks":[],"cycleSettings":{"id":"default","averageCycleLength":28,"averagePeriodLength":5},"periods":[]}
+        """
+        try store.replaceAll(with: try BackupCodec.decode(Data(legacy.utf8)))
+        XCTAssertEqual(store.doseLogs.map(\.id), ["legacy-log"])
+        XCTAssertNil(store.doseLogs.first?.doseLabel)
+    }
+
     func testStaleLaneTapAfterNotificationTakeKeepsOneLog() throws {
         let container = try Self.memoryContainer(name: "stale-lane-\(UUID().uuidString)")
         let store = Store(container: container)
@@ -199,6 +269,32 @@ final class StoreBehaviorTests: XCTestCase {
         settings.apply(.default)
         context.insert(settings)
         try context.save()
+    }
+
+    private static func seedDoseStore(name: String) throws -> Store {
+        let container = try memoryContainer(name: "\(name)-\(UUID().uuidString)")
+        let store = Store(container: container)
+        try store.upsertMedication(
+            Medication(
+                id: "snap-med",
+                name: "Estrogel",
+                form: .CREAM,
+                doseLabel: "1 pump",
+                createdAt: "t"
+            )
+        )
+        try store.upsertSchedule(
+            Schedule(
+                id: "snap-sched",
+                medicationId: "snap-med",
+                daysOfWeek: [],
+                timeOfDay: "07:30",
+                times: ["07:30"],
+                active: true,
+                cycleRule: .none
+            )
+        )
+        return store
     }
 
     private static func memoryContainer(name: String) throws -> ModelContainer {

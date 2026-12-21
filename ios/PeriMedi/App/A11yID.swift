@@ -54,6 +54,7 @@ enum A11yID {
     static let sheetPeriod = "sheet.period"
     static let sheetSymptom = "sheet.symptom"
     static let sheetTrends = "sheet.trends"
+    static let sheetTrendsTakenMeds = "sheet.trendsTakenMeds"
     static let sheetClose = "sheet.close"
 
     static let medName = "med.name"
@@ -153,6 +154,8 @@ enum A11yID {
         "trends.tick.\(symptomId).\(changeId)"
     }
     static let trendsRuler = "trends.ruler"
+    static let trendsTakenMeds = "trends.takenMeds"
+    static let trendsTakenMedsAll = "trends.takenMeds.all"
     static let widgetTakeTrace = "widget.take.trace"
     static let confirmDelete = "confirm.delete"
     static let confirmCancel = "confirm.cancel"

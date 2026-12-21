@@ -336,16 +336,50 @@ final class Store: ObservableObject {
                     row = created
                 }
             }
+            let previous = row.toDomain()
+            let doseLabel: String?
+            if status == .taken {
+                if previous.status == .taken, let kept = previous.doseLabel, !kept.isEmpty {
+                    doseLabel = kept
+                } else {
+                    doseLabel = try snapshotDoseLabel(
+                        medicationId: medicationId,
+                        scheduleId: scheduleId,
+                        date: date
+                    )
+                }
+            } else {
+                doseLabel = nil
+            }
             let log = DoseLog(
                 id: id,
                 medicationId: medicationId,
                 scheduleId: scheduleId,
                 plannedFor: plannedFor,
                 status: status,
-                confirmedAt: status == .pending ? nil : ISO8601DateFormatter().string(from: Date())
+                confirmedAt: status == .pending ? nil : ISO8601DateFormatter().string(from: Date()),
+                doseLabel: doseLabel
             )
             row.apply(log)
         }
+    }
+
+    private func snapshotDoseLabel(
+        medicationId: String,
+        scheduleId: String,
+        date: String
+    ) throws -> String? {
+        let medId = medicationId
+        let schedId = scheduleId
+        guard let medication = try fetchOne(SDMedication.self, #Predicate { $0.id == medId })?.toDomain()
+        else { return nil }
+        guard let schedule = try fetchOne(SDSchedule.self, #Predicate { $0.id == schedId })?.toDomain()
+        else { return medication.doseLabel }
+        return ScheduleLogic.effectiveDoseLabel(
+            medication: medication,
+            schedule: schedule,
+            dateKey: date
+        )
     }
 
     func addRemark(_ remark: Remark) throws {

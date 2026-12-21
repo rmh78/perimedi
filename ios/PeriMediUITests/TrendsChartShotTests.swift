@@ -26,17 +26,23 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
         showDay7(label: "Day 7")
         assertDay7Readouts(includesAugust: false)
+        assertTakenMedsCard(german: false)
         let hotLabel = robot.element("trends.detail.hot_flash").label
         let sleepLabel = robot.element("trends.detail.sleep").label
         XCTAssertTrue(hotLabel.contains("strength"), hotLabel)
         XCTAssertTrue(sleepLabel.contains("strength"), sleepLabel)
         keep("trends-charts-en")
+        robot.tap("trends.takenMeds.all")
+        robot.waitFor(id: "sheet.trendsTakenMeds")
+        robot.tap("sheet.close")
+        robot.waitGone(id: "sheet.trendsTakenMeds")
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2025-04-27.2"), "day:2,strength:1")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
         assertDay7Readouts(includesAugust: true)
+        assertTakenMedsCard(german: false)
         keep("trends-charts-12-en")
         clearDay7()
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
@@ -101,6 +107,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
         showDay7(label: "Tag 7")
         assertDay7Readouts(includesAugust: false)
+        assertTakenMedsCard(german: true)
         let hot = robot.element("trends.detail.hot_flash").label
         let sleep = robot.element("trends.detail.sleep").label
         XCTAssertTrue(hot.contains("Tag"), hot)
@@ -114,6 +121,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         assertDay7Readouts(includesAugust: true)
+        assertTakenMedsCard(german: true)
         keep("trends-charts-12-de")
         clearDay7()
     }
@@ -123,6 +131,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
         robot.waitFor(id: "trends.detail.hot_flash")
         robot.waitFor(id: "trends.detail.sleep")
+        robot.waitFor(id: "trends.takenMeds")
         let ruler = robot.element("trends.ruler")
         XCTAssertEqual(ruler.label, label)
         XCTAssertEqual(ruler.value as? String, "day:7")
@@ -155,7 +164,29 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         robot.waitGone(id: "trends.ruler")
         robot.waitGone(id: "trends.detail.hot_flash")
         robot.waitGone(id: "trends.detail.sleep")
+        robot.waitGone(id: "trends.takenMeds")
         XCTAssertFalse(robot.exists("trends.detail.mood"))
+        XCTAssertFalse(robot.exists("trends.takenMeds"))
+        XCTAssertFalse(robot.exists("trends.takenMeds.all"))
+    }
+
+    private func assertTakenMedsCard(german: Bool) {
+        let card = robot.element("trends.takenMeds")
+        XCTAssertTrue(card.exists)
+        XCTAssertTrue(robot.exists("trends.takenMeds.all"))
+        XCTAssertLessThan(card.frame.maxY, robot.element("trends.series.hot_flash").frame.minY)
+        let text = card.label + " " + robot.value(of: "trends.takenMeds")
+        XCTAssertTrue(text.contains("Estrogel"), text)
+        if german {
+            XCTAssertTrue(text.contains("Medikamente") || card.label.contains("Medikamente"), text)
+            XCTAssertTrue(text.contains("Hub"), text)
+            XCTAssertFalse(text.contains("Beschwerde"), text)
+        } else {
+            XCTAssertTrue(text.contains("Medications taken on day 7") || card.label.contains("Medications"), text)
+            XCTAssertTrue(text.contains("pump"), text)
+        }
+        XCTAssertTrue(text.contains("2 pump") || text.contains("2 Hub"), text)
+        XCTAssertTrue(text.contains("1 pump") || text.contains("1 Hub"), text)
     }
 
     /// Day 7 readouts expand the cards. A sideways drag on Sleep, below the first

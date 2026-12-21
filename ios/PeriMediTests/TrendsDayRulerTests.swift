@@ -275,6 +275,46 @@ final class TrendsDayRulerTests: XCTestCase {
         XCTAssertEqual(chart.charts.map(\.id), ["hot_flash", "mood", "sleep"])
     }
 
+    @MainActor
+    func testSelectingADayDoesNotRebuildTheChartCache() {
+        let payload = TrendsFixture.payload()
+        let key = TrendsChartCache.key(
+            today: TrendsFixture.today,
+            periods: payload.periods,
+            settings: payload.cycleSettings,
+            scores: payload.symptomScores,
+            changes: payload.medicationChanges,
+            directory: SymptomDirectory.restored(payload.customSymptoms),
+            selectedIds: nil,
+            cycleCount: 3
+        )
+        let box = TrendsChartCacheBox()
+        _ = box.packed(for: key) {
+            TrendsChartCache.pack(
+                today: key.today,
+                periods: key.periods,
+                settings: key.settings,
+                scores: key.scores,
+                changes: key.changes,
+                directory: key.directory,
+                selectedIds: key.selectedIds,
+                cycleCount: key.cycleCount
+            )
+        }
+        let selection = TrendsDaySelection()
+        selection.tap(7)
+        XCTAssertEqual(selection.selectedDay, 7)
+        _ = box.packed(for: key) {
+            XCTFail("selecting a day rebuilt the chart")
+            return TrendsChartPacked(
+                result: SymptomTrendResult(kind: .needCycles),
+                index: TrendsChartIndex(symptoms: [:])
+            )
+        }
+        XCTAssertEqual(box.builds, 1)
+        XCTAssertFalse(payload.doseLogs.isEmpty)
+    }
+
     func testTheGuideUsesTheSpecifiedStroke() {
         XCTAssertEqual(TrendsStyle.rulerStroke, 1.25 as CGFloat)
         XCTAssertEqual(TrendsStyle.rulerDash, [4, 3] as [CGFloat])

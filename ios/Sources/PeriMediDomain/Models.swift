@@ -207,6 +207,7 @@ public struct DoseLog: Codable, Equatable, Identifiable, Sendable {
     public var status: DoseStatus
     public var confirmedAt: String?
     public var skipReason: String?
+    public var doseLabel: String?
 
     public init(
         id: String,
@@ -215,7 +216,8 @@ public struct DoseLog: Codable, Equatable, Identifiable, Sendable {
         plannedFor: String,
         status: DoseStatus,
         confirmedAt: String? = nil,
-        skipReason: String? = nil
+        skipReason: String? = nil,
+        doseLabel: String? = nil
     ) {
         self.id = id
         self.medicationId = medicationId
@@ -224,6 +226,42 @@ public struct DoseLog: Codable, Equatable, Identifiable, Sendable {
         self.status = status
         self.confirmedAt = confirmedAt
         self.skipReason = skipReason
+        self.doseLabel = doseLabel
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, medicationId, scheduleId, plannedFor, status, confirmedAt, skipReason, doseLabel
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        medicationId = try c.decode(String.self, forKey: .medicationId)
+        scheduleId = try c.decodeIfPresent(String.self, forKey: .scheduleId)
+        plannedFor = try c.decode(String.self, forKey: .plannedFor)
+        status = try c.decode(DoseStatus.self, forKey: .status)
+        confirmedAt = try c.decodeIfPresent(String.self, forKey: .confirmedAt)
+        skipReason = try c.decodeIfPresent(String.self, forKey: .skipReason)
+        doseLabel = try c.decodeIfPresent(String.self, forKey: .doseLabel)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(medicationId, forKey: .medicationId)
+        try c.encodeIfPresent(scheduleId, forKey: .scheduleId)
+        try c.encode(plannedFor, forKey: .plannedFor)
+        try c.encode(status, forKey: .status)
+        try c.encodeIfPresent(confirmedAt, forKey: .confirmedAt)
+        try c.encodeIfPresent(skipReason, forKey: .skipReason)
+        try c.encodeIfPresent(doseLabel, forKey: .doseLabel)
+    }
+
+    public func resolvedDoseLabel(medication: Medication) -> String {
+        if let doseLabel, !doseLabel.isEmpty {
+            return doseLabel
+        }
+        return medication.doseLabel
     }
 }
 

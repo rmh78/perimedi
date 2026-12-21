@@ -73,6 +73,17 @@ public enum ScheduleLogic {
 
                 for timeOfDay in item.times {
                     let log = logBySlot[logKey(scheduleId: item.schedule.id, dateKey: dateKey, timeOfDay: timeOfDay)]
+                    let planned = ScheduleLogic.effectiveDoseLabel(
+                        medication: med,
+                        schedule: item.schedule,
+                        dateKey: dateKey
+                    )
+                    let doseLabel: String
+                    if let log, log.status == .taken {
+                        doseLabel = log.resolvedDoseLabel(medication: med)
+                    } else {
+                        doseLabel = planned
+                    }
                     result.append(
                         PlannedDose(
                             key: "\(item.schedule.id)-\(dateKey)-\(timeOfDay)",
@@ -80,7 +91,7 @@ public enum ScheduleLogic {
                             timeOfDay: timeOfDay,
                             medication: med,
                             schedule: item.schedule,
-                            doseLabel: therapy?.doseLabel ?? item.schedule.doseLabel ?? med.doseLabel,
+                            doseLabel: doseLabel,
                             log: log,
                             status: log?.status ?? .pending
                         )
@@ -99,5 +110,14 @@ public enum ScheduleLogic {
 
     public static func plannedForIso(dateKey: String, timeOfDay: String) -> String {
         DateKeys.combineDateAndTime(dateKey: dateKey, timeOfDay: timeOfDay)
+    }
+
+    public static func effectiveDoseLabel(
+        medication: Medication,
+        schedule: Schedule,
+        dateKey: String
+    ) -> String {
+        let therapy = TherapyCycleLogic.matchTherapyCycle(schedule: schedule, dateKey: dateKey)
+        return therapy?.doseLabel ?? schedule.doseLabel ?? medication.doseLabel
     }
 }

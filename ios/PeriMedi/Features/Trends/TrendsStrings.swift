@@ -21,6 +21,15 @@ enum TrendsStrings {
         "trends.detail.gap": "{{name}} · {{start}} · day {{day}}",
         "trends.tick.dose": "Dose change on {{date}}: {{name}}, {{value}}. Context only, not a cause.",
         "trends.tick.schedule": "Schedule change on {{date}}: {{name}}, {{value}}. Context only, not a cause.",
+        "trends.takenMeds.title": "Medications taken on day {{day}}",
+        "trends.takenMeds.allMatch": "All {{count}} cycles: {{list}}",
+        "trends.takenMeds.group": "{{dates}}: {{list}}",
+        "trends.takenMeds.item": "{{name}} {{dose}}",
+        "trends.takenMeds.count": " · {{count}}×",
+        "trends.takenMeds.empty": "No medication logged as taken on day {{day}} in these cycles.",
+        "trends.takenMeds.all": "Show all cycles",
+        "trends.takenMeds.change": "▼ A dose or schedule change falls on day {{day}} in these cycles.",
+        "trends.takenMeds.cycleEmpty": "{{date}}: no medication logged as taken",
     ]
 
     static let de: [String: String] = [
@@ -40,5 +49,14 @@ enum TrendsStrings {
         "trends.detail.gap": "{{name}} · {{start}} · Tag {{day}}",
         "trends.tick.dose": "Dosiswechsel am {{date}}: {{name}}, {{value}}. Nur Kontext, keine Ursache.",
         "trends.tick.schedule": "Schemawechsel am {{date}}: {{name}}, {{value}}. Nur Kontext, keine Ursache.",
+        "trends.takenMeds.title": "Medikamente genommen an Tag {{day}}",
+        "trends.takenMeds.allMatch": "Alle {{count}} Zyklen: {{list}}",
+        "trends.takenMeds.group": "{{dates}}: {{list}}",
+        "trends.takenMeds.item": "{{name}} {{dose}}",
+        "trends.takenMeds.count": " · {{count}}×",
+        "trends.takenMeds.empty": "Kein Medikament an Tag {{day}} in diesen Zyklen als genommen erfasst.",
+        "trends.takenMeds.all": "Alle Zyklen zeigen",
+        "trends.takenMeds.change": "▼ An Tag {{day}} liegt in diesen Zyklen ein Dosis- oder Schemawechsel.",
+        "trends.takenMeds.cycleEmpty": "{{date}}: kein Medikament als genommen erfasst",
     ]
 }
