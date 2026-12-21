@@ -29,6 +29,21 @@ The system SHALL allow the user to toggle planned doses for the selected day bet
 - **WHEN** the selected day has no planned doses for a medication
 - **THEN** activating the medication icon does not create a taken state for that day
 
+### Requirement: Taken dose keeps the dose from that day
+When a planned dose is recorded as taken, the system SHALL store the dose that applied to that slot then. A later medication dose change SHALL NOT rewrite that stored dose. Recording the same taken slot again SHALL keep the stored dose. Recording the slot as not taken SHALL clear the stored dose.
+
+#### Scenario: Take stores the dose
+- **WHEN** a planned slot is recorded as taken
+- **THEN** that log stores the dose that applied to the slot at that time
+
+#### Scenario: A later dose change leaves the old log
+- **WHEN** a slot was recorded as taken and the medication dose is later changed
+- **THEN** the earlier taken log still shows the dose stored when it was taken
+
+#### Scenario: Not taken clears the stored dose
+- **WHEN** a taken slot is recorded as not taken
+- **THEN** that log no longer stores a taken dose
+
 ### Requirement: Home Screen widget shows today's untaken medications
 The system SHALL show only medications that still have a pending planned slot on the device's current calendar day. The system SHALL NOT show another day's medications as the visible list. When more medications remain than the widget can list as rows, the system SHALL keep the PeriMedi title visible and SHALL mark the overflow with a remaining count. The widget SHALL NOT grow to fit extra rows. Each listed medication SHALL show a white Take label on that medication's color (German: Nehmen).
 

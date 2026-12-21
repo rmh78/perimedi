@@ -140,19 +140,30 @@ public enum SampleData {
                     continue
                 }
             }
+            let snapshot = dose.medication.id == estradiol.id
+                ? estradiolDose(on: dose.date, firstChange: key(55), secondChange: key(10), current: estradiol.doseLabel)
+                : dose.doseLabel
             doseLogs.append(
                 log(
                     med: dose.medication,
                     schedule: dose.schedule,
                     date: dose.date,
                     time: dose.timeOfDay,
-                    taken: true
+                    taken: true,
+                    doseLabel: snapshot
                 )
             )
         }
         for daysAgo in stride(from: 6, through: 0, by: -1) {
             let date = key(daysAgo)
-            doseLogs.append(log(med: estradiol, schedule: schedules[0], date: date, time: "07:30", taken: daysAgo != 4))
+            doseLogs.append(log(
+                med: estradiol,
+                schedule: schedules[0],
+                date: date,
+                time: "07:30",
+                taken: daysAgo != 4,
+                doseLabel: estradiolDose(on: date, firstChange: key(55), secondChange: key(10), current: estradiol.doseLabel)
+            ))
             doseLogs.append(log(med: vitaminD, schedule: schedules[4], date: date, time: "08:00", taken: daysAgo != 2))
             doseLogs.append(log(med: magnesium, schedule: schedules[3], date: date, time: "21:45", taken: daysAgo != 1))
             doseLogs.append(log(med: progesterone, schedule: schedules[1], date: date, time: "21:00", taken: daysAgo != 3))
@@ -265,20 +276,36 @@ public enum SampleData {
         )
     }
 
+    private static func estradiolDose(
+        on date: String,
+        firstChange: String,
+        secondChange: String,
+        current: String
+    ) -> String {
+        if date < firstChange { return "0.25 pump" }
+        if date < secondChange { return "0.5 pump" }
+        return current
+    }
+
     private static func log(
         med: Medication,
         schedule: Schedule,
         date: String,
         time: String,
-        taken: Bool
+        taken: Bool,
+        doseLabel: String? = nil
     ) -> DoseLog {
-        DoseLog(
+        let snapshot = taken
+            ? (doseLabel ?? ScheduleLogic.effectiveDoseLabel(medication: med, schedule: schedule, dateKey: date))
+            : nil
+        return DoseLog(
             id: createId(),
             medicationId: med.id,
             scheduleId: schedule.id,
             plannedFor: ScheduleLogic.plannedForIso(dateKey: date, timeOfDay: time),
             status: taken ? .taken : .pending,
-            confirmedAt: taken ? ISO8601DateFormatter().string(from: Date()) : nil
+            confirmedAt: taken ? ISO8601DateFormatter().string(from: Date()) : nil,
+            doseLabel: snapshot
         )
     }
 }

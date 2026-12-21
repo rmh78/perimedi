@@ -17,6 +17,17 @@ The system SHALL persist medications, schedules, dose logs, remarks, symptom sco
 - **WHEN** the Home Screen widget shows today's untaken medications
 - **THEN** medications, schedules, and dose logs remain in the app’s on-device store, not in the App Group file the widget reads
 
+### Requirement: Taken dose label stays on the log
+The system SHALL persist the dose stored on a taken dose log. An older on-device store whose dose logs have no stored dose SHALL still open, and those logs SHALL have no stored taken dose.
+
+#### Scenario: Restart keeps the stored taken dose
+- **WHEN** a dose is recorded as taken and the app is relaunched
+- **THEN** that log still has the dose stored when it was taken
+
+#### Scenario: An older store without a stored dose still opens
+- **WHEN** the app opens a store whose dose logs have no stored taken dose
+- **THEN** those logs load and show no stored taken dose
+
 ### Requirement: No PeriMedi account
 The system SHALL NOT require a PeriMedi username, password, or API key to store or read the current user’s data.
 
