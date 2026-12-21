@@ -247,6 +247,46 @@ Activating the already selected cycle day again SHALL clear the dashed line, the
 - **WHEN** the user activates a column on the already selected cycle day
 - **THEN** the dashed line, the badge, every outline, and every readout are gone
 
+### Requirement: A selected day shows medications taken
+While a cycle day is selected, Trends SHALL show a bordered card above the symptom cards titled “Medications taken on day D” (German: “Medikamente genommen an Tag D”). The card SHALL list only doses logged as taken on that cycle day. The dashed ruler SHALL NOT cross the card. Clearing the day SHALL hide the card.
+
+#### Scenario: Day 7 shows the medications card
+- **WHEN** the user selects cycle day 7
+- **THEN** the medications card is visible above the symptom cards and the dashed ruler does not cross it
+
+#### Scenario: Clearing the day hides the medications card
+- **WHEN** cycle day 7 is selected and the user clears that day
+- **THEN** the medications card is gone
+
+### Requirement: Taken medications use the stored dose
+The card SHALL name each taken medication and the dose stored on that taken log. When a taken log has no stored dose, the card SHALL use the medication’s current dose. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
+
+#### Scenario: Mixed historical doses stay distinct
+- **WHEN** one displayed cycle has Estrogel taken at 2 pumps on day 7 and another has 1 pump
+- **THEN** the card shows both doses and does not rewrite the older cycle with the current dose
+
+#### Scenario: German pump unit on the card
+- **WHEN** the active language is German and a taken pump dose is listed
+- **THEN** the unit reads Hub and the copy does not use Beschwerde
+
+### Requirement: Taken medications group matching cycles
+Cycles shorter than the selected day SHALL be omitted. Cycles with the same taken medication and dose set SHALL share one line, newest group first. When every remaining cycle matches, the card SHALL read “All N cycles” (German: “Alle N Zyklen”). When none were taken, the card SHALL say that no medication was logged as taken on that day.
+
+#### Scenario: Matching cycles share one line
+- **WHEN** every remaining cycle has the same taken medications and doses on the selected day
+- **THEN** the card shows one all-cycles line for that set
+
+#### Scenario: No taken medication
+- **WHEN** no remaining cycle has a dose logged as taken on the selected day
+- **THEN** the card says that no medication was logged as taken on that day in these cycles
+
+### Requirement: Show all cycles lists each remaining cycle
+The card SHALL show at most three group lines. “Show all cycles” (German: “Alle Zyklen zeigen”) SHALL open a sheet of one line per remaining cycle, newest first. Close SHALL dismiss that sheet.
+
+#### Scenario: Show all cycles lists each remaining cycle
+- **WHEN** more than one cycle remains and the user opens Show all cycles
+- **THEN** the sheet lists one line per remaining cycle, newest first, and Close dismisses it
+
 ### Requirement: The selected day reads stronger
 Bars on the selected cycle day SHALL read at full strength. Bars on other days SHALL read slightly calmer. The matching day tick SHALL read stronger.
 

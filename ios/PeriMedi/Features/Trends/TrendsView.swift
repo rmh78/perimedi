@@ -36,6 +36,7 @@ struct TrendsView: View {
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     @State private var selection = TrendsDaySelection()
     @State private var cache = TrendsChartCacheBox()
+    @State private var showTakenMedsAll = false
 
     var body: some View {
         let storedIds = TrendsSelectionStorage.parse(selectedStorage)
@@ -71,7 +72,12 @@ struct TrendsView: View {
                 case .noScores:
                     borderedCard { emptyCopy("no-scores", key: "trends.noScores") }
                 case .chart(let chart):
-                    TrendsChartScreen(chart: chart, index: packed.index, selection: selection)
+                    TrendsChartScreen(
+                        chart: chart,
+                        index: packed.index,
+                        selection: selection,
+                        showTakenMedsAll: $showTakenMedsAll
+                    )
                 }
                 Text(containerValue(result))
                     .font(.caption2)
@@ -88,6 +94,15 @@ struct TrendsView: View {
             .transaction { $0.animation = nil }
         }
         .scrollIndicators(.hidden)
+        .overlay {
+            if showTakenMedsAll {
+                TrendsTakenMedsSheetLayer(
+                    chart: packed.chart,
+                    selection: selection,
+                    isPresented: $showTakenMedsAll
+                )
+            }
+        }
     }
 
     private func emptyCopy(_ value: String, key: String) -> some View {
@@ -141,6 +156,7 @@ private struct TrendsChartScreen: View {
     var chart: SymptomTrendChart
     var index: TrendsChartIndex
     var selection: TrendsDaySelection
+    @Binding var showTakenMedsAll: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: PeriSpace.row) {
@@ -156,6 +172,11 @@ private struct TrendsChartScreen: View {
                 }
             }
             cues()
+            TrendsTakenMedsCard(
+                chart: chart,
+                selection: selection,
+                showAllCycles: $showTakenMedsAll
+            )
             let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
             let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears(chart.cycles))
             VStack(alignment: .leading, spacing: PeriSpace.pad) {
