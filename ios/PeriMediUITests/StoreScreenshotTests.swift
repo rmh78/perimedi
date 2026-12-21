@@ -100,6 +100,7 @@ final class StoreScreenshotTests: PeriMediUITestCase {
             robot.tap("cycle.action.symptom")
             robot.waitFor(id: "sheet.symptom")
             robot.scrollTo("symptom.custom.create")
+            revealCustomCreate(robot)
         },
     ]
 
@@ -147,7 +148,6 @@ final class StoreScreenshotTests: PeriMediUITestCase {
     private static func showMore(_ robot: AppRobot) {
         robot.waitFor(id: "more.lang.en")
         robot.waitFor(id: "more.sharePdf")
-        robot.scrollTo("more.privacyPolicy")
         let footer = robot.app.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ OR label CONTAINS %@",
@@ -156,30 +156,71 @@ final class StoreScreenshotTests: PeriMediUITestCase {
             )
         ).firstMatch
         let privacy = robot.element("more.privacyPolicy")
-        let limit = tabTop(robot) - 4
-        for _ in 0..<4 {
-            let footerFrame = footer.frame
-            let privacyFrame = privacy.frame
-            let footerClear = footer.exists
-                && footerFrame.height > 1
-                && footerFrame.minY >= 0
-                && footerFrame.maxY <= limit
-            let privacyClear = privacyFrame.height > 1
-                && privacyFrame.minY >= 0
-                && privacyFrame.maxY <= limit
-            if footerClear && privacyClear { return }
-            let start = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
-            let end = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
-            start.press(forDuration: 0.05, thenDragTo: end)
+        let visitTitle = robot.app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label == %@ OR label == %@",
+                "Visit summary",
+                "Besuchszusammenfassung"
+            )
+        ).firstMatch
+        let limit = tabTop(robot) - 2
+        for _ in 0..<8 {
+            if moreFooterClear(footer: footer, privacy: privacy, limit: limit) { break }
+            dragMore(robot, from: 0.60, to: 0.52)
+        }
+        for _ in 0..<6 {
+            guard visitTitle.exists, visitTitle.frame.height > 1 else { break }
+            if visitTitle.frame.minY >= robot.app.frame.height * 0.165 { break }
+            dragMore(robot, from: 0.545, to: 0.560)
+            if !moreFooterClear(footer: footer, privacy: privacy, limit: limit) {
+                dragMore(robot, from: 0.560, to: 0.545)
+                break
+            }
+        }
+    }
+
+    private static func moreFooterClear(footer: XCUIElement, privacy: XCUIElement, limit: CGFloat) -> Bool {
+        let footerFrame = footer.frame
+        let privacyFrame = privacy.frame
+        let footerClear = footer.exists
+            && footerFrame.height > 1
+            && footerFrame.minY >= 0
+            && footerFrame.maxY <= limit
+        let privacyClear = privacyFrame.height > 1
+            && privacyFrame.minY >= 0
+            && privacyFrame.maxY <= limit
+        return footerClear && privacyClear
+    }
+
+    private static func dragMore(_ robot: AppRobot, from startY: CGFloat, to endY: CGFloat) {
+        let start = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+        let end = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    private static func revealCustomCreate(_ robot: AppRobot) {
+        let create = robot.element("symptom.custom.create")
+        let done = robot.app.buttons.matching(
+            NSPredicate(format: "label == %@ OR label == %@", "Done", "Fertig")
+        ).firstMatch
+        for _ in 0..<5 {
+            let createFrame = create.frame
+            let doneTop = done.exists && done.frame.height > 1 ? done.frame.minY : robot.app.frame.height
+            let visible = create.exists
+                && createFrame.height > 1
+                && createFrame.minY >= 0
+                && createFrame.maxY + 8 <= doneTop
+            if visible { return }
+            dragMore(robot, from: 0.62, to: 0.42)
         }
     }
 
     private static func tabTop(_ robot: AppRobot) -> CGFloat {
-        let tab = robot.app.tabBars.firstMatch
+        let tab = robot.element("tab.more")
         if tab.exists, tab.frame.minY > 1 {
             return tab.frame.minY
         }
-        return robot.app.frame.height - 140
+        return robot.app.frame.height - 90
     }
 
     private func write(locale: String, file: String, output: StoreOutput) throws {
