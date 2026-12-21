@@ -19,7 +19,7 @@ What you can do
 • Save medications with a dose and a schedule, including cyclic apply and pause. Mark a planned dose Taken or Not taken. On-device reminders can nudge you at the planned time.
 • Add the Home Screen widget for today's remaining doses. Take on the widget records those doses for today.
 • Log periods. Score eleven symptoms from 1 to 4, and add up to eight names of your own. A blank score means you did not log it.
-• Cycle and Month show the same days. Trends shows one chart per symptom, cycle day across and strength from 1 to 4, one curve per logged cycle. A dose or schedule change is a mark for context, not a cause.
+• Cycle and Month show the same days. Trends shows one chart per symptom, cycle day across and strength from 1 to 4, stacked strips per logged cycle. A dose or schedule change is a mark for context, not a cause.
 • After two logged cycles, Cycle can show one sentence that compares this cycle so far with the same days of the previous cycle. The sentence does not say a dose change caused the difference.
 • More builds a PDF of recent cycles for a doctor visit. The PDF stays on this iPhone until you share it. It is not a medical record.
 • English and German. Switch in More. Export or import a JSON backup from More.
