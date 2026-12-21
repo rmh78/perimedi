@@ -5,15 +5,11 @@ import PeriDesign
 struct TrendsRulerPiece: Equatable {
     var minY: CGFloat? = nil
     var maxY: CGFloat? = nil
-    var plotMaxY: CGFloat? = nil
-    var clips: Bool? = nil
 
     func merged(with other: TrendsRulerPiece) -> TrendsRulerPiece {
         TrendsRulerPiece(
             minY: other.minY ?? minY,
-            maxY: other.maxY ?? maxY,
-            plotMaxY: other.plotMaxY ?? plotMaxY,
-            clips: other.clips ?? clips
+            maxY: other.maxY ?? maxY
         )
     }
 }
@@ -36,7 +32,7 @@ struct TrendsView: View {
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     @State private var selection = TrendsDaySelection()
     @State private var cache = TrendsChartCacheBox()
-    @State private var showTakenMedsAll = false
+    @State private var showDayDetail = false
 
     var body: some View {
         let storedIds = TrendsSelectionStorage.parse(selectedStorage)
@@ -75,8 +71,7 @@ struct TrendsView: View {
                     TrendsChartScreen(
                         chart: chart,
                         index: packed.index,
-                        selection: selection,
-                        showTakenMedsAll: $showTakenMedsAll
+                        selection: selection
                     )
                 }
                 Text(containerValue(result))
@@ -94,13 +89,31 @@ struct TrendsView: View {
             .transaction { $0.animation = nil }
         }
         .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .chart(let chart) = result.kind {
+                TrendsDayInspectorBar(
+                    chart: chart,
+                    selection: selection,
+                    onOpen: { showDayDetail = true },
+                    onClear: {
+                        selection.clear()
+                        showDayDetail = false
+                    }
+                )
+            }
+        }
         .overlay {
-            if showTakenMedsAll {
-                TrendsTakenMedsSheetLayer(
+            if showDayDetail {
+                TrendsDayDetailSheetLayer(
                     chart: packed.chart,
                     selection: selection,
-                    isPresented: $showTakenMedsAll
+                    isPresented: $showDayDetail
                 )
+            }
+        }
+        .onChange(of: selection.selectedDay) { _, day in
+            if day == nil {
+                showDayDetail = false
             }
         }
     }
@@ -156,7 +169,6 @@ private struct TrendsChartScreen: View {
     var chart: SymptomTrendChart
     var index: TrendsChartIndex
     var selection: TrendsDaySelection
-    @Binding var showTakenMedsAll: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: PeriSpace.row) {
@@ -172,11 +184,6 @@ private struct TrendsChartScreen: View {
                 }
             }
             cues()
-            TrendsTakenMedsCard(
-                chart: chart,
-                selection: selection,
-                showAllCycles: $showTakenMedsAll
-            )
             let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
             let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears(chart.cycles))
             VStack(alignment: .leading, spacing: PeriSpace.pad) {
@@ -191,8 +198,8 @@ private struct TrendsChartScreen: View {
                 }
             }
             .coordinateSpace(name: "trendsCards")
-            .accessibilityIdentifier(A11yID.trendsPlot)
             .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(A11yID.trendsPlot)
             .overlayPreferenceValue(TrendsRulerLayoutKey.self) { pieces in
                 if let shown {
                     stackRuler(
@@ -254,17 +261,8 @@ private struct TrendsChartScreen: View {
         pieces: [String: TrendsRulerPiece]
     ) -> [TrendsRulerSpan] {
         let spans = pieces.compactMap { _, piece -> TrendsRulerSpan? in
-            guard let minY = piece.minY,
-                  let maxY = piece.maxY,
-                  let plotMaxY = piece.plotMaxY,
-                  let clips = piece.clips
-            else { return nil }
-            return TrendsRulerSpan(
-                minY: minY,
-                maxY: maxY,
-                plotMaxY: plotMaxY,
-                clips: clips
-            )
+            guard let minY = piece.minY, let maxY = piece.maxY else { return nil }
+            return TrendsRulerSpan(minY: minY, maxY: maxY)
         }
         guard spans.count == chartCount else { return [] }
         return spans
@@ -417,39 +415,20 @@ private struct TrendsSymptomCard: View {
     var selection: TrendsDaySelection
 
     var body: some View {
-        let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
-        let lines = shown.map {
-            TrendsStyle.dayLines(day: $0, symptom: symptom, cycles: chart.cycles)
-        } ?? []
         return borderedCard(horizontal: PeriSpace.row) {
             VStack(alignment: .leading, spacing: PeriSpace.row) {
-                VStack(alignment: .leading, spacing: PeriSpace.row) {
-                    Text(app.symptomTitle(symptom.id))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(PeriColor.ink)
-                        .accessibilityIdentifier(A11yID.trendsSeries(symptom.id))
-                        .accessibilityValue("on")
-                    TrendsStripBoard(
-                        chart: chart,
-                        index: index,
-                        symptom: symptom,
-                        exposeCycleLabels: exposeCycleLabels,
-                        selection: selection
-                    )
-                }
-                .background {
-                    GeometryReader { geo in
-                        Color.clear.preference(
-                            key: TrendsRulerLayoutKey.self,
-                            value: [
-                                symptom.id: TrendsRulerPiece(
-                                    plotMaxY: geo.frame(in: .named("trendsCards")).maxY
-                                ),
-                            ]
-                        )
-                    }
-                }
-                readout(lines: lines)
+                Text(app.symptomTitle(symptom.id))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PeriColor.ink)
+                    .accessibilityIdentifier(A11yID.trendsSeries(symptom.id))
+                    .accessibilityValue("on")
+                TrendsStripBoard(
+                    chart: chart,
+                    index: index,
+                    symptom: symptom,
+                    exposeCycleLabels: exposeCycleLabels,
+                    selection: selection
+                )
             }
             .accessibilityElement(children: .contain)
         }
@@ -461,8 +440,7 @@ private struct TrendsSymptomCard: View {
                     value: [
                         symptom.id: TrendsRulerPiece(
                             minY: frame.minY,
-                            maxY: frame.maxY,
-                            clips: !lines.isEmpty
+                            maxY: frame.maxY
                         ),
                     ]
                 )
@@ -486,63 +464,7 @@ private struct TrendsSymptomCard: View {
                 RoundedRectangle(cornerRadius: PeriRadius.card, style: .continuous)
                     .strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline)
             )
-    }
-
-    @ViewBuilder
-    private func readout(lines: [TrendsDayLine]) -> some View {
-        if !lines.isEmpty {
-            let marks = lines.flatMap(\.marks)
-            Text(lines.map { lineCopy($0) }.joined(separator: "\n"))
-                .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(A11yID.trendsDetail(symptom.id))
-                .accessibilityValue(lines.map { lineValue($0) }.joined(separator: "\n"))
-            if !marks.isEmpty {
-                tickCopy(marks)
-            }
-        }
-    }
-
-    private func tickCopy(_ marks: [SymptomChangeMark]) -> some View {
-        let lines = marks.map { mark -> String in
-            let key = mark.field == .dose ? "trends.tick.dose" : "trends.tick.schedule"
-            return app.t(key, [
-                "name": mark.nameSnapshot,
-                "value": DoseUnitCopy.display(mark.newValue, languageCode: app.locale.language.rawValue),
-                "date": DateCopy.shortDay(mark.effectiveDate, locale: app.locale.language.locale),
-            ])
-        }
-        let value = marks.map { "\($0.nameSnapshot):\($0.newValue)" }.joined(separator: "\n")
-        return Text(lines.joined(separator: "\n"))
-            .font(.caption)
-            .foregroundStyle(PeriColor.inkMuted)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier(A11yID.trendsTickCopy(symptom.id))
-            .accessibilityValue(value)
-    }
-
-    private func lineCopy(_ line: TrendsDayLine) -> String {
-        if let strength = line.strength {
-            return app.t("trends.detail", [
-                "name": app.symptomTitle(line.symptomId),
-                "start": DateCopy.day(line.cycleStart, locale: app.locale.language.locale),
-                "day": "\(line.day)",
-                "strength": "\(strength)",
-            ])
-        }
-        return app.t("trends.detail.gap", [
-            "name": app.symptomTitle(line.symptomId),
-            "start": DateCopy.day(line.cycleStart, locale: app.locale.language.locale),
-            "day": "\(line.day)",
-        ])
-    }
-
-    private func lineValue(_ line: TrendsDayLine) -> String {
-        if let strength = line.strength {
-            return "id:\(line.symptomId),start:\(line.cycleStart),day:\(line.day),strength:\(strength)"
-        }
-        return "id:\(line.symptomId),start:\(line.cycleStart),day:\(line.day)"
+            .accessibilityElement(children: .contain)
     }
 }
 

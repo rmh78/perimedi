@@ -108,15 +108,15 @@ final class TrendsDayRulerTests: XCTestCase {
         )
     }
 
-    func testTheRulerStopsAboveAReadoutAndStillCrossesTheGap() {
+    func testTheRulerRunsThroughEveryCardAndTheGap() {
         let segments = TrendsStyle.rulerSegments([
-            TrendsRulerSpan(minY: 220, maxY: 400, plotMaxY: 360, clips: false),
-            TrendsRulerSpan(minY: 0, maxY: 200, plotMaxY: 150, clips: true),
+            TrendsRulerSpan(minY: 220, maxY: 400),
+            TrendsRulerSpan(minY: 0, maxY: 200),
         ])
         XCTAssertEqual(
             segments,
             [
-                TrendsRulerSegment(minY: 0, maxY: 150),
+                TrendsRulerSegment(minY: 0, maxY: 200),
                 TrendsRulerSegment(minY: 200, maxY: 220),
                 TrendsRulerSegment(minY: 220, maxY: 400),
             ]
