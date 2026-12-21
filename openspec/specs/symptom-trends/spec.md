@@ -281,11 +281,15 @@ Each symptom card SHALL place the cycle-date label close to the card’s left ed
 - **THEN** each bar is wider than half its day column and a thin gap remains between neighbors
 
 ### Requirement: A horizontal scrub moves the ruler
-Dragging horizontally along a cycle strip SHALL move the selected cycle day and the dashed ruler with the finger. A vertical drag SHALL keep scrolling the Trends page.
+Dragging horizontally on the chart stack SHALL move the selected cycle day and the dashed ruler with the finger. The drag SHALL keep working across every symptom card and the gaps between cards, including after a selected-day readout changes a card’s height. Cards SHALL stay compact when no day is selected. A vertical drag SHALL keep scrolling the Trends page. A horizontal scrub SHALL NOT scroll the page at the same time.
 
 #### Scenario: A sideways drag slides the ruler
 - **WHEN** the user drags horizontally along a cycle strip
 - **THEN** the selected day and the dashed ruler follow the finger
+
+#### Scenario: A sideways drag crosses a card gap
+- **WHEN** a day is selected, the matching readouts are visible, and the user drags horizontally on a symptom card below the first
+- **THEN** the selected day and the dashed ruler keep following the finger across later days
 
 #### Scenario: A vertical drag still scrolls
 - **WHEN** the user drags vertically on the Trends page

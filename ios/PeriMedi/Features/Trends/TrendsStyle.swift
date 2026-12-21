@@ -22,6 +22,16 @@ struct TrendsRulerSegment: Equatable {
     var maxY: CGFloat
 }
 
+enum TrendsStripMetrics {
+    static var height: CGFloat { PeriSpace.pad * 2 }
+    static var barArea: CGFloat { PeriSpace.pad + PeriSpace.row }
+    static var gap: CGFloat { (PeriSpace.pad + PeriSpace.row) / 2 }
+    static var labelGap: CGFloat { PeriSpace.row / 2 }
+    static var tickRow: CGFloat { PeriSpace.pad }
+    static var barCorner: CGFloat { PeriSpace.hairline * 3 }
+    static var selectionStroke: CGFloat { PeriSpace.hairline + PeriSpace.hairline / 2 }
+}
+
 enum TrendsStyle {
     static let barColor = PeriColor.blush600
     static let newestBarOpacity = 0.95
@@ -168,8 +178,19 @@ enum TrendsStyle {
         return min(max(index + 1, 1), days)
     }
 
+    /// Maps a finger x against the shared plot. Vertical position is ignored so a
+    /// card that grew, or a finger in the gap between cards, still names a day.
+    static func scrubDay(fingerX: CGFloat, plotMinX: CGFloat, slot: CGFloat, maxDay: Int) -> Int {
+        day(at: fingerX - plotMinX, slot: slot, maxDay: maxDay)
+    }
+
     static func claimsHorizontalScrub(dx: CGFloat, dy: CGFloat) -> Bool {
         abs(dx) > abs(dy)
+    }
+
+    static func barHeight(severity: Int) -> CGFloat {
+        let steps = CGFloat(min(4, max(1, severity)))
+        return TrendsStripMetrics.barArea * steps / 4
     }
 }
 

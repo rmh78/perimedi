@@ -63,6 +63,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         let gap = robot.value(of: "trends.detail.hot_flash")
         XCTAssertTrue(gap.contains("day:10"), gap)
         XCTAssertFalse(gap.contains("strength"), gap)
+        scrubSleepCardAndScroll()
     }
 
     private func chooseCycles(_ count: Int, label: String) {
@@ -155,6 +156,41 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         robot.waitGone(id: "trends.detail.hot_flash")
         robot.waitGone(id: "trends.detail.sleep")
         XCTAssertFalse(robot.exists("trends.detail.mood"))
+    }
+
+    /// Day 7 readouts expand the cards. A sideways drag on Sleep, below the first
+    /// card, still moves the ruler. A vertical drag still scrolls Trends.
+    private func scrubSleepCardAndScroll() {
+        robot.tap("trends.dot.hot_flash.2026-03-01.7")
+        robot.waitFor(id: "trends.ruler")
+        robot.waitFor(id: "trends.detail.hot_flash")
+        XCTAssertEqual(robot.element("trends.ruler").value as? String, "day:7")
+        robot.scrollTo("trends.dot.sleep.2026-03-01.7")
+        let sleep = robot.element("trends.dot.sleep.2026-03-01.7")
+        XCTAssertTrue(sleep.waitForExistence(timeout: 3), "missing sleep day 7")
+        let start = sleep.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let across = start.withOffset(CGVector(dx: 72, dy: 36))
+        start.press(forDuration: 0.05, thenDragTo: across)
+        XCTAssertTrue(
+            robot.spin(timeout: 3) {
+                let value = robot.element("trends.ruler").value as? String ?? ""
+                return value.hasPrefix("day:") && value != "day:7"
+            },
+            "ruler stayed on day 7 after a sideways drag on Sleep"
+        )
+        for _ in 0..<4 {
+            if robot.element("trends.cycles").frame.minY > 80 { break }
+            robot.app.swipeDown()
+        }
+        robot.waitFor(id: "trends.cycles")
+        let before = robot.element("trends.cycles").frame.minY
+        robot.app.swipeUp()
+        XCTAssertTrue(
+            robot.spin(timeout: 3) {
+                robot.element("trends.cycles").frame.minY < before - 8
+            },
+            "Trends did not scroll after a vertical drag"
+        )
     }
 
     private func launch(flag: String, clear: Bool) {
