@@ -13,8 +13,6 @@ struct TrendsDayLine: Equatable {
 struct TrendsRulerSpan: Equatable {
     var minY: CGFloat
     var maxY: CGFloat
-    var plotMaxY: CGFloat
-    var clips: Bool
 }
 
 struct TrendsRulerSegment: Equatable {
@@ -114,9 +112,8 @@ enum TrendsStyle {
         let ordered = cards.sorted { $0.minY < $1.minY }
         var segments: [TrendsRulerSegment] = []
         for (index, card) in ordered.enumerated() {
-            let end = card.clips ? min(max(card.plotMaxY, card.minY), card.maxY) : card.maxY
-            if end > card.minY {
-                segments.append(TrendsRulerSegment(minY: card.minY, maxY: end))
+            if card.maxY > card.minY {
+                segments.append(TrendsRulerSegment(minY: card.minY, maxY: card.maxY))
             }
             guard index + 1 < ordered.count else { continue }
             let next = ordered[index + 1]

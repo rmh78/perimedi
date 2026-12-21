@@ -1,7 +1,8 @@
 import XCTest
 
 /// Cycle-day Trends charts for the pull request artifact. Normal text size.
-/// Selects cycle day 7 on the top strip so the screenshots show the day ruler.
+/// Selects cycle day 7 on the top strip so the screenshots show the day ruler
+/// and the docked day-inspector bar.
 final class TrendsChartShotTests: PeriMediUITestCase {
     override func setUp() {
         super.setUp()
@@ -24,25 +25,24 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2026-01-04.2"), "day:2,strength:1")
         XCTAssertFalse(robot.exists("trends.dot.sleep.2026-01-04.2"))
         XCTAssertEqual(robot.value(of: "trends.dot.sleep.2026-02-01.5"), "day:5,strength:3")
+        XCTAssertFalse(robot.exists("trends.inspector"))
+        let idle = cardOrigins()
         showDay7(label: "Day 7")
-        assertDay7Readouts(includesAugust: false)
-        assertTakenMedsCard(german: false)
-        let hotLabel = robot.element("trends.detail.hot_flash").label
-        let sleepLabel = robot.element("trends.detail.sleep").label
-        XCTAssertTrue(hotLabel.contains("strength"), hotLabel)
-        XCTAssertTrue(sleepLabel.contains("strength"), sleepLabel)
+        assertDay7Inspector(german: false, includesAugust: false)
+        assertCardsStayPut(idle)
         keep("trends-charts-en")
-        robot.tap("trends.takenMeds.all")
-        robot.waitFor(id: "sheet.trendsTakenMeds")
+        robot.tap("trends.inspector.all")
+        robot.waitFor(id: "sheet.trendsDay")
+        XCTAssertEqual(robot.element("sheet.trendsDay").label, "Day 7")
+        assertDay7Sheet(includesAugust: false, german: false)
         robot.tap("sheet.close")
-        robot.waitGone(id: "sheet.trendsTakenMeds")
+        robot.waitGone(id: "sheet.trendsDay")
         chooseCycles(12, label: "12 cycles")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertEqual(robot.value(of: "trends.dot.hot_flash.2025-04-27.2"), "day:2,strength:1")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertTrue(robot.element("trends.cycle.2025-04-27").label.contains("2025"))
-        assertDay7Readouts(includesAugust: true)
-        assertTakenMedsCard(german: false)
+        assertDay7Inspector(german: false, includesAugust: true)
         keep("trends-charts-12-en")
         clearDay7()
         XCTAssertFalse(robot.exists("trends.dot.hot_flash.2026-02-01.10"))
@@ -61,6 +61,12 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(shownCycleCount(), "4")
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
         robot.tap("trends.tick.hot_flash.chg-dose")
+        robot.waitFor(id: "trends.inspector")
+        let changeHeader = robot.value(of: "trends.inspector")
+        XCTAssertTrue(changeHeader.contains("Day 10"), changeHeader)
+        XCTAssertTrue(changeHeader.contains("Change"), changeHeader)
+        robot.tap("trends.inspector")
+        robot.waitFor(id: "sheet.trendsDay")
         robot.waitFor(id: "trends.tickCopy.hot_flash")
         let tick = robot.value(of: "trends.tickCopy.hot_flash")
         XCTAssertTrue(tick.contains("Estrogel"), tick)
@@ -68,7 +74,10 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         robot.waitFor(id: "trends.detail.hot_flash")
         let gap = robot.value(of: "trends.detail.hot_flash")
         XCTAssertTrue(gap.contains("day:10"), gap)
-        XCTAssertFalse(gap.contains("strength"), gap)
+        XCTAssertTrue(gap.contains("start:2026-02-01,day:10"), gap)
+        XCTAssertFalse(gap.contains("start:2026-02-01,day:10,strength"), gap)
+        robot.tap("sheet.close")
+        robot.waitGone(id: "sheet.trendsDay")
         scrubSleepCardAndScroll()
     }
 
@@ -105,97 +114,134 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertFalse(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
         XCTAssertEqual(robot.element("trends.change").label, "Symptome wählen")
         XCTAssertFalse(robot.element("trends.axis").label.contains("Beschwerde"))
+        let idle = cardOrigins()
         showDay7(label: "Tag 7")
-        assertDay7Readouts(includesAugust: false)
-        assertTakenMedsCard(german: true)
-        let hot = robot.element("trends.detail.hot_flash").label
-        let sleep = robot.element("trends.detail.sleep").label
-        XCTAssertTrue(hot.contains("Tag"), hot)
-        XCTAssertTrue(hot.contains("Stärke"), hot)
-        XCTAssertFalse(hot.contains("Beschwerde"), hot)
-        XCTAssertTrue(sleep.contains("Tag"), sleep)
-        XCTAssertTrue(sleep.contains("Stärke"), sleep)
-        XCTAssertFalse(sleep.contains("Beschwerde"), sleep)
+        assertDay7Inspector(german: true, includesAugust: false)
+        assertCardsStayPut(idle)
         keep("trends-charts-de")
         chooseCycles(12, label: "12 Zyklen")
         XCTAssertEqual(shownCycleCount(), "12")
         XCTAssertTrue(robot.element("trends.cycle.2026-03-01").label.contains("2026"))
-        assertDay7Readouts(includesAugust: true)
-        assertTakenMedsCard(german: true)
+        assertDay7Inspector(german: true, includesAugust: true)
         keep("trends-charts-12-de")
-        clearDay7()
+        let twelve = cardOrigins()
+        robot.tap("trends.inspector.clear")
+        robot.waitGone(id: "trends.inspector")
+        robot.waitGone(id: "trends.ruler")
+        assertCardsStayPut(twelve)
     }
 
     /// Day 7 of the newest hot-flush row is on the top strip.
     private func showDay7(label: String) {
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
-        robot.waitFor(id: "trends.detail.hot_flash")
-        robot.waitFor(id: "trends.detail.sleep")
-        robot.waitFor(id: "trends.takenMeds")
+        robot.waitFor(id: "trends.inspector")
+        robot.waitFor(id: "trends.inspector.symptoms")
+        robot.waitFor(id: "trends.inspector.meds")
         let ruler = robot.element("trends.ruler")
         XCTAssertEqual(ruler.label, label)
         XCTAssertEqual(ruler.value as? String, "day:7")
     }
 
-    private func assertDay7Readouts(includesAugust: Bool) {
+    private func assertDay7Inspector(german: Bool, includesAugust: Bool) {
+        let inspector = robot.element("trends.inspector")
+        XCTAssertTrue(inspector.exists)
+        XCTAssertGreaterThan(inspector.frame.minY, robot.element("trends.series.hot_flash").frame.minY)
+        XCTAssertLessThan(inspector.frame.maxY, robot.element("tab.trends").frame.minY + 1)
+        let symptoms = robot.value(of: "trends.inspector.symptoms")
+        let meds = robot.value(of: "trends.inspector.meds")
+        let text = inspector.value as? String ?? ""
+        if german {
+            XCTAssertTrue(text.contains("Tag 7"), text)
+            XCTAssertTrue(symptoms.contains("Hitzewallungen"), symptoms)
+            XCTAssertTrue(symptoms.contains("Schlaf"), symptoms)
+            XCTAssertTrue(symptoms.contains("Niedrige Stimmung"), symptoms)
+            XCTAssertTrue(meds.contains("Hub"), meds)
+            XCTAssertFalse(text.contains("Beschwerde"), text)
+            XCTAssertEqual(robot.element("trends.inspector.clear").label, "Tag-Auswahl aufheben")
+        } else {
+            XCTAssertTrue(text.contains("Day 7"), text)
+            XCTAssertTrue(symptoms.contains("Hot flushes"), symptoms)
+            XCTAssertTrue(symptoms.contains("Sleep"), symptoms)
+            XCTAssertTrue(symptoms.contains("Low mood"), symptoms)
+            XCTAssertTrue(meds.contains("pump"), meds)
+            XCTAssertEqual(robot.element("trends.inspector.clear").label, "Clear day selection")
+        }
+        XCTAssertTrue(symptoms.contains("(2/") || symptoms.contains("(3/"), symptoms)
+        if includesAugust {
+            XCTAssertTrue(symptoms.contains("Low mood — (0/12)") || symptoms.contains("Niedrige Stimmung — (0/12)"), symptoms)
+        } else {
+            XCTAssertTrue(symptoms.contains("Low mood — (0/3)") || symptoms.contains("Niedrige Stimmung — (0/3)"), symptoms)
+        }
+        XCTAssertTrue(meds.contains("Estrogel"), meds)
+        XCTAssertTrue(meds.contains("2 pump") || meds.contains("2 Hub"), meds)
+        XCTAssertTrue(meds.contains("1 pump") || meds.contains("1 Hub"), meds)
+        XCTAssertFalse(robot.exists("trends.detail.hot_flash"))
+        XCTAssertFalse(robot.exists("trends.detail.sleep"))
+        XCTAssertFalse(robot.exists("trends.detail.mood"))
+        XCTAssertEqual(robot.element("trends.ruler").value as? String, "day:7")
+        if includesAugust {
+            XCTAssertTrue(symptoms.contains("/"), symptoms)
+        }
+        let height = inspector.frame.height
+        XCTAssertGreaterThan(height, 60)
+        XCTAssertLessThan(height, 160)
+    }
+
+    private func assertDay7Sheet(includesAugust: Bool, german: Bool) {
         let hot = robot.value(of: "trends.detail.hot_flash")
         XCTAssertTrue(hot.contains("id:hot_flash,start:2026-03-01,day:7,strength:2"), hot)
         XCTAssertTrue(hot.contains("id:hot_flash,start:2026-01-04,day:7,strength:1"), hot)
         XCTAssertLessThan(hot.range(of: "start:2026-03-01")!.lowerBound, hot.range(of: "start:2026-01-04")!.lowerBound)
         if includesAugust {
             XCTAssertTrue(hot.contains("id:hot_flash,start:2025-08-17,day:7,strength:1"), hot)
-            XCTAssertLessThan(
-                hot.range(of: "start:2026-01-04")!.lowerBound,
-                hot.range(of: "start:2025-08-17")!.lowerBound
-            )
         } else {
             XCTAssertFalse(hot.contains("2025-08-17"), hot)
         }
         let sleep = robot.value(of: "trends.detail.sleep")
         XCTAssertTrue(sleep.contains("id:sleep,start:2026-03-01,day:7,strength:4"), sleep)
         XCTAssertTrue(sleep.contains("id:sleep,start:2026-02-01,day:7,strength:3"), sleep)
-        XCTAssertLessThan(sleep.range(of: "start:2026-03-01")!.lowerBound, sleep.range(of: "start:2026-02-01")!.lowerBound)
-        XCTAssertFalse(robot.exists("trends.detail.mood"))
-        XCTAssertEqual(robot.element("trends.ruler").value as? String, "day:7")
+        let mood = robot.value(of: "trends.detail.mood")
+        XCTAssertTrue(mood.contains("id:mood,start:2026-03-01,day:7"), mood)
+        XCTAssertFalse(mood.contains("strength"), mood)
+        let sheet = robot.element("sheet.trendsDay").label
+        if german {
+            XCTAssertFalse(sheet.contains("Beschwerde"), sheet)
+        }
     }
 
     private func clearDay7() {
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
         robot.waitGone(id: "trends.ruler")
-        robot.waitGone(id: "trends.detail.hot_flash")
-        robot.waitGone(id: "trends.detail.sleep")
-        robot.waitGone(id: "trends.takenMeds")
-        XCTAssertFalse(robot.exists("trends.detail.mood"))
-        XCTAssertFalse(robot.exists("trends.takenMeds"))
-        XCTAssertFalse(robot.exists("trends.takenMeds.all"))
+        robot.waitGone(id: "trends.inspector")
+        XCTAssertFalse(robot.exists("trends.inspector"))
+        XCTAssertFalse(robot.exists("trends.detail.hot_flash"))
     }
 
-    private func assertTakenMedsCard(german: Bool) {
-        let card = robot.element("trends.takenMeds")
-        XCTAssertTrue(card.exists)
-        XCTAssertTrue(robot.exists("trends.takenMeds.all"))
-        XCTAssertLessThan(card.frame.maxY, robot.element("trends.series.hot_flash").frame.minY)
-        let text = card.label + " " + robot.value(of: "trends.takenMeds")
-        XCTAssertTrue(text.contains("Estrogel"), text)
-        if german {
-            XCTAssertTrue(text.contains("Medikamente") || card.label.contains("Medikamente"), text)
-            XCTAssertTrue(text.contains("Hub"), text)
-            XCTAssertFalse(text.contains("Beschwerde"), text)
-        } else {
-            XCTAssertTrue(text.contains("Medications taken on day 7") || card.label.contains("Medications"), text)
-            XCTAssertTrue(text.contains("pump"), text)
+    private func cardOrigins() -> [String: CGFloat] {
+        var origins: [String: CGFloat] = [:]
+        for id in ["hot_flash", "mood", "sleep"] {
+            origins[id] = robot.element("trends.series.\(id)").frame.minY
         }
-        XCTAssertTrue(text.contains("2 pump") || text.contains("2 Hub"), text)
-        XCTAssertTrue(text.contains("1 pump") || text.contains("1 Hub"), text)
+        origins["plot"] = robot.element("trends.plot").frame.minY
+        return origins
     }
 
-    /// Day 7 readouts expand the cards. A sideways drag on Sleep, below the first
-    /// card, still moves the ruler. A vertical drag still scrolls Trends.
+    private func assertCardsStayPut(_ idle: [String: CGFloat]) {
+        for (id, y) in idle {
+            let key = id == "plot" ? "trends.plot" : "trends.series.\(id)"
+            let now = robot.element(key).frame.minY
+            XCTAssertEqual(now, y, accuracy: 1.0, "\(key) moved from \(y) to \(now)")
+        }
+    }
+
+    /// A sideways drag on Sleep still moves the ruler. A vertical drag still scrolls Trends.
+    /// Symptom cards keep their height while the day changes.
     private func scrubSleepCardAndScroll() {
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
-        robot.waitFor(id: "trends.ruler")
-        robot.waitFor(id: "trends.detail.hot_flash")
+        robot.waitFor(id: "trends.inspector")
         XCTAssertEqual(robot.element("trends.ruler").value as? String, "day:7")
+        let height = robot.element("trends.inspector").frame.height
+        let origins = cardOrigins()
         robot.scrollTo("trends.dot.sleep.2026-03-01.7")
         let sleep = robot.element("trends.dot.sleep.2026-03-01.7")
         XCTAssertTrue(sleep.waitForExistence(timeout: 3), "missing sleep day 7")
@@ -209,10 +255,12 @@ final class TrendsChartShotTests: PeriMediUITestCase {
             },
             "ruler stayed on day 7 after a sideways drag on Sleep"
         )
+        XCTAssertEqual(robot.element("trends.inspector").frame.height, height, accuracy: 1.0)
         for _ in 0..<4 {
             if robot.element("trends.cycles").frame.minY > 80 { break }
             robot.app.swipeDown()
         }
+        assertCardsStayPut(origins)
         robot.waitFor(id: "trends.cycles")
         let before = robot.element("trends.cycles").frame.minY
         robot.app.swipeUp()

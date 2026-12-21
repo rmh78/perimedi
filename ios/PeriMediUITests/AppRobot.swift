@@ -150,8 +150,13 @@ final class AppRobot {
             return [.other, .button]
         case "trends.screen":
             return [.other]
-        case "trends.detail", "trends.markKey", "trends.ruler":
+        case "trends.detail", "trends.markKey", "trends.ruler",
+             "trends.inspector.symptoms", "trends.inspector.meds":
             return [.other, .staticText, .group]
+        case "trends.inspector":
+            return [.button, .other, .group]
+        case "sheet.trendsDay":
+            return [.button, .staticText]
         case "cycle.chip.period", "cycle.pager.label", "trends.status", "trends.empty",
              "trends.axis", "visit.range":
             return [.staticText]

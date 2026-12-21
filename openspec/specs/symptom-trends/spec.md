@@ -18,11 +18,11 @@ The system SHALL present Trends as a primary bottom-navigation destination, not 
 - **THEN** the Trends charts are not embedded on that screen
 
 ### Requirement: One chart per symptom
-The Trends screen SHALL show one strip block for each chosen symptom and SHALL NOT show the previous single chart of days scored. Each symptom block SHALL sit in its own bordered card with that symptom’s name, its strips, the day ticks, and any tapped-day readout. The user SHALL be able to show any number of symptom blocks. Blocks SHALL appear in the order the symptoms were added.
+The Trends screen SHALL show one strip block for each chosen symptom and SHALL NOT show the previous single chart of days scored. Each symptom block SHALL sit in its own bordered card with that symptom’s name, its strips, and the day ticks. The user SHALL be able to show any number of symptom blocks. Blocks SHALL appear in the order the symptoms were added.
 
 #### Scenario: Each symptom is its own card
 - **WHEN** two symptoms are shown
-- **THEN** each symptom’s name, strips, day ticks, and readout sit in that symptom’s own bordered card
+- **THEN** each symptom’s name, strips, and day ticks sit in that symptom’s own bordered card
 
 #### Scenario: Added order is kept
 - **WHEN** the user turns on a symptom that was not shown
@@ -193,36 +193,29 @@ Every displayed cycle strip that has a logged score on the selected cycle day SH
 - **WHEN** hot flushes and sleep are each scored on day 7 of two displayed cycles and the user activates day 7
 - **THEN** every one of those hot-flush and sleep strips shows the selected bar outline
 
-### Requirement: Each card lists its matching cycles
-Each symptom card that has at least one logged score or dose or schedule change on the selected day SHALL list every matching cycle under that card’s day ticks, newest cycle first.
+### Requirement: Selecting a day does not change card height
+Selecting, scrubbing, or clearing a cycle day SHALL leave every symptom card the same height. Cards SHALL NOT grow a readout under the day ticks.
 
-#### Scenario: One day lists every matching cycle
-- **WHEN** hot flushes are scored on day 7 of two displayed cycles, sleep is scored on day 7 of two displayed cycles, and the user activates day 7
-- **THEN** hot flushes and sleep each list both matching cycles newest first under their own day ticks
+#### Scenario: Day 7 leaves the cards the same height
+- **WHEN** the user activates day 7, scrubs to another day, and then clears the day
+- **THEN** every symptom card stays the same height as before the day was selected
 
-### Requirement: A listed cycle names the score
-Each listed cycle SHALL name the symptom, the period start, and the cycle day, and SHALL name the strength when that cycle has a score. Copy SHALL follow the active language. German copy SHALL use “Symptom” and SHALL NOT use “Beschwerde”.
+### Requirement: A quiet card still shows the ruler
+A card with no score and no dose or schedule change on the selected day SHALL show the dashed ruler and no selected outline.
 
-#### Scenario: A listed cycle names the score
-- **WHEN** the user activates a day column that has a score
-- **THEN** that cycle’s line under its card names the symptom, the period start, the cycle day, and the strength, and German copy uses Symptom and does not use Beschwerde
-
-### Requirement: A quiet card has no readout
-A card with no score and no dose or schedule change on the selected day SHALL show the dashed ruler, no selected outline, and no readout under its ticks.
-
-#### Scenario: Low mood has no readout on day 7
+#### Scenario: Low mood has no outline on day 7
 - **WHEN** low mood has no score and no dose or schedule change on day 7 and the user activates day 7
-- **THEN** low mood shows the ruler with no outline and no readout
+- **THEN** low mood shows the ruler with no outline
 
 ### Requirement: Tap empty plot clears the selection
-Activating empty plot area SHALL clear the selected day, every bar outline, every card readout, and the day ruler.
+Activating empty plot area SHALL clear the selected day, every bar outline, the day ruler, and the day inspector bar.
 
 #### Scenario: Tap empty plot clears
 - **WHEN** a day is selected and the user taps the plot away from any day column
-- **THEN** every outline, every readout, and the day ruler are gone
+- **THEN** every outline, the day ruler, and the day inspector bar are gone
 
 ### Requirement: One day ruler across the cards
-Selecting a cycle day SHALL set that day on every symptom card. A dashed line SHALL run through every card and the gaps between cards, centered on that day, and SHALL NOT intercept taps. On a card that lists matching cycles, the line SHALL stop above that readout so the text stays legible. A badge at the top SHALL read “Day D” in English and “Tag D” in German and SHALL stay inside the plot.
+Selecting a cycle day SHALL set that day on every symptom card. A dashed line SHALL run through every card and the gaps between cards, centered on that day, and SHALL NOT intercept taps. The line SHALL run through the full height of each card. A badge at the top SHALL read “Day D” in English and “Tag D” in German and SHALL stay inside the plot.
 
 #### Scenario: A tap draws the ruler on every card
 - **WHEN** the user activates a scored day on one symptom card
@@ -236,56 +229,71 @@ Selecting a cycle day SHALL set that day on every symptom card. A dashed line SH
 - **WHEN** the selected day is the first or last day of the shared axis
 - **THEN** the badge stays inside the plot and the line stays centered on that day
 
-#### Scenario: The line stops above the readout
-- **WHEN** a card lists one or more matching cycles under its day ticks
-- **THEN** the dashed line ends above that text and the readout stays readable in both the 3-cycle and 12-cycle layouts
+#### Scenario: The line runs through each card
+- **WHEN** a day is selected
+- **THEN** the dashed line runs through the full height of every symptom card in both the 3-cycle and 12-cycle layouts
 
 ### Requirement: The selected day clears the ruler
-Activating the already selected cycle day again SHALL clear the dashed line, the badge, every bar outline, and every card readout.
+Activating the already selected cycle day again SHALL clear the dashed line, the badge, every bar outline, and the day inspector bar. The clear control on that bar SHALL do the same.
 
 #### Scenario: The selected day clears the ruler
 - **WHEN** the user activates a column on the already selected cycle day
-- **THEN** the dashed line, the badge, every outline, and every readout are gone
+- **THEN** the dashed line, the badge, every outline, and the day inspector bar are gone
 
-### Requirement: A selected day shows medications taken
-While a cycle day is selected, Trends SHALL show a bordered card above the symptom cards titled “Medications taken on day D” (German: “Medikamente genommen an Tag D”). The card SHALL list only doses logged as taken on that cycle day. The dashed ruler SHALL NOT cross the card. Clearing the day SHALL hide the card.
+### Requirement: A selected day shows a docked inspector bar
+While a cycle day is selected, Trends SHALL show one fixed-height bar docked above the bottom navigation. The bar SHALL hide when no day is selected and SHALL leave no empty reserved space. The bar SHALL name “Day D” (German: “Tag D”), show one compact line per selected symptom, and show one medications line. The bar height SHALL stay the same while the selected day changes.
 
-#### Scenario: Day 7 shows the medications card
+#### Scenario: Day 7 shows the docked bar
 - **WHEN** the user selects cycle day 7
-- **THEN** the medications card is visible above the symptom cards and the dashed ruler does not cross it
+- **THEN** the docked bar is visible above the bottom navigation and names Day 7
 
-#### Scenario: Clearing the day hides the medications card
+#### Scenario: Clearing the day hides the bar
 - **WHEN** cycle day 7 is selected and the user clears that day
-- **THEN** the medications card is gone
+- **THEN** the docked bar is gone
+
+### Requirement: The inspector bar summarises symptoms
+Each selected symptom SHALL appear as “Name strength (logged/reaching)”, joined in chart order. Strength SHALL be the logged value, a min–max range, or an em dash when that symptom has no score on the day. The bar SHALL keep one reserved line when one symptom is shown and two reserved lines when two or more are shown.
+
+#### Scenario: Day 7 names each shown symptom
+- **WHEN** hot flushes, low mood, and sleep are shown and the user selects day 7
+- **THEN** the bar lists those three symptoms with strength and logged/reaching counts
 
 ### Requirement: Taken medications use the stored dose
-The card SHALL name each taken medication and the dose stored on that taken log. When a taken log has no stored dose, the card SHALL use the medication’s current dose. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
+The medications line SHALL name each taken medication and the dose stored on that taken log. When a taken log has no stored dose, the line SHALL use the medication’s current dose. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
 
 #### Scenario: Mixed historical doses stay distinct
 - **WHEN** one displayed cycle has Estrogel taken at 2 pumps on day 7 and another has 1 pump
-- **THEN** the card shows both doses and does not rewrite the older cycle with the current dose
+- **THEN** the bar shows both doses and does not rewrite the older cycle with the current dose
 
-#### Scenario: German pump unit on the card
+#### Scenario: German pump unit on the bar
 - **WHEN** the active language is German and a taken pump dose is listed
 - **THEN** the unit reads Hub and the copy does not use Beschwerde
 
 ### Requirement: Taken medications group matching cycles
-Cycles shorter than the selected day SHALL be omitted. Cycles with the same taken medication and dose set SHALL share one line, newest group first. When every remaining cycle matches, the card SHALL read “All N cycles” (German: “Alle N Zyklen”). When none were taken, the card SHALL say that no medication was logged as taken on that day.
+Cycles shorter than the selected day SHALL be omitted. Matching taken sets SHALL share one group, newest first. When every remaining cycle matches and more than one remains, the line SHALL read “All N cycles” (German: “Alle N Zyklen”). One remaining cycle SHALL name its date. None taken SHALL read “No medications logged” (German: “Keine Medikamente eingetragen”). A mixed empty group SHALL use that same empty copy after its dates.
 
 #### Scenario: Matching cycles share one line
-- **WHEN** every remaining cycle has the same taken medications and doses on the selected day
-- **THEN** the card shows one all-cycles line for that set
+- **WHEN** every remaining cycle has the same taken medications and doses on the selected day and more than one cycle remains
+- **THEN** the bar shows one all-cycles line for that set
+
+#### Scenario: One remaining cycle names its date
+- **WHEN** only one displayed cycle reaches the selected day
+- **THEN** the medications line names that cycle’s date and does not say All 1 cycles
 
 #### Scenario: No taken medication
 - **WHEN** no remaining cycle has a dose logged as taken on the selected day
-- **THEN** the card says that no medication was logged as taken on that day in these cycles
+- **THEN** the bar reads No medications logged
 
-### Requirement: Show all cycles lists each remaining cycle
-The card SHALL show at most three group lines. “Show all cycles” (German: “Alle Zyklen zeigen”) SHALL open a sheet of one line per remaining cycle, newest first. Close SHALL dismiss that sheet.
+#### Scenario: A mixed empty cycle is named
+- **WHEN** one remaining cycle has a taken medication and another has none
+- **THEN** the empty cycle’s dates are followed by No medications logged
 
-#### Scenario: Show all cycles lists each remaining cycle
-- **WHEN** more than one cycle remains and the user opens Show all cycles
-- **THEN** the sheet lists one line per remaining cycle, newest first, and Close dismisses it
+### Requirement: The day inspector opens a Day D sheet
+Tapping the docked bar or “All cycles ›” (German: “Alle Zyklen ›”) SHALL open a sheet titled “Day D” (German: “Tag D”). The sheet SHALL list medications for every remaining cycle, newest first, then any dose or schedule change on that day. It SHALL then list each selected symptom with one row per remaining cycle, newest first, naming the strength or “No entry” (German: “Kein Eintrag”). Close SHALL dismiss that sheet. German symptom copy SHALL use Symptome and SHALL NOT use Beschwerde.
+
+#### Scenario: All cycles opens the Day 7 sheet
+- **WHEN** day 7 is selected and the user opens All cycles
+- **THEN** the sheet title is Day 7, medications and symptoms are listed newest cycle first, and Close dismisses it
 
 ### Requirement: The selected day reads stronger
 Bars on the selected cycle day SHALL read at full strength. Bars on other days SHALL read slightly calmer. The matching day tick SHALL read stronger.
@@ -295,19 +303,19 @@ Bars on the selected cycle day SHALL read at full strength. Bars on other days S
 - **THEN** bars on that day read at full strength, other bars read slightly calmer, and that day’s tick reads stronger
 
 ### Requirement: The ruler follows what is shown
-Changing the cycle count or the shown symptoms SHALL keep the selected day while at least one symptom card remains and that day is still on the shared axis. Each remaining card SHALL update its outlines and its readout for that day. The system SHALL clear the ruler, the outlines, and the readouts when no symptom card remains, or when the day is past the shared axis.
+Changing the cycle count or the shown symptoms SHALL keep the selected day while at least one symptom card remains and that day is still on the shared axis. Each remaining card SHALL update its outlines for that day, and the docked bar SHALL update its summaries. The system SHALL clear the ruler, the outlines, and the bar when no symptom card remains, or when the day is past the shared axis.
 
 #### Scenario: More cycles keep the selected day
 - **WHEN** a day is selected and the user shows more cycles that still include that day
-- **THEN** the ruler stays on that day and a newly shown cycle with a score on that day is added to that symptom’s readout, newest cycle first
+- **THEN** the ruler stays on that day and the docked bar updates its symptom and medication summaries
 
 #### Scenario: Turning one symptom off keeps the day
 - **WHEN** a day is selected and the user turns off one shown symptom while another symptom card remains
-- **THEN** the ruler stays on that day and the remaining cards update their outlines and readouts
+- **THEN** the ruler stays on that day and the remaining cards update their outlines
 
 #### Scenario: Turning every symptom off clears the ruler
 - **WHEN** a day is selected and the user turns off every symptom
-- **THEN** the ruler and every readout are gone
+- **THEN** the ruler and the docked bar are gone
 
 ### Requirement: Compact dates and wider bars
 Each symptom card SHALL place the cycle-date label close to the card’s left edge. The label column SHALL fit a short English or German date, such as “Mar 1” or “12. Okt”, without clipping or wrapping. A thin gap SHALL separate that label from day 1. Mini bars SHALL use the wider plot and SHALL keep a thin gap so neighboring days stay separate.
@@ -321,14 +329,14 @@ Each symptom card SHALL place the cycle-date label close to the card’s left ed
 - **THEN** each bar is wider than half its day column and a thin gap remains between neighbors
 
 ### Requirement: A horizontal scrub moves the ruler
-Dragging horizontally on the chart stack SHALL move the selected cycle day and the dashed ruler with the finger. The drag SHALL keep working across every symptom card and the gaps between cards, including after a selected-day readout changes a card’s height. Cards SHALL stay compact when no day is selected. A vertical drag SHALL keep scrolling the Trends page. A horizontal scrub SHALL NOT scroll the page at the same time.
+Dragging horizontally on the chart stack SHALL move the selected cycle day and the dashed ruler with the finger. The drag SHALL keep working across every symptom card and the gaps between cards. Cards SHALL stay compact whether or not a day is selected. A vertical drag SHALL keep scrolling the Trends page. A horizontal scrub SHALL NOT scroll the page at the same time.
 
 #### Scenario: A sideways drag slides the ruler
 - **WHEN** the user drags horizontally along a cycle strip
 - **THEN** the selected day and the dashed ruler follow the finger
 
 #### Scenario: A sideways drag crosses a card gap
-- **WHEN** a day is selected, the matching readouts are visible, and the user drags horizontally on a symptom card below the first
+- **WHEN** a day is selected and the user drags horizontally on a symptom card below the first
 - **THEN** the selected day and the dashed ruler keep following the finger across later days
 
 #### Scenario: A vertical drag still scrolls
@@ -347,11 +355,11 @@ When a stored dose or schedule change falls inside a displayed cycle, each sympt
 - **THEN** that strip draws the strength bar and the triangle
 
 ### Requirement: A gap-day mark is not a bar
-When the change’s day has no score, the strip SHALL show the triangle and SHALL NOT draw a strength bar. That cycle’s line SHALL name the change and SHALL NOT name a strength.
+When the change’s day has no score, the strip SHALL show the triangle and SHALL NOT draw a strength bar. The day sheet SHALL name the change and SHALL list that cycle as no entry for a symptom with no score.
 
 #### Scenario: A change on a gap day
 - **WHEN** a stored dose or schedule change falls on a displayed cycle day with no score for that symptom
-- **THEN** that strip shows the triangle, draws no strength bar, and that cycle’s line under the card names the change and does not name a strength
+- **THEN** that strip shows the triangle, draws no strength bar, and the day sheet names the change and lists that cycle as no entry
 
 ### Requirement: Changes and scores before a cycle day are omitted
 A change whose effective date is before the first logged period start, or outside the displayed cycles, SHALL NOT be shown. A score dated before the first logged period start SHALL NOT be plotted.
@@ -369,7 +377,7 @@ A change whose effective date is before the first logged period start, or outsid
 - **THEN** that score is not plotted
 
 ### Requirement: A mark names the change and does not claim a cause
-Activating a mark SHALL show the medication name snapshot and the new value. The mark SHALL NOT claim the change caused a symptom difference and SHALL NOT advise a treatment change. German copy SHALL use Hub for a pump unit. The medication name MAY stay as stored.
+Activating a mark SHALL select that day. The docked bar SHALL mark that a change sits on the day, and the day sheet SHALL show the medication name snapshot and the new value. The mark SHALL NOT claim the change caused a symptom difference and SHALL NOT advise a treatment change. German copy SHALL use Hub for a pump unit. The medication name MAY stay as stored.
 
 #### Scenario: Activating a mark
 - **WHEN** the user activates a dose-change mark
@@ -377,7 +385,7 @@ Activating a mark SHALL show the medication name snapshot and the new value. The
 
 #### Scenario: A scored day includes the change note
 - **WHEN** the user activates a day that has a score and a dose change
-- **THEN** the readout shows the strength and the medication name and new dose, and does not claim the change caused a symptom difference
+- **THEN** the day sheet shows the strength and the medication name and new dose, and does not claim the change caused a symptom difference
 
 #### Scenario: German pump unit on the mark
 - **WHEN** the active language is German and the user activates a dose-change mark for a pump medication
