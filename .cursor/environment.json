@@ -1,0 +1,8 @@
+{
+  "platform": "macos",
+  "macos": {
+    "xcode": "27.2"
+  },
+  "baseInstall": "set -euo pipefail\ncd /tmp\nexport PATH=\"/opt/homebrew/bin:$PATH\"\nnpm install -g @fission-ai/openspec@2.3.0\nopenspec --version",
+  "install": "set -euo pipefail\n[ ! -d '/agent/repos/perimedi' ] || cd '/agent/repos/perimedi' || exit $?\nexport PATH=\"/opt/homebrew/bin:$PATH\"\nswift package resolve --package-path ios\nswift package resolve --package-path ios/Packages/PeriDesign"
+}
