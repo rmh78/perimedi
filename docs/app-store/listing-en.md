@@ -1,14 +1,14 @@
 # App Store listing (English)
 
 **Name:** PeriMedi
-**Subtitle (30):** Perimenopause companion
+**Subtitle (30):** Perimenopause & HRT Tracker
 **Category:** Health & Fitness
 **Price (v1):** Free
 **Regulated medical device:** No
 
 ## Promotional text (170)
 
-Log medications, periods, and your own symptoms. Cycle, month, and trends. Visit PDF and a Home Screen widget for today's doses. On this iPhone. Not medical advice.
+Track perimenopause medications, periods & symptoms with reminders, widget, and a doctor-visit PDF. Free, no ads, no account, private on your iPhone. Not medical advice.
 
 ## Description
 
@@ -32,7 +32,7 @@ PeriMedi does not diagnose, treat, or recommend a medication change. It is not a
 
 ## Keywords (100)
 
-perimenopause,HRT,menopause,cycle,symptoms,medication,reminder,period,trends
+menopause,symptoms,diary,log,cycle,period,medication,hormone,estrogen,progesterone,reminder,doctor
 
 ## What's New (1.0)
 

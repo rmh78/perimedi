@@ -1,14 +1,14 @@
 # App Store listing (German)
 
 **Name:** PeriMedi
-**Untertitel (30):** Perimenopause-Begleiterin
+**Untertitel (30):** Perimenopause & HRT-Tagebuch
 **Kategorie:** Gesundheit und Fitness
 **Preis (v1):** Gratis
 **Reguliertes Medizinprodukt:** Nein
 
 ## Werbetext (170)
 
-Medikamente, Perioden und eigene Symptome. Zyklus, Monat und Verlauf. PDF zum Arztbesuch und ein Widget für heutige Dosen. Auf diesem iPhone. Kein medizinischer Rat.
+Wechseljahre-Tagebuch für Medikamente, Zyklus & Symptome – mit Erinnerungen, Widget und Arzt-PDF. Komplett kostenlos, werbefrei, ohne Konto. Kein medizinischer Rat.
 
 ## Beschreibung
 
@@ -32,7 +32,7 @@ PeriMedi stellt keine Diagnose, behandelt nicht und empfiehlt keine Medikamenten
 
 ## Keywords (100)
 
-Perimenopause,HRT,Wechseljahre,Zyklus,Symptome,Medikament,Erinnerung,Periode,Verlauf
+Wechseljahre,Symptome,Zyklus,Periode,Medikament,Erinnerung,Hormone,Progesteron,Östrogen,Arzt,PDF
 
 ## Neu (1.0)
 
