@@ -158,7 +158,7 @@ final class AppRobot {
         case "sheet.trendsDay":
             return [.button, .staticText]
         case "cycle.chip.period", "cycle.pager.label", "trends.status", "trends.empty",
-             "trends.axis", "visit.range":
+             "trends.axis", "trends.doseAxis", "visit.range":
             return [.staticText]
         case "sheet.med", "sheet.period", "sheet.symptom", "sheet.trends",
              "cycle.empty.meds", "cycle.effect", "visit.pdf.preview":
@@ -180,7 +180,9 @@ final class AppRobot {
         if id.hasPrefix("trends.detail.") || id.hasPrefix("trends.tickCopy.") {
             return [.staticText, .other, .group]
         }
-        if id.hasPrefix("trends.series.") {
+        if id.hasPrefix("trends.series.") || id.hasPrefix("trends.dose.")
+            || id.hasPrefix("trends.doseEmpty.")
+        {
             return [.button, .staticText]
         }
         if id.hasPrefix("trends.cycle.") {

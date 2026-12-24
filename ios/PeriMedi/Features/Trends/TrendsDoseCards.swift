@@ -60,13 +60,12 @@ struct TrendsDoseCard: View {
                     Text(dose.name)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(PeriColor.ink)
+                        .accessibilityIdentifier(A11yID.trendsDose(dose.medicationId))
+                        .accessibilityValue("on")
                     Text(scaleCopy)
                         .font(.caption)
                         .foregroundStyle(PeriColor.inkSoft)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(A11yID.trendsDose(dose.medicationId))
-                .accessibilityValue("on")
                 if dose.hasLoggedDose {
                     TrendsDoseStripBoard(
                         chart: chart,
