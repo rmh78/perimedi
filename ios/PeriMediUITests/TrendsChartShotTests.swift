@@ -90,6 +90,10 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     }
 
     private func chooseCycles(_ count: Int, label: String) {
+        for _ in 0..<6 {
+            if robot.exists("trends.cycles"), robot.element("trends.cycles").isHittable { break }
+            robot.app.swipeDown()
+        }
         robot.tap("trends.cycles")
         let id = "trends.cycles.\(count)"
         XCTAssertTrue(
