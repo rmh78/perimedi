@@ -152,11 +152,22 @@ The system SHALL store the chosen symptoms, the order of those charts, and the c
 - **THEN** that symptom drops out of the saved list and Trends shows no message about the removal
 
 ### Requirement: Choose charts sheet
-The chart picker button SHALL read “Choose charts” (German: “Diagramme wählen”). It SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. The sheet SHALL also show a Medications group (German: Medikamente). Each medication SHALL be its own on or off choice. Turning a symptom on SHALL add its chart. Turning it off SHALL remove its chart. There SHALL be no limit of three. Medication selection SHALL be stored separately from symptom selection. Dose cards SHALL be hidden until a medication is turned on.
+The chart picker button SHALL read “Choose charts” (German: “Diagramme wählen”). It SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. Turning a symptom on SHALL add its chart. Turning it off SHALL remove its chart. There SHALL be no limit of three.
 
 #### Scenario: Sheet title and groups
 - **WHEN** the user opens Choose charts
-- **THEN** the sheet title is “Show on chart” in English and “Im Diagramm zeigen” in German, catalog symptoms use the same groups as the symptom log, each custom symptom is under Custom (German: Eigene), and each medication is under Medications (German: Medikamente)
+- **THEN** the sheet title is “Show on chart” in English and “Im Diagramm zeigen” in German, catalog symptoms use the same groups as the symptom log, and each custom symptom is under Custom (German: Eigene)
+
+### Requirement: Choose charts lists medications
+The Choose charts sheet SHALL show a Medications group (German: Medikamente). Each medication SHALL be its own on or off choice. Medication selection SHALL be stored separately from symptom selection. Dose cards SHALL be hidden until a medication is turned on.
+
+#### Scenario: Medications appear as their own choices
+- **WHEN** the user opens Choose charts
+- **THEN** each medication is under Medications (German: Medikamente) as its own on or off choice
+
+#### Scenario: Medication selection is stored separately
+- **WHEN** the user turns a medication on and later changes which symptoms are shown
+- **THEN** that medication stays selected and the dose card stays independent of the symptom list
 
 ### Requirement: The sheet closes without Done
 The sheet SHALL close from the top-left close control and SHALL NOT require a Done button or a Cancel button.
@@ -414,7 +425,7 @@ With logged cycles but no scores in any of them, copy SHALL be equivalent to “
 - **THEN** Trends shows a title, then copy equivalent to “No symptom scores in these cycles yet.” in the same full-width card as the chart
 
 ### Requirement: Optional dose cards sit below symptom cards
-Trends SHALL show one optional dose card per selected medication below the symptom cards, in the same stack. Dose cards SHALL be hidden by default. The system SHALL NOT add a new tab and SHALL NOT overlay dose on a symptom chart. Each dose card SHALL use the same stacked mini-strips, newest cycle on top, with cycle day on the x axis. Bar height SHALL be that day’s logged dose on that medication’s own scale, starting at 0. Multiple taken doses of the same medication on one day SHALL be summed. The card SHALL name the medication and the scale. The name SHALL always show. Bars SHALL use a muted color per medication, different from symptom bars. A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar. The dashed day ruler and the existing change triangles SHALL run through the dose cards. The docked day bar SHALL stay fixed-height. Copy SHALL read “Bar height = logged dose” (German: “Balkenhöhe = eingetragene Dosis”). Unreadable copy SHALL read “Dose logged, amount not shown” (German: “Dosis eingetragen, Menge nicht dargestellt”). A day with no dose SHALL read “No dose logged” (German: “Keine Dosis eingetragen”). An empty card SHALL read “No doses logged in these cycles.” (German: “Keine Dosen in diesen Zyklen eingetragen.”). German copy SHALL keep Symptom and Hub. The cards SHALL NOT give medical advice or causal wording. A taken log with no stored dose SHALL NOT invent a historical dose.
+Trends SHALL show one optional dose card per selected medication below the symptom cards, in the same stack. Dose cards SHALL be hidden by default. The system SHALL NOT add a new tab and SHALL NOT overlay dose on a symptom chart.
 
 #### Scenario: Dose cards stay hidden until chosen
 - **WHEN** Trends draws symptom charts and the user has not turned on a medication
@@ -424,6 +435,23 @@ Trends SHALL show one optional dose card per selected medication below the sympt
 - **WHEN** the user turns on a medication in Choose charts
 - **THEN** that medication’s dose card appears below the symptom cards, named with the medication and its scale
 
+### Requirement: Dose cards use stacked cycle strips
+Each dose card SHALL use the same stacked mini-strips, newest cycle on top, with cycle day on the x axis. Bar height SHALL be that day’s logged dose on that medication’s own scale, starting at 0. Multiple taken doses of the same medication on one day SHALL be summed.
+
+#### Scenario: Same-day taken doses are summed
+- **WHEN** one medication has two taken doses on the same cycle day
+- **THEN** that day’s bar height is the sum of those logged doses
+
+### Requirement: A dose card names the medication and scale
+The card SHALL name the medication and the scale. The name SHALL always show. Bars SHALL use a muted color per medication, different from symptom bars.
+
+#### Scenario: The dose card keeps the medication name
+- **WHEN** a medication dose card is shown
+- **THEN** the card names that medication and its scale, and its bars use a muted color different from the symptom bars
+
+### Requirement: A missing or unreadable dose is not a guessed bar
+A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar.
+
 #### Scenario: A missing dose day is a gap
 - **WHEN** a medication has a taken dose on cycle day 2 and none on cycle day 3
 - **THEN** that strip has no bar on cycle day 3
@@ -431,3 +459,24 @@ Trends SHALL show one optional dose card per selected medication below the sympt
 #### Scenario: Unreadable dose is a mark
 - **WHEN** a taken dose is logged with text the system cannot read
 - **THEN** that day shows a mark and the copy says the amount is not shown
+
+### Requirement: Dose cards keep the day ruler
+The dashed day ruler and the existing change triangles SHALL run through the dose cards. The docked day bar SHALL stay fixed-height.
+
+#### Scenario: The ruler runs through a dose card
+- **WHEN** a dose card is shown and a cycle day is selected
+- **THEN** the dashed day ruler and any change triangle for that day run through the dose card, and the docked day bar stays the same height
+
+### Requirement: Dose card copy names the logged dose
+Copy SHALL read “Bar height = logged dose” (German: “Balkenhöhe = eingetragene Dosis”). Unreadable copy SHALL read “Dose logged, amount not shown” (German: “Dosis eingetragen, Menge nicht dargestellt”). A day with no dose SHALL read “No dose logged” (German: “Keine Dosis eingetragen”). An empty card SHALL read “No doses logged in these cycles.” (German: “Keine Dosen in diesen Zyklen eingetragen.”).
+
+#### Scenario: Dose card copy is shown in English and German
+- **WHEN** a dose card is shown
+- **THEN** the axis copy, unreadable copy, empty-day copy, and empty-card copy match the English and German strings named in this requirement
+
+### Requirement: Dose cards give no medical advice
+German copy SHALL keep Symptom and Hub. The cards SHALL NOT give medical advice or causal wording. A taken log with no stored dose SHALL NOT invent a historical dose.
+
+#### Scenario: A legacy taken log keeps no invented dose
+- **WHEN** a taken log has no stored dose
+- **THEN** the dose card does not invent a historical dose for that log
