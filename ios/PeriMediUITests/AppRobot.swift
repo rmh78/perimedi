@@ -185,6 +185,9 @@ final class AppRobot {
         {
             return [.button, .staticText]
         }
+        if id.hasPrefix("trends.doseScale.") {
+            return [.staticText]
+        }
         if id.hasPrefix("trends.cycle.") {
             return [.staticText]
         }

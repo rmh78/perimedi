@@ -4,6 +4,9 @@ import XCTest
 final class DoseParseTests: XCTestCase {
     func testRecognizesCountAndMassUnits() {
         XCTAssertEqual(DoseParse.parsedDose("1 Hub")?.unit, .pump)
+        XCTAssertEqual(DoseParse.parsedDose("1Hub")?.unit, .pump)
+        XCTAssertEqual(DoseParse.parsedDose("2 Hübe")?.unit, .pump)
+        XCTAssertEqual(DoseParse.parsedDose("2 Hübe")?.amount, 2)
         XCTAssertEqual(DoseParse.parsedDose("2 pumps")?.amount, 2)
         XCTAssertEqual(DoseParse.parsedDose("1 spray")?.unit, .spray)
         XCTAssertEqual(DoseParse.parsedDose("1 Sprühstoß")?.unit, .spray)
@@ -17,6 +20,8 @@ final class DoseParseTests: XCTestCase {
         XCTAssertEqual(DoseParse.parsedDose("1 Beutel")?.unit, .sachet)
         XCTAssertEqual(DoseParse.parsedDose("1 Ring")?.unit, .ring)
         XCTAssertEqual(DoseParse.parsedDose("0.75 mg")?.unit, .mg)
+        XCTAssertEqual(DoseParse.parsedDose("1mg")?.unit, .mg)
+        XCTAssertEqual(DoseParse.parsedDose("0,75mg")?.amount, 0.75)
         XCTAssertEqual(DoseParse.parsedDose("50 µg")?.unit, .mcg)
         XCTAssertEqual(DoseParse.parsedDose("50 mcg")?.unit, .mcg)
         XCTAssertEqual(DoseParse.parsedDose("1 g")?.unit, .g)

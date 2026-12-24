@@ -352,6 +352,7 @@ public enum DoseParse {
             ("ringe", .ring),
             ("rings", .ring),
             ("ring", .ring),
+            ("hübe", .pump),
             ("hub", .pump),
             ("mcg", .mcg),
             ("i.e", .iu),
@@ -361,7 +362,7 @@ public enum DoseParse {
             ("g", .g),
         ]
         for (alias, unit) in aliases {
-            if let end = matchWord(alias, in: text, from: start) {
+            if let end = matchUnit(alias, in: text, from: start) {
                 return (unit, end)
             }
         }
@@ -381,6 +382,25 @@ public enum DoseParse {
         if start > text.startIndex {
             let prev = text[text.index(before: start)]
             if prev.isLetter || (prev >= "0" && prev <= "9") {
+                return nil
+            }
+        }
+        return end
+    }
+
+    private static func matchUnit(_ word: String, in text: String, from start: String.Index) -> String.Index? {
+        guard start < text.endIndex else { return nil }
+        guard text[start...].hasPrefix(word) else { return nil }
+        let end = text.index(start, offsetBy: word.count)
+        if end < text.endIndex {
+            let next = text[end]
+            if next.isLetter || (next >= "0" && next <= "9") {
+                return nil
+            }
+        }
+        if start > text.startIndex {
+            let prev = text[text.index(before: start)]
+            if prev.isLetter {
                 return nil
             }
         }

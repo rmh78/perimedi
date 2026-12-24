@@ -128,6 +128,17 @@ The system SHALL recognize pump/Hub, spray/Sprühstoß, tablet/Tablette, capsule
 - **WHEN** one log reads `1 Hub` and another reads `1 Hub (0,75 mg)`
 - **THEN** both name the same amount and unit, and the second also names the strength
 
+### Requirement: Compact units and Hübe are recognized
+The system SHALL recognize a unit written immediately after a digit, such as `1mg`, `0,75mg`, and `1Hub`. It SHALL recognize the German plural Hübe as Hub.
+
+#### Scenario: A unit after a digit is readable
+- **WHEN** a stored dose is `1mg`, `0,75mg`, or `1Hub`
+- **THEN** the system reads that amount and unit
+
+#### Scenario: Hübe is Hub
+- **WHEN** a stored dose is `2 Hübe`
+- **THEN** the system reads two Hub
+
 ### Requirement: Adding a strength is a clarification
 Adding a strength to the same amount and unit SHALL NOT be a dose change. That strength SHALL apply for display to earlier days of that same dose of that medication. Stored dose text SHALL stay unchanged.
 

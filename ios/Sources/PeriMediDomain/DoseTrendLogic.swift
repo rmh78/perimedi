@@ -32,6 +32,7 @@ public struct DoseMedChart: Equatable, Sendable {
     public var name: String
     public var color: String
     public var scaleUnit: DoseUnit
+    public var scaleMin: Double
     public var scaleMax: Double
     public var strips: [DoseCycleStrip]
     public var marks: [SymptomChangeMark]
@@ -42,6 +43,7 @@ public struct DoseMedChart: Equatable, Sendable {
         name: String,
         color: String,
         scaleUnit: DoseUnit,
+        scaleMin: Double,
         scaleMax: Double,
         strips: [DoseCycleStrip],
         marks: [SymptomChangeMark],
@@ -51,6 +53,7 @@ public struct DoseMedChart: Equatable, Sendable {
         self.name = name
         self.color = color
         self.scaleUnit = scaleUnit
+        self.scaleMin = scaleMin
         self.scaleMax = scaleMax
         self.strips = strips
         self.marks = marks
@@ -105,9 +108,10 @@ public enum DoseTrendLogic {
         changes: [MedicationChange]
     ) -> DoseMedChart {
         let resolved = resolvedLogs(for: medication, doseLogs: doseLogs)
-        let scale = scaleUnit(resolved)
+        let scale = scaleUnit(resolved, cycles: cycles)
         var strips: [DoseCycleStrip] = []
         var peak = 0.0
+        var floor: Double?
         var hasLogged = false
         for cycle in cycles {
             var byDay: [Int: DoseDayKind] = [:]
@@ -134,6 +138,7 @@ public enum DoseTrendLogic {
                 let kind = byDay[day] ?? .unreadable
                 if case .amount(let value) = kind {
                     peak = max(peak, value)
+                    floor = min(floor ?? value, value)
                 }
                 return DoseCyclePoint(cycleDay: day, date: date, kind: kind)
             }
@@ -145,6 +150,7 @@ public enum DoseTrendLogic {
             name: medication.name,
             color: MedColors.resolve(form: medication.form, color: medication.color),
             scaleUnit: scale,
+            scaleMin: floor ?? 0,
             scaleMax: max(peak, 0),
             strips: strips,
             marks: marks,
@@ -245,50 +251,93 @@ public enum DoseTrendLogic {
         }
     }
 
-    private static func scaleUnit(_ rows: [ResolvedLog]) -> DoseUnit {
-        var sawMass = false
-        var countUnit: DoseUnit?
-        var measure: DoseUnit?
+    public static func scaleLabel(
+        unit: DoseUnit,
+        min: Double,
+        max: Double,
+        languageCode: String
+    ) -> String {
+        let name = DoseParse.unitName(unit, amount: max == 0 ? 2 : max, languageCode: languageCode)
+        if max > 0, !DoseParse.amountsEqual(min, max) {
+            let low = DoseParse.formatAmount(min, languageCode: languageCode)
+            let high = DoseParse.formatAmount(max, languageCode: languageCode)
+            return "\(low)–\(high) \(name)"
+        }
+        return name
+    }
+
+    public static func displayDose(
+        stored: String,
+        medicationId: String,
+        doseLogs: [DoseLog],
+        languageCode: String
+    ) -> String {
+        let trimmed = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let parsed = DoseParse.parsedDose(trimmed), parsed.strength == nil else {
+            return DoseUnitCopy.display(trimmed, languageCode: languageCode)
+        }
+        let rows = resolvedLogs(
+            for: Medication(id: medicationId, name: "", form: .OTHER, doseLabel: trimmed, createdAt: ""),
+            doseLogs: doseLogs
+        )
+        if let filled = rows.first(where: {
+            $0.stored.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed
+                && $0.parsed?.strength != nil
+                && $0.parsed?.unit == parsed.unit
+                && DoseParse.amountsEqual($0.parsed?.amount ?? -1, parsed.amount)
+        })?.parsed {
+            return DoseParse.format(filled, languageCode: languageCode)
+        }
+        return DoseUnitCopy.display(trimmed, languageCode: languageCode)
+    }
+
+    private static func scaleUnit(_ rows: [ResolvedLog], cycles: [TrendCycle]) -> DoseUnit {
+        var counts: [DoseUnit: Int] = [:]
+        var latest: [DoseUnit: String] = [:]
         for row in rows {
-            guard let parsed = row.parsed else { continue }
-            if parsed.strength?.unit.isMass == true || parsed.unit.isMass {
-                sawMass = true
-            }
-            if parsed.unit.isCount {
-                countUnit = countUnit ?? parsed.unit
+            guard cycles.contains(where: { row.date >= $0.start && row.date <= $0.end }) else { continue }
+            guard let unit = row.parsed?.unit else { continue }
+            counts[unit, default: 0] += 1
+            if let seen = latest[unit] {
+                if row.date > seen { latest[unit] = row.date }
             } else {
-                measure = measure ?? parsed.unit
+                latest[unit] = row.date
             }
         }
-        if sawMass { return .mg }
-        if let countUnit { return countUnit }
-        return measure ?? .mg
+        let ranked = counts.keys.sorted { left, right in
+            let leftCount = counts[left] ?? 0
+            let rightCount = counts[right] ?? 0
+            if leftCount != rightCount { return leftCount > rightCount }
+            return (latest[left] ?? "") > (latest[right] ?? "")
+        }
+        return ranked.first ?? .mg
     }
 
     private static func plotted(_ row: ResolvedLog, scale: DoseUnit) -> DoseDayKind {
         guard let parsed = row.parsed else { return .unreadable }
-        if scale.isMass {
-            if let strength = parsed.strength, let mg = DoseParse.milligrams(strength) {
-                return .amount(mg)
-            }
-            if parsed.unit.isMass, let mg = DoseParse.milligrams(DoseStrength(amount: parsed.amount, unit: parsed.unit)) {
-                return .amount(mg)
-            }
-            return .unreadable
-        }
         if parsed.unit == scale {
             return .amount(parsed.amount)
         }
-        if scale == .iu, parsed.strength?.unit == .iu, let strength = parsed.strength {
-            return .amount(strength.amount)
-        }
-        if parsed.unit == .iu, scale == .iu {
-            return .amount(parsed.amount)
-        }
-        if parsed.unit == .ml, scale == .ml {
-            return .amount(parsed.amount)
+        if scale.isMass, parsed.unit.isMass,
+           let mg = DoseParse.milligrams(DoseStrength(amount: parsed.amount, unit: parsed.unit)),
+           let amount = amount(mg, in: scale)
+        {
+            return .amount(amount)
         }
         return .unreadable
+    }
+
+    private static func amount(_ milligrams: Double, in unit: DoseUnit) -> Double? {
+        switch unit {
+        case .mg:
+            return milligrams
+        case .mcg:
+            return milligrams * 1000
+        case .g:
+            return milligrams / 1000
+        default:
+            return nil
+        }
     }
 
     private static func marks(

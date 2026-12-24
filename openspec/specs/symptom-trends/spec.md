@@ -306,6 +306,13 @@ Tapping the docked bar or “All cycles ›” (German: “Alle Zyklen ›”) S
 - **WHEN** day 7 is selected and the user opens All cycles
 - **THEN** the sheet title is Day 7, medications and symptoms are listed newest cycle first, and Close dismisses it
 
+### Requirement: The Day D sheet shows a filled-in strength
+If a strength was filled in for display, the Day D sheet SHALL show that filled-in wording as the more precise dose. Stored dose text SHALL stay unchanged.
+
+#### Scenario: A clarified Hub day shows the filled-in strength
+- **WHEN** a taken log stores `1 Hub` and a later clarification fills in `0,75 mg` for that same dose
+- **THEN** the Day D sheet shows that filled-in wording and the stored log still reads `1 Hub`
+
 ### Requirement: The selected day reads stronger
 Bars on the selected cycle day SHALL read at full strength. Bars on other days SHALL read slightly calmer. The matching day tick SHALL read stronger.
 
@@ -436,18 +443,44 @@ Trends SHALL show one optional dose card per selected medication below the sympt
 - **THEN** that medication’s dose card appears below the symptom cards, named with the medication and its scale
 
 ### Requirement: Dose cards use stacked cycle strips
-Each dose card SHALL use the same stacked mini-strips, newest cycle on top, with cycle day on the x axis. Bar height SHALL be that day’s logged dose on that medication’s own scale, starting at 0. Multiple taken doses of the same medication on one day SHALL be summed.
+Each dose card SHALL use the same stacked mini-strips, newest cycle on top, with cycle day on the x axis. Bar height SHALL be that day’s logged dose on the logged unit used most often in the displayed cycles, starting at 0. Multiple taken doses of the same medication on one day SHALL be summed.
 
 #### Scenario: Same-day taken doses are summed
 - **WHEN** one medication has two taken doses on the same cycle day
 - **THEN** that day’s bar height is the sum of those logged doses
 
+### Requirement: Dose-card scale is the majority logged unit
+The dose-card scale SHALL be the logged unit used most often in the displayed cycles. A strength written beside a count unit SHALL NOT change that day’s logged unit. Adding milligrams as a clarification SHALL keep Hub as the scale when the medication is logged as Hub. Logs outside the displayed cycles SHALL NOT choose the scale.
+
+#### Scenario: Clarifying Hub with mg keeps the Hub scale
+- **WHEN** most displayed days are logged as Hub and a later log adds `0,75 mg` beside that Hub amount
+- **THEN** the dose card stays on Hub and those Hub days stay Hub bars
+
+#### Scenario: Logs outside the displayed cycles do not choose the scale
+- **WHEN** older cycles outside the displayed set are logged in mg and the displayed cycles are logged as Hub
+- **THEN** the dose card uses Hub
+
+### Requirement: Incompatible dose units stay marks
+Days logged in a unit that cannot plot on the chosen scale SHALL stay a mark that says the dose was logged and the amount is not shown. The system SHALL NOT convert Hub into mg. mg, µg, and g MAY plot on one mass scale. A µg-only medication SHALL stay on µg.
+
+#### Scenario: A Hub day stays a Hub bar when Hub is the scale
+- **WHEN** Hub is the majority logged unit and one displayed day is logged as `0,75 mg`
+- **THEN** the Hub days stay Hub bars and the mg day is a mark
+
+#### Scenario: A µg-only medication stays on µg
+- **WHEN** every readable displayed log of a medication is in µg
+- **THEN** the dose card uses µg
+
 ### Requirement: A dose card names the medication and scale
-The card SHALL name the medication and the scale. The name SHALL always show. Bars SHALL use a muted color per medication, different from symptom bars.
+The card SHALL name the medication and the scale. The name SHALL always show. Bars SHALL use a muted color per medication, different from symptom bars. When the logged amount varies, the card SHALL show that range, such as `0.5–2 pumps` or `0,5–2 Hub`.
 
 #### Scenario: The dose card keeps the medication name
 - **WHEN** a medication dose card is shown
 - **THEN** the card names that medication and its scale, and its bars use a muted color different from the symptom bars
+
+#### Scenario: A varying logged amount shows the range
+- **WHEN** a medication is logged as `0.5` pumps on one displayed day and `2` pumps on another
+- **THEN** the dose card shows `0.5–2 pumps`, or `0,5–2 Hub` in German
 
 ### Requirement: A missing or unreadable dose is not a guessed bar
 A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar.

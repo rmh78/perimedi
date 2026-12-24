@@ -158,6 +158,9 @@ enum A11yID {
     static func trendsDose(_ medicationId: String) -> String {
         "trends.dose.\(medicationId)"
     }
+    static func trendsDoseScale(_ medicationId: String) -> String {
+        "trends.doseScale.\(medicationId)"
+    }
     static func trendsDoseEmpty(_ medicationId: String) -> String {
         "trends.doseEmpty.\(medicationId)"
     }
