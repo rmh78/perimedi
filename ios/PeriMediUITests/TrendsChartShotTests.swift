@@ -90,10 +90,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     }
 
     private func chooseCycles(_ count: Int, label: String) {
-        for _ in 0..<6 {
-            if robot.exists("trends.cycles"), robot.element("trends.cycles").isHittable { break }
-            robot.app.swipeDown()
-        }
+        reveal("trends.cycles")
         robot.tap("trends.cycles")
         let id = "trends.cycles.\(count)"
         XCTAssertTrue(
@@ -228,6 +225,7 @@ final class TrendsChartShotTests: PeriMediUITestCase {
     }
 
     private func clearDay7() {
+        reveal("trends.dot.hot_flash.2026-03-01.7")
         robot.tap("trends.dot.hot_flash.2026-03-01.7")
         robot.waitGone(id: "trends.ruler")
         robot.waitGone(id: "trends.inspector")
@@ -260,9 +258,10 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.element("trends.ruler").value as? String, "day:7")
         let height = robot.element("trends.inspector").frame.height
         let origins = cardOrigins()
-        robot.scrollTo("trends.dot.sleep.2026-03-01.7")
+        placeAboveInspector("trends.dot.sleep.2026-03-01.7")
         let sleep = robot.element("trends.dot.sleep.2026-03-01.7")
         XCTAssertTrue(sleep.waitForExistence(timeout: 3), "missing sleep day 7")
+        XCTAssertTrue(fullyAboveInspector(sleep), "sleep day 7 stayed under the day bar")
         let start = sleep.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let across = start.withOffset(CGVector(dx: 72, dy: 36))
         start.press(forDuration: 0.05, thenDragTo: across)
@@ -288,6 +287,45 @@ final class TrendsChartShotTests: PeriMediUITestCase {
             },
             "Trends did not scroll after a vertical drag"
         )
+    }
+
+    private func reveal(_ id: String) {
+        for _ in 0..<8 {
+            if robot.exists(id), robot.element(id).isHittable { return }
+            let frame = robot.element(id).frame
+            if frame.minY < 140 {
+                robot.app.swipeDown()
+            } else {
+                robot.app.swipeUp()
+            }
+        }
+    }
+
+    private func placeAboveInspector(_ id: String) {
+        for _ in 0..<12 {
+            let element = robot.element(id)
+            if element.exists, fullyAboveInspector(element) { return }
+            let frame = element.exists ? element.frame : .null
+            nudgeTrends(up: frame.minY >= 160)
+        }
+    }
+
+    private func fullyAboveInspector(_ element: XCUIElement) -> Bool {
+        let frame = element.frame
+        guard frame.width > 1, frame.height > 1 else { return false }
+        let limit: CGFloat
+        if robot.exists("trends.inspector") {
+            limit = robot.element("trends.inspector").frame.minY - 8
+        } else {
+            limit = robot.app.frame.height - 140
+        }
+        return frame.minY >= 160 && frame.maxY <= limit
+    }
+
+    private func nudgeTrends(up: Bool) {
+        let start = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.62 : 0.38))
+        let end = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.42 : 0.58))
+        start.press(forDuration: 0.05, thenDragTo: end)
     }
 
     private func showDoseChart() {
