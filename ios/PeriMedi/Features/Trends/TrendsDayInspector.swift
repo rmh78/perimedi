@@ -6,12 +6,13 @@ struct TrendsDayInspectorBar: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     var chart: SymptomTrendChart
+    var cardCount: Int
     var selection: TrendsDaySelection
     var onOpen: () -> Void
     var onClear: () -> Void
 
     var body: some View {
-        let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+        let shown = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
         if let day = shown {
             bar(day: day)
         }
@@ -123,13 +124,14 @@ struct TrendsDayInspectorBar: View {
 struct TrendsDayDetailSheetLayer: View {
     @EnvironmentObject private var store: Store
     var chart: SymptomTrendChart?
+    var cardCount: Int
     var selection: TrendsDaySelection
     @Binding var isPresented: Bool
 
     var body: some View {
         if isPresented,
            let chart,
-           let day = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+           let day = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
         {
             let summary = TakenMedsOnDayLogic.summarize(
                 day: day,

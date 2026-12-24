@@ -203,7 +203,7 @@ public enum SymptomTrendLogic {
             selected = defaultIds
         }
 
-        let sharedMarks = marks(in: changes, cycles: cycles)
+        let sharedMarks = marks(in: DoseTrendLogic.visibleChanges(changes), cycles: cycles)
         let charts = selected.map { id in
             SymptomDayChart(
                 id: id,

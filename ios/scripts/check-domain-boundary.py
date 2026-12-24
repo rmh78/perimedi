@@ -22,6 +22,8 @@ MATH_FILES = (
     "EffectLogic.swift",
     "MedicationChangeLog.swift",
     "SymptomTrendLogic.swift",
+    "DoseParse.swift",
+    "DoseTrendLogic.swift",
     "DoctorVisitLogic.swift",
     "NextPendingDose.swift",
     "TodayPendingMeds.swift",
@@ -35,6 +37,8 @@ NEEDLES = (
     "MedicationChangeLog.events",
     "MedicationChangeLog.hasChanges",
     "SymptomTrendLogic.summarize",
+    "DoseParse.recognizedCopy",
+    "DoseTrendLogic.charts",
     "DoctorVisitLogic.report",
     "TodayPendingMeds.list",
 )

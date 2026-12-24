@@ -23,7 +23,8 @@ Cycle → + Med (`cycle.action.med`) for a new one, or a lane's edit control for
 | Close | `sheet.close` | Shared across sheets. |
 | Name | `med.name` | `AppRobot.clearAndType`. |
 | Form | `med.form` | The sheet opens on Pill. `testUserFlow` does not open the menu. `pick` still accepts a visible label such as `Cream`. |
-| Dose | `med.dose` | e.g. `1 mg`, `200 mg`. |
+| Dose | `med.dose` | e.g. `1 mg`, `200 mg`. Free text. The sheet does not require a different entry form. |
+| Recognized dose | `med.doseRecognized` | Small line under `med.dose` when the typed text parses. Missing when the text is unreadable. |
 | Mode | `med.mode` | Picker itself. Options are picked by ID, not English labels. |
 | Mode every day | `med.mode.everyday` | The sheet opens on Every day. `testUserFlow` does not open the menu. |
 | Mode cyclic | `med.mode.cyclic` | `pick("med.mode", "med.mode.cyclic")` when `addMedication` is called with `cyclic: true`. The user flow does not. |

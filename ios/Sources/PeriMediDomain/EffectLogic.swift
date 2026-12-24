@@ -124,7 +124,7 @@ public enum EffectLogic {
         from: String,
         to: String
     ) -> MedicationChange? {
-        let inSpan = changes.filter { change in
+        let inSpan = DoseTrendLogic.visibleChanges(changes).filter { change in
             let day = DateKeys.toDateKey(change.effectiveDate)
             return day >= from && day <= to
         }

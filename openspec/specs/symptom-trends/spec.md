@@ -52,7 +52,7 @@ After the first change, an empty list SHALL stay empty. Turning every symptom of
 
 #### Scenario: An empty choice keeps the page
 - **WHEN** the user turns off every symptom
-- **THEN** the cycle control and Choose Symptoms stay, no strip is drawn, and the no-scores explanation is not shown
+- **THEN** the cycle control and Choose charts stay, no strip is drawn, and the no-scores explanation is not shown
 
 ### Requirement: Cycle day on X and strength as bar height
 Each symptom block SHALL stack one strip per displayed cycle, newest on top. Strips SHALL share a cycle-day x axis from day 1 through the longest displayed cycle. Day 1 SHALL be the first day of a logged period. A cycle SHALL run through the day before the next logged period start. The current cycle SHALL end on today. Bar height SHALL be the logged strength 1–4.
@@ -151,32 +151,32 @@ The system SHALL store the chosen symptoms, the order of those charts, and the c
 - **WHEN** the user deletes a custom symptom that was chosen for Trends
 - **THEN** that symptom drops out of the saved list and Trends shows no message about the removal
 
-### Requirement: Choose Symptoms sheet
-Choose Symptoms SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. Turning a symptom on SHALL add its chart. Turning it off SHALL remove its chart. There SHALL be no limit of three.
+### Requirement: Choose charts sheet
+The chart picker button SHALL read “Choose charts” (German: “Diagramme wählen”). It SHALL open a sheet titled “Show on chart” (German: “Im Diagramm zeigen”) with every catalog symptom grouped the same way as the symptom log, and with each custom symptom under Custom (German: Eigene) when the user has any. The sheet SHALL also show a Medications group (German: Medikamente). Each medication SHALL be its own on or off choice. Turning a symptom on SHALL add its chart. Turning it off SHALL remove its chart. There SHALL be no limit of three. Medication selection SHALL be stored separately from symptom selection. Dose cards SHALL be hidden until a medication is turned on.
 
 #### Scenario: Sheet title and groups
-- **WHEN** the user opens Choose Symptoms
-- **THEN** the sheet title is “Show on chart” in English and “Im Diagramm zeigen” in German, catalog symptoms use the same groups as the symptom log, and each custom symptom is under Custom (German: Eigene)
+- **WHEN** the user opens Choose charts
+- **THEN** the sheet title is “Show on chart” in English and “Im Diagramm zeigen” in German, catalog symptoms use the same groups as the symptom log, each custom symptom is under Custom (German: Eigene), and each medication is under Medications (German: Medikamente)
 
 ### Requirement: The sheet closes without Done
 The sheet SHALL close from the top-left close control and SHALL NOT require a Done button or a Cancel button.
 
 #### Scenario: Close is enough
-- **WHEN** the Choose Symptoms sheet is open
-- **THEN** the top-left close control dismisses it, the sheet has no Cancel and no Done, and the symptoms selected for the charts stay as they were when that control was used
+- **WHEN** the Choose charts sheet is open
+- **THEN** the top-left close control dismisses it, the sheet has no Cancel and no Done, and the charts selected stay as they were when that control was used
 
-### Requirement: Empty states hide Choose Symptoms
-Empty states SHALL hide Choose Symptoms and the catalog.
+### Requirement: Empty states hide Choose charts
+Empty states SHALL hide Choose charts and the catalog.
 
 #### Scenario: Empty hides selection
 - **WHEN** Trends cannot draw a chart
-- **THEN** Choose Symptoms and the catalog are not shown
+- **THEN** Choose charts and the catalog are not shown
 
 ### Requirement: Sheet choices match the language pills
 A selected name SHALL use the same filled pill as the active language. An unselected name SHALL use the same outlined pill as an inactive language choice. The sheet SHALL NOT paint a series color or a status dot.
 
 #### Scenario: Sheet choices match the language pills
-- **WHEN** the Choose Symptoms sheet is open
+- **WHEN** the Choose charts sheet is open
 - **THEN** a selected name uses the filled language pill, an unselected name uses the outlined language pill, and the sheet does not paint a series color or a status dot
 
 ### Requirement: Tap a scored day
@@ -412,3 +412,22 @@ With logged cycles but no scores in any of them, copy SHALL be equivalent to “
 #### Scenario: No scores in range
 - **WHEN** at least one logged cycle exists and none of those cycles have symptom scores
 - **THEN** Trends shows a title, then copy equivalent to “No symptom scores in these cycles yet.” in the same full-width card as the chart
+
+### Requirement: Optional dose cards sit below symptom cards
+Trends SHALL show one optional dose card per selected medication below the symptom cards, in the same stack. Dose cards SHALL be hidden by default. The system SHALL NOT add a new tab and SHALL NOT overlay dose on a symptom chart. Each dose card SHALL use the same stacked mini-strips, newest cycle on top, with cycle day on the x axis. Bar height SHALL be that day’s logged dose on that medication’s own scale, starting at 0. Multiple taken doses of the same medication on one day SHALL be summed. The card SHALL name the medication and the scale. The name SHALL always show. Bars SHALL use a muted color per medication, different from symptom bars. A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar. The dashed day ruler and the existing change triangles SHALL run through the dose cards. The docked day bar SHALL stay fixed-height. Copy SHALL read “Bar height = logged dose” (German: “Balkenhöhe = eingetragene Dosis”). Unreadable copy SHALL read “Dose logged, amount not shown” (German: “Dosis eingetragen, Menge nicht dargestellt”). A day with no dose SHALL read “No dose logged” (German: “Keine Dosis eingetragen”). An empty card SHALL read “No doses logged in these cycles.” (German: “Keine Dosen in diesen Zyklen eingetragen.”). German copy SHALL keep Symptom and Hub. The cards SHALL NOT give medical advice or causal wording. A taken log with no stored dose SHALL NOT invent a historical dose.
+
+#### Scenario: Dose cards stay hidden until chosen
+- **WHEN** Trends draws symptom charts and the user has not turned on a medication
+- **THEN** no dose card is shown
+
+#### Scenario: A chosen medication draws a dose card
+- **WHEN** the user turns on a medication in Choose charts
+- **THEN** that medication’s dose card appears below the symptom cards, named with the medication and its scale
+
+#### Scenario: A missing dose day is a gap
+- **WHEN** a medication has a taken dose on cycle day 2 and none on cycle day 3
+- **THEN** that strip has no bar on cycle day 3
+
+#### Scenario: Unreadable dose is a mark
+- **WHEN** a taken dose is logged with text the system cannot read
+- **THEN** that day shows a mark and the copy says the amount is not shown

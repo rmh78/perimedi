@@ -177,6 +177,7 @@ struct RootView: View {
         if args.contains("-clear") {
             try? store.clearAll()
             UserDefaults.standard.removeObject(forKey: TrendsSelectionStorage.selectedKey)
+            UserDefaults.standard.removeObject(forKey: TrendsSelectionStorage.medicationKey)
             UserDefaults.standard.removeObject(forKey: TrendsSelectionStorage.cycleCountKey)
             UserDefaults.standard.removeObject(forKey: DoseReminderCenter.masterKey)
             UserDefaults.standard.removeObject(forKey: FollowUpCount.storageKey)

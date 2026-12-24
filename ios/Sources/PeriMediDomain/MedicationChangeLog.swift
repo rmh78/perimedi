@@ -66,7 +66,7 @@ public enum MedicationChangeLog {
         var out: [(MedicationChangeField, String, String)] = []
         let prevDose = previousMed?.doseLabel.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let nextDose = newMed.doseLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        if prevDose != nextDose {
+        if prevDose != nextDose, !DoseParse.isClarification(from: prevDose, to: nextDose) {
             out.append((.dose, prevDose, nextDose))
         }
         let prevSched = previousSchedule.map(snapshot) ?? ""

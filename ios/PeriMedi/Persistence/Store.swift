@@ -288,6 +288,15 @@ final class Store: ObservableObject {
             }
             // Keep SDMedicationChange rows: name snapshot is Effect context after the med is gone.
         }
+        dropTrendMedication(id)
+    }
+
+    private func dropTrendMedication(_ id: String) {
+        let raw = UserDefaults.standard.string(forKey: TrendsSelectionStorage.medicationKey) ?? ""
+        guard var ids = TrendsSelectionStorage.parse(raw), ids.contains(id) else { return }
+        ids.removeAll { $0 == id }
+        let next = ids.isEmpty ? "-" : ids.joined(separator: ",")
+        UserDefaults.standard.set(next, forKey: TrendsSelectionStorage.medicationKey)
     }
 
     func upsertSchedule(_ schedule: Schedule) throws {

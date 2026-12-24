@@ -45,6 +45,7 @@
 		6211768B14E85F259F060B4C /* Features/Trends/TrendsStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */; };
 		A27C7F80E25832994D33325A /* Features/Trends/TrendsStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D064DAE2E871CDB41A33FF75 /* Features/Trends/TrendsStyle.swift */; };
 		38E77B02421D70CA76080DE3 /* Features/Trends/TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C47F422F7986B7866E0EC683 /* Features/Trends/TrendsView.swift */; };
+		DOSE247CARD0000000002 /* Features/Trends/TrendsDoseCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = DOSE247CARD0000000001 /* Features/Trends/TrendsDoseCards.swift */; };
 		9489A223207A7957115CE59C /* PeriMediApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D9131837546C57FD9CA660 /* PeriMediApp.swift */; };
 		B250661E90C3E1F193AAA0F2 /* Persistence/PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B279B8626D85DDE344D5BD /* Persistence/PersistenceController.swift */; };
 		55530328B1463F9426C1E1C4 /* Persistence/Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273071412F3FD8A6AF5E659A /* Persistence/Store.swift */; };
@@ -148,6 +149,7 @@
 		E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsStrings.swift; sourceTree = "<group>"; };
 		D064DAE2E871CDB41A33FF75 /* Features/Trends/TrendsStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsStyle.swift; sourceTree = "<group>"; };
 		C47F422F7986B7866E0EC683 /* Features/Trends/TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsView.swift; sourceTree = "<group>"; };
+		DOSE247CARD0000000001 /* Features/Trends/TrendsDoseCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Trends/TrendsDoseCards.swift; sourceTree = "<group>"; };
 		D0D9131837546C57FD9CA660 /* PeriMediApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriMediApp.swift; sourceTree = "<group>"; };
 		C8B279B8626D85DDE344D5BD /* Persistence/PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/PersistenceController.swift; sourceTree = "<group>"; };
 		273071412F3FD8A6AF5E659A /* Persistence/Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/Store.swift; sourceTree = "<group>"; };
@@ -328,6 +330,7 @@
 				E0F9B3FD4CF264C907F5C454 /* Features/Trends/TrendsStrings.swift */,
 				D064DAE2E871CDB41A33FF75 /* Features/Trends/TrendsStyle.swift */,
 				C47F422F7986B7866E0EC683 /* Features/Trends/TrendsView.swift */,
+				DOSE247CARD0000000001 /* Features/Trends/TrendsDoseCards.swift */,
 				D0D9131837546C57FD9CA660 /* PeriMediApp.swift */,
 				C8B279B8626D85DDE344D5BD /* Persistence/PersistenceController.swift */,
 				273071412F3FD8A6AF5E659A /* Persistence/Store.swift */,
@@ -626,6 +629,7 @@
 				6211768B14E85F259F060B4C /* Features/Trends/TrendsStrings.swift in Sources */,
 				A27C7F80E25832994D33325A /* Features/Trends/TrendsStyle.swift in Sources */,
 				38E77B02421D70CA76080DE3 /* Features/Trends/TrendsView.swift in Sources */,
+				DOSE247CARD0000000002 /* Features/Trends/TrendsDoseCards.swift in Sources */,
 				9489A223207A7957115CE59C /* PeriMediApp.swift in Sources */,
 				B250661E90C3E1F193AAA0F2 /* Persistence/PersistenceController.swift in Sources */,
 				55530328B1463F9426C1E1C4 /* Persistence/Store.swift in Sources */,

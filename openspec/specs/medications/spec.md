@@ -109,3 +109,32 @@ When the user is saving a medication whose default dose or primary schedule actu
 #### Scenario: Dose-from sits next to the dose
 - **WHEN** the user types a dose on add medication
 - **THEN** a dose-from date appears next to the dose field, not after the schedule block
+
+### Requirement: Free-text dose stays free text
+The medication dose field SHALL remain free text. The system SHALL parse a recognized amount and unit for display and SHALL NOT rewrite a stored dose label. Under the dose field, the dialog MAY show the recognized dose. The user SHALL NOT be required to enter the dose in a different form.
+
+#### Scenario: Recognized dose appears under the field
+- **WHEN** the user types a dose the system can read, such as `1 Hub (0,75 mg)`
+- **THEN** a small line under the dose field shows that recognized dose and the stored text stays what the user typed
+
+#### Scenario: Unreadable dose stays as typed
+- **WHEN** the user types dose text the system cannot read
+- **THEN** the dialog does not invent an amount and the stored text stays what the user typed
+
+### Requirement: Dose text is parsed for amount and unit
+The system SHALL recognize pump/Hub, spray/Sprühstoß, tablet/Tablette, capsule/Kapsel, patch/Pflaster, drop/Tropfen, sachet/Beutel, ring/Ring, mg, µg/mcg, g, IU/I.E., and ml. It SHALL accept comma and period decimals and common words such as ein, eine, one, halb, and half. A strength MAY sit beside the amount as `1 Hub 0,75 mg`, `1 Hub (0,75 mg)`, or `1 Hub – 0,75 mg`. Those forms SHALL be the same dose.
+
+#### Scenario: Strength beside the amount is the same dose
+- **WHEN** one log reads `1 Hub` and another reads `1 Hub (0,75 mg)`
+- **THEN** both name the same amount and unit, and the second also names the strength
+
+### Requirement: Adding a strength is a clarification
+Adding a strength to the same amount and unit SHALL NOT be a dose change. That strength SHALL apply for display to earlier days of that same dose of that medication. Stored dose text SHALL stay unchanged. If earlier days of the same medication use the same count unit with a different amount, the system SHALL scale that clarified strength. If the same amount has conflicting recorded strengths, the system SHALL NOT backfill across that conflict. A change in amount SHALL be a dose change. A change in the recorded strength of the same amount SHALL be a dose change. If `1 Hub` becomes `0,75 mg` and Hub is removed, that SHALL be a unit switch. The system SHALL NOT silently convert between pumps, tablets, patches, and mg. mg, µg, and g MAY be compared with each other. Unreadable text SHALL stay a logged-dose mark, not a guessed number. Existing stored dose-change markers SHALL be re-evaluated with this rule for display.
+
+#### Scenario: Clarifying Hub with mg is not a dose change
+- **WHEN** the stored dose `1,5 Hub` is saved as `1,5 Hub (1,5 mg)`
+- **THEN** no dose-change marker is recorded and earlier days logged as `1,5 Hub` display that strength
+
+#### Scenario: A unit switch is not a silent conversion
+- **WHEN** the dose changes from `1 Hub` to `0,75 mg` and Hub is removed
+- **THEN** the system treats that as a unit switch and does not convert pumps into mg

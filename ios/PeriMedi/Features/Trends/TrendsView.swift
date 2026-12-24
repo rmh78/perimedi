@@ -14,7 +14,7 @@ struct TrendsRulerPiece: Equatable {
     }
 }
 
-private struct TrendsRulerLayoutKey: PreferenceKey {
+struct TrendsRulerLayoutKey: PreferenceKey {
     static var defaultValue: [String: TrendsRulerPiece] = [:]
 
     static func reduce(
@@ -29,6 +29,7 @@ struct TrendsView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
+    @AppStorage(TrendsSelectionStorage.medicationKey) private var medicationStorage = ""
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     @State private var selection = TrendsDaySelection()
     @State private var cache = TrendsChartCacheBox()
@@ -36,6 +37,7 @@ struct TrendsView: View {
 
     var body: some View {
         let storedIds = TrendsSelectionStorage.parse(selectedStorage)
+        let storedMeds = TrendsSelectionStorage.parse(medicationStorage) ?? []
         let packed = cache.packed(for:
             TrendsChartCache.key(
                 today: DateKeys.todayKey(),
@@ -45,6 +47,9 @@ struct TrendsView: View {
                 changes: store.medicationChanges,
                 directory: store.symptomDirectory,
                 selectedIds: storedIds,
+                selectedMedicationIds: storedMeds,
+                medications: store.medications,
+                doseLogs: store.doseLogs,
                 cycleCount: TrendsSelectionStorage.cycleCount(from: cycleCountStorage)
             )
         ) {
@@ -56,6 +61,9 @@ struct TrendsView: View {
                 changes: store.medicationChanges,
                 directory: store.symptomDirectory,
                 selectedIds: storedIds,
+                selectedMedicationIds: storedMeds,
+                medications: store.medications,
+                doseLogs: store.doseLogs,
                 cycleCount: TrendsSelectionStorage.cycleCount(from: cycleCountStorage)
             )
         }
@@ -71,6 +79,8 @@ struct TrendsView: View {
                     TrendsChartScreen(
                         chart: chart,
                         index: packed.index,
+                        doses: packed.doses,
+                        doseIndex: packed.doseIndex,
                         selection: selection
                     )
                 }
@@ -93,6 +103,7 @@ struct TrendsView: View {
             if case .chart(let chart) = result.kind {
                 TrendsDayInspectorBar(
                     chart: chart,
+                    cardCount: chart.charts.count + packed.doses.count,
                     selection: selection,
                     onOpen: { showDayDetail = true },
                     onClear: {
@@ -106,6 +117,7 @@ struct TrendsView: View {
             if showDayDetail {
                 TrendsDayDetailSheetLayer(
                     chart: packed.chart,
+                    cardCount: (packed.chart?.charts.count ?? 0) + packed.doses.count,
                     selection: selection,
                     isPresented: $showDayDetail
                 )
@@ -168,6 +180,8 @@ private struct TrendsChartScreen: View {
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
     var chart: SymptomTrendChart
     var index: TrendsChartIndex
+    var doses: [DoseMedChart]
+    var doseIndex: [String: TrendsDoseIndex]
     var selection: TrendsDaySelection
 
     var body: some View {
@@ -184,7 +198,8 @@ private struct TrendsChartScreen: View {
                 }
             }
             cues()
-            let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+            let cardCount = chart.charts.count + doses.count
+            let shown = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
             let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears(chart.cycles))
             VStack(alignment: .leading, spacing: PeriSpace.pad) {
                 ForEach(Array(chart.charts.enumerated()), id: \.element.id) { offset, symptom in
@@ -193,7 +208,18 @@ private struct TrendsChartScreen: View {
                         index: index,
                         symptom: symptom,
                         exposeCycleLabels: offset == 0,
-                        selection: selection
+                        selection: selection,
+                        cardCount: cardCount
+                    )
+                }
+                ForEach(Array(doses.enumerated()), id: \.element.medicationId) { offset, dose in
+                    TrendsDoseCard(
+                        chart: chart,
+                        dose: dose,
+                        index: doseIndex,
+                        exposeCycleLabels: chart.charts.isEmpty && offset == 0,
+                        selection: selection,
+                        cardCount: cardCount
                     )
                 }
             }
@@ -206,7 +232,7 @@ private struct TrendsChartScreen: View {
                         day: shown,
                         maxDay: chart.maxCycleDay,
                         labelWidth: labelW,
-                        spans: rulerSpans(chartCount: chart.charts.count, pieces: pieces)
+                        spans: rulerSpans(chartCount: cardCount, pieces: pieces)
                     )
                 }
             }
@@ -233,7 +259,7 @@ private struct TrendsChartScreen: View {
                 .accessibilityHidden(true)
             }
             .onChange(of: selectionScope(chart)) { _, _ in
-                selection.reconcile(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+                selection.reconcile(chartCount: cardCount, maxDay: chart.maxCycleDay)
             }
             .frame(minHeight: PeriSpace.row, alignment: .topLeading)
             .overlay {
@@ -251,6 +277,13 @@ private struct TrendsChartScreen: View {
                 .foregroundStyle(PeriColor.inkSoft)
                 .accessibilityIdentifier(A11yID.trendsAxis)
                 .accessibilityValue("strength")
+            if !doses.isEmpty {
+                Text(app.t("trends.doseAxis"))
+                    .font(.caption)
+                    .foregroundStyle(PeriColor.inkSoft)
+                    .accessibilityIdentifier(A11yID.trendsDoseAxis)
+                    .accessibilityValue("dose")
+            }
             markKey()
         }
         .accessibilityElement(children: .contain)
@@ -397,8 +430,9 @@ private struct TrendsChartScreen: View {
 
     private func selectionScope(_ chart: SymptomTrendChart) -> String {
         let ids = chart.charts.map(\.id).joined(separator: ",")
+        let meds = doses.map(\.medicationId).joined(separator: ",")
         let cycles = chart.cycles.map(\.start).joined(separator: ",")
-        return "\(ids)|\(cycles)|\(chart.maxCycleDay)"
+        return "\(ids)|\(meds)|\(cycles)|\(chart.maxCycleDay)"
     }
 
     private func spansYears(_ cycles: [TrendCycle]) -> Bool {
@@ -413,6 +447,7 @@ private struct TrendsSymptomCard: View {
     var symptom: SymptomDayChart
     var exposeCycleLabels: Bool
     var selection: TrendsDaySelection
+    var cardCount: Int
 
     var body: some View {
         return borderedCard(horizontal: PeriSpace.row) {
@@ -427,7 +462,8 @@ private struct TrendsSymptomCard: View {
                     index: index,
                     symptom: symptom,
                     exposeCycleLabels: exposeCycleLabels,
-                    selection: selection
+                    selection: selection,
+                    cardCount: cardCount
                 )
             }
             .accessibilityElement(children: .contain)
@@ -475,12 +511,13 @@ private struct TrendsStripBoard: View {
     var symptom: SymptomDayChart
     var exposeCycleLabels: Bool
     var selection: TrendsDaySelection
+    var cardCount: Int
 
     var body: some View {
         let spansYears = Set(chart.cycles.map { String($0.start.prefix(4)) }).count > 1
         let labelW = TrendsStyle.periodLabelWidth(spansYears: spansYears)
         let newestFirst = Array(chart.cycles.reversed())
-        let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+        let shown = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
         return GeometryReader { geo in
             let lane = TrendsStyle.plotLane(
                 containerWidth: geo.size.width,
@@ -829,7 +866,7 @@ private struct TrendsStripOutlines: View {
 
 /// Daily columns sit inside the page scroll view. A plain button that small
 /// loses the tap to scrolling. This style claims the tap.
-private struct PlotPointButtonStyle: PrimitiveButtonStyle {
+struct PlotPointButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
@@ -837,7 +874,7 @@ private struct PlotPointButtonStyle: PrimitiveButtonStyle {
     }
 }
 
-private struct TrendsChangeTriangle: View {
+struct TrendsChangeTriangle: View {
     var body: some View {
         ZStack {
             DownTriangle()
