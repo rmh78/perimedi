@@ -177,23 +177,17 @@ public enum DoseTrendLogic {
         changes: [MedicationChange] = [],
         resolveMissingDose: Bool = false
     ) -> [ResolvedLog] {
-        let doseChanges = orderedDoseChanges(for: medication.id, changes: changes)
         var rows: [ResolvedLog] = []
         for log in doseLogs where log.status == .taken && log.medicationId == medication.id {
             let date = DateKeys.toDateKey(log.plannedFor)
             let stored = (log.doseLabel ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            let label: String
-            if !stored.isEmpty {
-                label = stored
-            } else if resolveMissingDose {
-                label = fallbackDoseLabel(
-                    logDate: date,
+            let label = resolveMissingDose
+                ? HistoricalDoseLogic.resolvedLabel(
+                    log: log,
                     medication: medication,
-                    doseChanges: doseChanges
+                    changes: changes
                 )
-            } else {
-                label = stored
-            }
+                : stored
             if label.isEmpty {
                 rows.append(ResolvedLog(date: date, parsed: nil, stored: label))
                 continue
@@ -207,39 +201,6 @@ public enum DoseTrendLogic {
             )
         }
         return applyClarifications(rows)
-    }
-
-    /// Dose edits for one medication, oldest first. Same-day rows keep input order so the last edit wins.
-    private static func orderedDoseChanges(
-        for medicationId: String,
-        changes: [MedicationChange]
-    ) -> [MedicationChange] {
-        changes.enumerated()
-            .filter { $0.element.medicationId == medicationId && $0.element.field == .dose }
-            .sorted { left, right in
-                let leftDate = DateKeys.toDateKey(left.element.effectiveDate)
-                let rightDate = DateKeys.toDateKey(right.element.effectiveDate)
-                if leftDate != rightDate { return leftDate < rightDate }
-                return left.offset < right.offset
-            }
-            .map(\.element)
-    }
-
-    private static func fallbackDoseLabel(
-        logDate: String,
-        medication: Medication,
-        doseChanges: [MedicationChange]
-    ) -> String {
-        if let latest = doseChanges.last(where: { DateKeys.toDateKey($0.effectiveDate) <= logDate }) {
-            let newValue = latest.newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !newValue.isEmpty { return newValue }
-        } else if let earliest = doseChanges.first,
-                  logDate < DateKeys.toDateKey(earliest.effectiveDate)
-        {
-            let previous = earliest.previousValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !previous.isEmpty { return previous }
-        }
-        return medication.doseLabel.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func applyClarifications(_ rows: [ResolvedLog]) -> [ResolvedLog] {

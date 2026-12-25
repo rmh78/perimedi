@@ -29,7 +29,8 @@ struct CycleView: View {
             symptomScores: store.symptomScores,
             directory: store.symptomDirectory,
             periods: store.periods,
-            settings: store.settings
+            settings: store.settings,
+            medicationChanges: store.medicationChanges
         )
         ScrollView {
             VStack(spacing: 12) {

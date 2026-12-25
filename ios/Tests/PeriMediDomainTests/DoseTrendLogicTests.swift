@@ -333,6 +333,45 @@ final class DoseTrendLogicTests: XCTestCase {
         XCTAssertEqual(amount(chart, day: 6), 1.5)
     }
 
+    func testSameDayDoseChangesUseTheLaterLoggedAt() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "1 Hub",
+            createdAt: "t"
+        )
+        let laterFirst = MedicationChange(
+            id: "later",
+            medicationId: "m1",
+            nameSnapshot: "Estrogel",
+            field: .dose,
+            previousValue: "2 Hub",
+            newValue: "1 Hub",
+            effectiveDate: "2026-03-05",
+            loggedAt: "2026-03-05T18:00:00Z"
+        )
+        let earlierSecond = MedicationChange(
+            id: "earlier",
+            medicationId: "m1",
+            nameSnapshot: "Estrogel",
+            field: .dose,
+            previousValue: "1 Hub",
+            newValue: "2 Hub",
+            effectiveDate: "2026-03-05",
+            loggedAt: "2026-03-05T08:00:00Z"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [legacy("2026-03-04"), legacy("2026-03-05")],
+            changes: [laterFirst, earlierSecond],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 4), 1)
+        XCTAssertEqual(amount(chart, day: 5), 1)
+    }
+
     func testSameDayDoseChangesUseTheLastEdit() {
         let medication = Medication(
             id: "m1",

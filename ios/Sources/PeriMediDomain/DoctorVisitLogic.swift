@@ -146,7 +146,8 @@ public enum DoctorVisitLogic {
                 schedules: schedules,
                 doseLogs: doseLogs,
                 periods: periods,
-                settings: settings
+                settings: settings,
+                medicationChanges: changes
             ),
             changes: changesInRange(changes, from: from, to: to),
             periods: periodRows(periods, from: from, to: to, settings: settings),
@@ -203,7 +204,8 @@ public enum DoctorVisitLogic {
         schedules: [Schedule],
         doseLogs: [DoseLog],
         periods: [Period],
-        settings: CycleSettings
+        settings: CycleSettings,
+        medicationChanges: [MedicationChange]
     ) -> [DoctorVisitMedRow] {
         let planned = ScheduleLogic.expandPlannedDoses(
             from: from,
@@ -212,7 +214,8 @@ public enum DoctorVisitLogic {
             schedules: schedules,
             doseLogs: doseLogs,
             periods: periods,
-            settings: settings
+            settings: settings,
+            medicationChanges: medicationChanges
         )
         var byId: [String: (name: String, dose: String, planned: Int, taken: Int)] = [:]
         for dose in planned {

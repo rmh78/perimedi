@@ -24,6 +24,7 @@ MATH_FILES = (
     "SymptomTrendLogic.swift",
     "DoseParse.swift",
     "DoseTrendLogic.swift",
+    "HistoricalDoseLogic.swift",
     "DoctorVisitLogic.swift",
     "NextPendingDose.swift",
     "TodayPendingMeds.swift",

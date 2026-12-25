@@ -12,7 +12,8 @@ public enum ScheduleLogic {
         schedules: [Schedule],
         doseLogs: [DoseLog],
         periods: [Period],
-        settings: CycleSettings
+        settings: CycleSettings,
+        medicationChanges: [MedicationChange] = []
     ) -> [PlannedDose] {
         let medById = Dictionary(uniqueKeysWithValues: medications.map { ($0.id, $0) })
         var logBySlot: [String: DoseLog] = [:]
@@ -80,7 +81,11 @@ public enum ScheduleLogic {
                     )
                     let doseLabel: String
                     if let log, log.status == .taken {
-                        doseLabel = log.resolvedDoseLabel(medication: med)
+                        doseLabel = HistoricalDoseLogic.resolvedLabel(
+                            log: log,
+                            medication: med,
+                            changes: medicationChanges
+                        )
                     } else {
                         doseLabel = planned
                     }

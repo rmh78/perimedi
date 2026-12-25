@@ -270,11 +270,15 @@ Each selected symptom SHALL appear as “Name strength (logged/reaching)”, joi
 - **THEN** the bar lists those three symptoms with strength and logged/reaching counts
 
 ### Requirement: Taken medications use the stored dose
-The medications line SHALL name each taken medication and the dose stored on that taken log. When a taken log has no stored dose, the line SHALL use the medication’s current dose. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
+The medications line SHALL name each taken medication and the dose stored on that taken log. When that stored dose is missing, the line SHALL use the dose that was active that day. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
 
 #### Scenario: Mixed historical doses stay distinct
 - **WHEN** one displayed cycle has Estrogel taken at 2 pumps on day 7 and another has 1 pump
 - **THEN** the bar shows both doses and does not rewrite the older cycle with the current dose
+
+#### Scenario: Legacy taken logs follow historical dose changes
+- **WHEN** taken logs have no stored dose and stored dose changes step the medication from `2 Hub` to `1,5 Hub` and later to `1,125 mg`
+- **THEN** the medications line and the Day D sheet show the dose that was active on that cycle day, and cycles with different reconstructed doses do not share one matching group
 
 #### Scenario: German pump unit on the bar
 - **WHEN** the active language is German and a taken pump dose is listed
@@ -510,7 +514,7 @@ When a taken log has no stored dose, the dose card SHALL reconstruct the dose th
 
 #### Scenario: The last same-day dose edit wins
 - **WHEN** two stored dose changes share one effective day and a taken log with no stored dose falls on or after that day
-- **THEN** the later of those two edits is the dose used from that day
+- **THEN** the later of those two edits is the dose used from that day, ordered by logged time and then by stored order
 
 #### Scenario: A stored dose stays as stored
 - **WHEN** a taken log stores a non-empty dose

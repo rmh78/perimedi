@@ -49,3 +49,4 @@ Open the app, or tap Cycle in the bottom bar. Sheets for med / period / symptom 
 - Lane taken and untake go through `DoseReminderCenter`. That center is the only caller of `Store.setDoseStatus` for the toggle. The lane does not see the notification center. A nil shown id updates the log already stored for that slot, and inserts a row only when the slot has none. A read after the take call returns sees taken. Untake writes pending before the call returns.
 - Keep med lane labels and dose tracks row-aligned. Period UI is label + background only (no duplicate red bar). No follicular/luteal labels.
 - German lane dose text maps pump/pumps to Hub and a decimal point to a comma. The medication sheet field keeps the stored string. The Home Screen widget dose label stays as typed.
+- A taken log with no stored dose shows the dose that was active on that cycle day, not the medication’s current dose.

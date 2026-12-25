@@ -19,7 +19,8 @@ struct MonthView: View {
             symptomScores: store.symptomScores,
             directory: store.symptomDirectory,
             periods: store.periods,
-            settings: store.settings
+            settings: store.settings,
+            medicationChanges: store.medicationChanges
         )
         ScrollView {
             GlassCard {
@@ -244,7 +245,8 @@ struct MonthGridModel {
         symptomScores: [SymptomScore] = [],
         directory: SymptomDirectory,
         periods: [Period],
-        settings: CycleSettings
+        settings: CycleSettings,
+        medicationChanges: [MedicationChange] = []
     ) -> MonthGridModel {
         let grid = DateKeys.monthGridDays(anchor: monthAnchor)
         let from = DateKeys.toDateKey(grid.first!)
@@ -264,7 +266,8 @@ struct MonthGridModel {
             schedules: schedules,
             doseLogs: doseLogs,
             periods: periods,
-            settings: settings
+            settings: settings,
+            medicationChanges: medicationChanges
         )
         var dosesByDay: [String: [PlannedDose]] = [:]
         dosesByDay.reserveCapacity(grid.count)

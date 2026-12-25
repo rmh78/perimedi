@@ -87,7 +87,11 @@ public enum TakenMedsOnDayLogic {
         var lines: [TakenMedsCycleLine] = []
         for cycle in remaining {
             let date = DateKeys.addDaysKey(cycle.start, day - 1)
-            let items = collapsedItems(logs: takenByDate[date] ?? [], medications: medById)
+            let items = collapsedItems(
+                logs: takenByDate[date] ?? [],
+                medications: medById,
+                medicationChanges: medicationChanges
+            )
             lines.append(TakenMedsCycleLine(cycleStart: cycle.start, items: items))
         }
 
@@ -125,7 +129,8 @@ public enum TakenMedsOnDayLogic {
 
     private static func collapsedItems(
         logs: [DoseLog],
-        medications: [String: Medication]
+        medications: [String: Medication],
+        medicationChanges: [MedicationChange]
     ) -> [TakenMedItem] {
         struct Key: Hashable {
             var medicationId: String
@@ -134,7 +139,11 @@ public enum TakenMedsOnDayLogic {
         var counts: [Key: (name: String, count: Int)] = [:]
         for log in logs {
             guard let medication = medications[log.medicationId] else { continue }
-            let dose = log.resolvedDoseLabel(medication: medication)
+            let dose = HistoricalDoseLogic.resolvedLabel(
+                log: log,
+                medication: medication,
+                changes: medicationChanges
+            )
             let key = Key(medicationId: medication.id, doseLabel: dose)
             let current = counts[key]
             counts[key] = (medication.name, (current?.count ?? 0) + 1)
