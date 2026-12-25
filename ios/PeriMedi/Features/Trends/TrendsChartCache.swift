@@ -9,6 +9,9 @@ struct TrendsChartCacheKey: Equatable {
     var changes: [MedicationChange]
     var directory: SymptomDirectory
     var selectedIds: [String]?
+    var selectedMedicationIds: [String]
+    var medications: [Medication]
+    var doseLogs: [DoseLog]
     var cycleCount: Int?
 }
 
@@ -55,6 +58,8 @@ struct TrendsChartIndex: Equatable {
 struct TrendsChartPacked: Equatable {
     var result: SymptomTrendResult
     var index: TrendsChartIndex
+    var doses: [DoseMedChart]
+    var doseIndex: [String: TrendsDoseIndex]
 
     var chart: SymptomTrendChart? {
         if case .chart(let chart) = result.kind { return chart }
@@ -117,6 +122,9 @@ enum TrendsChartCache {
         changes: [MedicationChange],
         directory: SymptomDirectory,
         selectedIds: [String]?,
+        selectedMedicationIds: [String],
+        medications: [Medication],
+        doseLogs: [DoseLog],
         cycleCount: Int?
     ) -> TrendsChartCacheKey {
         TrendsChartCacheKey(
@@ -127,6 +135,9 @@ enum TrendsChartCache {
             changes: changes,
             directory: directory,
             selectedIds: selectedIds,
+            selectedMedicationIds: selectedMedicationIds,
+            medications: medications,
+            doseLogs: doseLogs,
             cycleCount: cycleCount
         )
     }
@@ -139,6 +150,9 @@ enum TrendsChartCache {
         changes: [MedicationChange],
         directory: SymptomDirectory,
         selectedIds: [String]?,
+        selectedMedicationIds: [String],
+        medications: [Medication],
+        doseLogs: [DoseLog],
         cycleCount: Int?
     ) -> TrendsChartPacked {
         let result = SymptomTrendLogic.summarize(
@@ -152,11 +166,25 @@ enum TrendsChartCache {
             cycleCount: cycleCount
         )
         let index: TrendsChartIndex
+        let doses: [DoseMedChart]
         if case .chart(let chart) = result.kind {
             index = TrendsChartIndex.build(chart)
+            doses = DoseTrendLogic.charts(
+                cycles: chart.cycles,
+                medications: medications,
+                doseLogs: doseLogs,
+                changes: changes,
+                selectedIds: selectedMedicationIds
+            )
         } else {
             index = TrendsChartIndex(symptoms: [:])
+            doses = []
         }
-        return TrendsChartPacked(result: result, index: index)
+        return TrendsChartPacked(
+            result: result,
+            index: index,
+            doses: doses,
+            doseIndex: TrendsDoseCache.build(doses)
+        )
     }
 }

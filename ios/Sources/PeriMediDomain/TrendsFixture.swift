@@ -101,7 +101,7 @@ public enum TrendsFixture {
             cycleRule: .none
         )
         let day7Starts = olderStarts + [emptyStart, cycleA, cycleB, cycleC]
-        let doseLogs = day7Starts.map { start in
+        var doseLogs = day7Starts.map { start in
             let date = DateKeys.addDaysKey(start, 6)
             let dose = start == cycleC ? doseNewValue : "1 pump"
             return DoseLog(
@@ -114,6 +114,34 @@ public enum TrendsFixture {
                 doseLabel: dose
             )
         }
+        for start in [cycleA, cycleB, cycleC] {
+            for offset in [1, 2, 4, 8] {
+                let date = DateKeys.addDaysKey(start, offset)
+                let dose = "1 pump"
+                doseLogs.append(
+                    DoseLog(
+                        id: "log-\(start)-\(offset)",
+                        medicationId: medication.id,
+                        scheduleId: schedule.id,
+                        plannedFor: ScheduleLogic.plannedForIso(dateKey: date, timeOfDay: "07:30"),
+                        status: .taken,
+                        confirmedAt: "t",
+                        doseLabel: dose
+                    )
+                )
+            }
+        }
+        doseLogs.append(
+            DoseLog(
+                id: "log-unreadable",
+                medicationId: medication.id,
+                scheduleId: schedule.id,
+                plannedFor: ScheduleLogic.plannedForIso(dateKey: "2026-03-04", timeOfDay: "07:30"),
+                status: .taken,
+                confirmedAt: "t",
+                doseLabel: "as directed"
+            )
+        )
 
         return ExportPayload(
             version: 1,

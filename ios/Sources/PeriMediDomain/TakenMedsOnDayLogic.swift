@@ -94,7 +94,8 @@ public enum TakenMedsOnDayLogic {
         let groups = grouped(lines)
         let noneTaken = lines.allSatisfy(\.items.isEmpty)
         let allMatch = Set(lines.map { signature($0.items) }).count <= 1
-        let hasChangeOnDay = medicationChanges.contains { change in
+        let visible = DoseTrendLogic.visibleChanges(medicationChanges)
+        let hasChangeOnDay = visible.contains { change in
             remaining.contains { cycle in
                 DateKeys.addDaysKey(cycle.start, day - 1) == DateKeys.toDateKey(change.effectiveDate)
             }

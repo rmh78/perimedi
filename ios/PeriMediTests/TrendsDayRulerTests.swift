@@ -244,6 +244,9 @@ final class TrendsDayRulerTests: XCTestCase {
             changes: payload.medicationChanges,
             directory: SymptomDirectory.restored(payload.customSymptoms),
             selectedIds: nil,
+            selectedMedicationIds: [],
+            medications: payload.medications,
+            doseLogs: payload.doseLogs,
             cycleCount: 3
         )
         let box = TrendsChartCacheBox()
@@ -256,6 +259,9 @@ final class TrendsDayRulerTests: XCTestCase {
                 changes: key.changes,
                 directory: key.directory,
                 selectedIds: key.selectedIds,
+                selectedMedicationIds: key.selectedMedicationIds,
+                medications: key.medications,
+                doseLogs: key.doseLogs,
                 cycleCount: key.cycleCount
             )
         }
@@ -286,6 +292,9 @@ final class TrendsDayRulerTests: XCTestCase {
             changes: payload.medicationChanges,
             directory: SymptomDirectory.restored(payload.customSymptoms),
             selectedIds: nil,
+            selectedMedicationIds: [],
+            medications: payload.medications,
+            doseLogs: payload.doseLogs,
             cycleCount: 3
         )
         let box = TrendsChartCacheBox()
@@ -298,6 +307,9 @@ final class TrendsDayRulerTests: XCTestCase {
                 changes: key.changes,
                 directory: key.directory,
                 selectedIds: key.selectedIds,
+                selectedMedicationIds: key.selectedMedicationIds,
+                medications: key.medications,
+                doseLogs: key.doseLogs,
                 cycleCount: key.cycleCount
             )
         }
@@ -308,7 +320,9 @@ final class TrendsDayRulerTests: XCTestCase {
             XCTFail("selecting a day rebuilt the chart")
             return TrendsChartPacked(
                 result: SymptomTrendResult(kind: .needCycles),
-                index: TrendsChartIndex(symptoms: [:])
+                index: TrendsChartIndex(symptoms: [:]),
+                doses: [],
+                doseIndex: [:]
             )
         }
         XCTAssertEqual(box.builds, 1)

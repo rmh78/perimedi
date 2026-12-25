@@ -105,6 +105,41 @@ final class MedicationChangeLogTests: XCTestCase {
         )
     }
 
+    func testStrengthClarificationIsNotADoseChange() {
+        let sched = schedule()
+        XCTAssertFalse(
+            MedicationChangeLog.hasChanges(
+                previousMed: med("1,5 Hub"),
+                newMed: med("1,5 Hub (1,5 mg)"),
+                previousSchedule: sched,
+                newSchedule: sched
+            )
+        )
+        let events = MedicationChangeLog.events(
+            previousMed: med("1 pump"),
+            newMed: med("1 pump (0.75 mg)"),
+            previousSchedule: sched,
+            newSchedule: sched,
+            effectiveDate: "2026-03-15",
+            loggedAt: "t"
+        )
+        XCTAssertTrue(events.isEmpty)
+    }
+
+    func testUnitSwitchStillWritesADoseChange() {
+        let events = MedicationChangeLog.events(
+            previousMed: med("1 Hub"),
+            newMed: med("0.75 mg"),
+            previousSchedule: schedule(),
+            newSchedule: schedule(),
+            effectiveDate: "2026-03-15",
+            loggedAt: "t"
+        )
+        XCTAssertEqual(events.map(\.field), [.dose])
+        XCTAssertEqual(events[0].previousValue, "1 Hub")
+        XCTAssertEqual(events[0].newValue, "0.75 mg")
+    }
+
     func testUnchangedSaveWritesNothing() {
         let sched = schedule()
         let events = MedicationChangeLog.events(

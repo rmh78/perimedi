@@ -43,6 +43,7 @@ enum A11yID {
     }
     static let trendsPlot = "trends.plot"
     static let trendsAxis = "trends.axis"
+    static let trendsDoseAxis = "trends.doseAxis"
     static let trendsMarkKey = "trends.markKey"
     static let trendsCycles = "trends.cycles"
     static let trendsChange = "trends.change"
@@ -60,6 +61,7 @@ enum A11yID {
     static let medName = "med.name"
     static let medForm = "med.form"
     static let medDose = "med.dose"
+    static let medDoseRecognized = "med.doseRecognized"
     static let medMode = "med.mode"
     static let medModeEveryday = "med.mode.everyday"
     static let medModeCyclic = "med.mode.cyclic"
@@ -152,6 +154,27 @@ enum A11yID {
     }
     static func trendsTick(_ symptomId: String, _ changeId: String) -> String {
         "trends.tick.\(symptomId).\(changeId)"
+    }
+    static func trendsDose(_ medicationId: String) -> String {
+        "trends.dose.\(medicationId)"
+    }
+    static func trendsDoseScale(_ medicationId: String) -> String {
+        "trends.doseScale.\(medicationId)"
+    }
+    static func trendsDoseEmpty(_ medicationId: String) -> String {
+        "trends.doseEmpty.\(medicationId)"
+    }
+    static func trendsDoseBar(_ medicationId: String, _ cycleStart: String, _ day: Int) -> String {
+        "trends.doseBar.\(medicationId).\(cycleStart).\(day)"
+    }
+    static func trendsDoseMark(_ medicationId: String, _ cycleStart: String, _ day: Int) -> String {
+        "trends.doseMark.\(medicationId).\(cycleStart).\(day)"
+    }
+    static func trendsDoseTick(_ medicationId: String, _ changeId: String) -> String {
+        "trends.doseTick.\(medicationId).\(changeId)"
+    }
+    static func trendsMed(_ medicationId: String) -> String {
+        "trends.med.\(medicationId)"
     }
     static let trendsRuler = "trends.ruler"
     static let trendsInspector = "trends.inspector"

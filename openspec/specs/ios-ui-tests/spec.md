@@ -45,7 +45,7 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 
 #### Scenario: Month, Trends, and the visit preview
 - **WHEN** the flow opens Month, then Trends, then More
-- **THEN** today’s month cell is identifiable, Choose Symptoms turns the scored symptom off and the chart drops that point, Back from the visit preview returns the cycle picker, and the flow does not activate Share or load sample
+- **THEN** today’s month cell is identifiable, Choose charts turns the scored symptom off and the chart drops that point, Back from the visit preview returns the cycle picker, and the flow does not activate Share or load sample
 
 #### Scenario: Seeded launch is not this proof
 - **WHEN** the flow runs
@@ -56,7 +56,7 @@ An instrumented UI suite SHALL include one English flow that drives the real con
 - **THEN** it runs this flow, testReminderCard, testImportConfirm, testCustomSymptomCopy, testTrendsCharts, and testMoreCopyAndEffectLine, and the flow does not switch language or rewrite the catalog
 
 ### Requirement: Flow marks a dose and logs a period and symptom
-The English flow SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose Symptoms so the chart drops that point, open More.
+The English flow SHALL type one everyday medication, leave the sheet on the form, type, time, and color it already shows, mark that dose taken by tapping its Cycle lane so the visible word is Taken and the status token is taken, put that dose back so the visible word is Not taken and the token is not-taken, save one period from the new card as it opens, log one hot-flush score, open Month, open Trends, turn that scored symptom off in Choose charts so the chart drops that point, open More.
 
 #### Scenario: Taken on Cycle
 - **WHEN** the flow taps that lane while the dose is still to take

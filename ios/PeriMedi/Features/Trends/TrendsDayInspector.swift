@@ -6,12 +6,13 @@ struct TrendsDayInspectorBar: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     var chart: SymptomTrendChart
+    var cardCount: Int
     var selection: TrendsDaySelection
     var onOpen: () -> Void
     var onClear: () -> Void
 
     var body: some View {
-        let shown = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+        let shown = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
         if let day = shown {
             bar(day: day)
         }
@@ -123,13 +124,14 @@ struct TrendsDayInspectorBar: View {
 struct TrendsDayDetailSheetLayer: View {
     @EnvironmentObject private var store: Store
     var chart: SymptomTrendChart?
+    var cardCount: Int
     var selection: TrendsDaySelection
     @Binding var isPresented: Bool
 
     var body: some View {
         if isPresented,
            let chart,
-           let day = selection.shown(chartCount: chart.charts.count, maxDay: chart.maxCycleDay)
+           let day = selection.shown(chartCount: cardCount, maxDay: chart.maxCycleDay)
         {
             let summary = TakenMedsOnDayLogic.summarize(
                 day: day,
@@ -146,6 +148,7 @@ struct TrendsDayDetailSheetLayer: View {
 
 struct TrendsDayDetailSheet: View {
     @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var store: Store
     @Environment(\.dialogClose) private var dialogClose
     var chart: SymptomTrendChart
     var day: Int
@@ -171,7 +174,7 @@ struct TrendsDayDetailSheet: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PeriColor.ink)
             ForEach(summary.cycleLines, id: \.cycleStart) { line in
-                Text(TrendsTakenMedsCopy.cycleLine(line, app: app))
+                Text(TrendsTakenMedsCopy.cycleLine(line, app: app, doseLogs: store.doseLogs))
                     .font(.caption)
                     .foregroundStyle(PeriColor.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -278,23 +281,34 @@ enum TrendsTakenMedsCopy {
         inlineLines(summary, app: app).joined(separator: " · ")
     }
 
-    static func cycleLine(_ line: TakenMedsCycleLine, app: AppModel) -> String {
+    static func cycleLine(_ line: TakenMedsCycleLine, app: AppModel, doseLogs: [DoseLog]? = nil) -> String {
         let date = DateCopy.shortDay(line.cycleStart, locale: app.locale.language.locale)
         if line.items.isEmpty {
             return app.t("trends.takenMeds.cycleEmpty", ["date": date])
         }
         return app.t("trends.takenMeds.group", [
             "dates": date,
-            "list": itemList(line.items, app: app),
+            "list": itemList(line.items, app: app, doseLogs: doseLogs),
         ])
     }
 
-    static func itemList(_ items: [TakenMedItem], app: AppModel) -> String {
-        items.map { itemCopy($0, app: app) }.joined(separator: ", ")
+    static func itemList(_ items: [TakenMedItem], app: AppModel, doseLogs: [DoseLog]? = nil) -> String {
+        items.map { itemCopy($0, app: app, doseLogs: doseLogs) }.joined(separator: ", ")
     }
 
-    static func itemCopy(_ item: TakenMedItem, app: AppModel) -> String {
-        let dose = DoseUnitCopy.display(item.doseLabel, languageCode: app.locale.language.rawValue)
+    static func itemCopy(_ item: TakenMedItem, app: AppModel, doseLogs: [DoseLog]? = nil) -> String {
+        let language = app.locale.language.rawValue
+        let dose: String
+        if let doseLogs {
+            dose = DoseTrendLogic.displayDose(
+                stored: item.doseLabel,
+                medicationId: item.medicationId,
+                doseLogs: doseLogs,
+                languageCode: language
+            )
+        } else {
+            dose = DoseUnitCopy.display(item.doseLabel, languageCode: language)
+        }
         let base = app.t("trends.takenMeds.item", ["name": item.name, "dose": dose])
         if item.count > 1 {
             return base + app.t("trends.takenMeds.count", ["count": "\(item.count)"])

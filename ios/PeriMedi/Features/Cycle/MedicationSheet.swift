@@ -83,6 +83,16 @@ struct MedicationSheet: View {
                                     FocusFlag(id: A11yID.medDose, on: focusedEntry == .dose)
                                 }
                         }
+                        if let recognized = DoseParse.recognizedCopy(
+                            doseLabel,
+                            languageCode: app.locale.language.rawValue
+                        ) {
+                            Text(recognized)
+                                .font(.caption)
+                                .foregroundStyle(PeriColor.inkMuted)
+                                .accessibilityIdentifier(A11yID.medDoseRecognized)
+                                .accessibilityValue(recognized)
+                        }
                         if showsSinceDate {
                             FieldLabel(text: app.t("med.since"))
                             SoftField {

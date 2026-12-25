@@ -189,10 +189,16 @@ enum TrendsStyle {
         let steps = CGFloat(min(4, max(1, severity)))
         return TrendsStripMetrics.barArea * steps / 4
     }
+
+    static func doseBarHeight(amount: Double, scaleMax: Double) -> CGFloat {
+        guard scaleMax > 0, amount > 0 else { return 0 }
+        return TrendsStripMetrics.barArea * CGFloat(min(amount / scaleMax, 1))
+    }
 }
 
 enum TrendsSelectionStorage {
     static let selectedKey = "perimedi.trends.selected"
+    static let medicationKey = "perimedi.trends.medications"
     static let cycleCountKey = "perimedi.trends.cycleCount"
 
     static func parse(_ raw: String) -> [String]? {

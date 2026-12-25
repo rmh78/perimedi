@@ -7,6 +7,7 @@ struct TrendsPickerSheet: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dialogClose) private var dialogClose
     @AppStorage(TrendsSelectionStorage.selectedKey) private var selectedStorage = ""
+    @AppStorage(TrendsSelectionStorage.medicationKey) private var medicationStorage = ""
     @AppStorage(TrendsSelectionStorage.cycleCountKey) private var cycleCountStorage = ""
 
     var body: some View {
@@ -27,6 +28,7 @@ struct TrendsPickerSheet: View {
         }()
         let ranked = chart?.defaultIds ?? []
         let selectedIds = storedIds ?? ranked
+        let selectedMeds = TrendsSelectionStorage.parse(medicationStorage) ?? []
         return DialogChrome(
             title: app.t("trends.sheet"),
             identifier: A11yID.sheetTrends,
@@ -50,6 +52,14 @@ struct TrendsPickerSheet: View {
                                     chip(symptom.id.rawValue, title: symptom.name, selectedIds: selectedIds)
                                 }
                             }
+                        }
+                    }
+                }
+                if !store.medications.isEmpty {
+                    groupTitle(app.t("trends.group.medications"), id: "medications")
+                    WrappingHStack(spacing: 6, lineSpacing: 6) {
+                        ForEach(store.medications) { medication in
+                            medChip(medication, selectedIds: selectedMeds)
                         }
                     }
                 }
@@ -90,6 +100,30 @@ struct TrendsPickerSheet: View {
                 directory: store.symptomDirectory
             )
             selectedStorage = next.isEmpty ? "-" : next.joined(separator: ",")
+        }
+        .frame(width: wide ? 220 : nil, alignment: .leading)
+        .accessibilityValue(on ? "on" : "off")
+    }
+
+    private func medChip(_ medication: Medication, selectedIds: [String]) -> some View {
+        let on = selectedIds.contains(medication.id)
+        let title = medication.name
+        let wide = title.count > 22
+        return PillButton(
+            title: title,
+            kind: on ? .primary : .secondary,
+            identifier: A11yID.trendsMed(medication.id),
+            fillsWidth: wide,
+            lines: wide ? 2 : 1,
+            barHeight: 28,
+            labelScale: 0.8
+        ) {
+            let next = DoseTrendLogic.toggling(
+                medication.id,
+                in: selectedIds,
+                medications: store.medications
+            )
+            medicationStorage = next.isEmpty ? "-" : next.joined(separator: ",")
         }
         .frame(width: wide ? 220 : nil, alignment: .leading)
         .accessibilityValue(on ? "on" : "off")

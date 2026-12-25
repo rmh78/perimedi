@@ -154,9 +154,7 @@ struct ScreenCatalogWriter {
         robot.waitFor(id: "more.sharePdf")
         try write("more-sample-en")
         robot.tap("more.lang.de")
-        XCTAssertTrue(
-            robot.app.staticTexts["Bis zu 2 oder 3 weitere Erinnerungen im Abstand von 10 Minuten, bis du die Dosis als genommen markierst."].waitForExistence(timeout: 2)
-        )
+        XCTAssertTrue(robot.app.staticTexts["Nochmal erinnern"].waitForExistence(timeout: 2))
         try write("more-sample-de")
         robot.tap("more.lang.en")
         robot.tap("more.sharePdf")
