@@ -42,7 +42,8 @@ struct CycleSnapshot: Equatable {
         symptomScores: [SymptomScore] = [],
         directory: SymptomDirectory,
         periods: [Period],
-        settings: CycleSettings
+        settings: CycleSettings,
+        medicationChanges: [MedicationChange] = []
     ) -> CycleSnapshot {
         let window = CycleLogic.cycleWindowForDate(
             dateKey: selectedDate,
@@ -78,7 +79,8 @@ struct CycleSnapshot: Equatable {
             schedules: schedules,
             doseLogs: doseLogs,
             periods: periods,
-            settings: settings
+            settings: settings,
+            medicationChanges: medicationChanges
         )
         let lanes = MedLaneBuilder.build(doses: doses, cycleStart: window.start, cycleLen: window.length)
         var selectedDosesByMed: [String: [PlannedDose]] = [:]

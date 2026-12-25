@@ -44,6 +44,102 @@ final class TakenMedsOnDayLogicTests: XCTestCase {
         XCTAssertEqual(doses.map(\.doseLabel), ["1 pump", "2.5 pumps"])
     }
 
+    func testLegacyTakenLogsFollowHistoricalDoseChanges() {
+        let medication = Medication(
+            id: "m1", name: "Estrogel", form: .CREAM, doseLabel: "1,125 mg", createdAt: "t"
+        )
+        let logs = [
+            legacy("pre", date: "2026-01-10"),
+            legacy("mid", date: "2026-02-07"),
+            legacy("post", date: "2026-03-07"),
+        ]
+        let changes = [
+            doseChange(id: "step-down", previous: "2 Hub", new: "1,5 Hub", date: "2026-01-20"),
+            doseChange(id: "unit-switch", previous: "1,5 Hub", new: "1,125 mg", date: "2026-02-20"),
+        ]
+        let summary = TakenMedsOnDayLogic.summarize(
+            day: 7,
+            cycles: threeCycles(),
+            doseLogs: logs,
+            medications: [medication],
+            medicationChanges: changes
+        )
+        XCTAssertFalse(summary.allMatch)
+        XCTAssertEqual(summary.groups.map(\.cycleStarts), [["2026-03-01"], ["2026-02-01"], ["2026-01-04"]])
+        XCTAssertEqual(
+            summary.groups.map { $0.items.map(\.doseLabel) },
+            [["1,125 mg"], ["1,5 Hub"], ["2 Hub"]]
+        )
+        XCTAssertEqual(
+            summary.cycleLines.map { $0.items.map(\.doseLabel) },
+            [["1,125 mg"], ["1,5 Hub"], ["2 Hub"]]
+        )
+    }
+
+    func testWhitespaceOnlyLegacyDoseUsesTheHistoricalDose() {
+        let medication = Medication(
+            id: "m1", name: "Estrogel", form: .CREAM, doseLabel: "1 Hub", createdAt: "t"
+        )
+        let summary = TakenMedsOnDayLogic.summarize(
+            day: 7,
+            cycles: [TrendCycle(start: "2026-03-01", end: "2026-03-15", dayCount: 15)],
+            doseLogs: [legacy("blank", date: "2026-03-07", doseLabel: "   ")],
+            medications: [medication],
+            medicationChanges: [
+                doseChange(id: "later", previous: "2 Hub", new: "1 Hub", date: "2026-03-10"),
+            ]
+        )
+        XCTAssertEqual(summary.cycleLines.first?.items.map(\.doseLabel), ["2 Hub"])
+    }
+
+    func testStoredDoseStillWinsOverHistoricalChanges() {
+        let medication = Medication(
+            id: "m1", name: "Estrogel", form: .CREAM, doseLabel: "1 Hub", createdAt: "t"
+        )
+        let summary = TakenMedsOnDayLogic.summarize(
+            day: 7,
+            cycles: [TrendCycle(start: "2026-03-01", end: "2026-03-15", dayCount: 15)],
+            doseLogs: [taken("stored", date: "2026-03-07", dose: "2 Hub")],
+            medications: [medication],
+            medicationChanges: [
+                doseChange(id: "step-down", previous: "2 Hub", new: "1 Hub", date: "2026-03-05"),
+            ]
+        )
+        XCTAssertEqual(summary.cycleLines.first?.items.map(\.doseLabel), ["2 Hub"])
+    }
+
+    func testLegacyTakenPlanUsesTheDoseActiveThatDay() {
+        let medication = Medication(
+            id: "m1", name: "Estrogel", form: .CREAM, doseLabel: "1 Hub", createdAt: "t"
+        )
+        let schedule = Schedule(
+            id: "s1", medicationId: "m1", daysOfWeek: [], timeOfDay: "08:00",
+            active: true, cycleRule: .none
+        )
+        let doses = ScheduleLogic.expandPlannedDoses(
+            from: "2026-08-03",
+            to: "2026-08-04",
+            medications: [medication],
+            schedules: [schedule],
+            doseLogs: [
+                DoseLog(
+                    id: "l1", medicationId: "m1", scheduleId: "s1",
+                    plannedFor: "2026-08-03T08:00:00", status: .taken
+                ),
+                DoseLog(
+                    id: "l2", medicationId: "m1", scheduleId: "s1",
+                    plannedFor: "2026-08-04T08:00:00", status: .taken
+                ),
+            ],
+            periods: [],
+            settings: .default,
+            medicationChanges: [
+                doseChange(id: "step-down", previous: "2 Hub", new: "1 Hub", date: "2026-08-04"),
+            ]
+        )
+        XCTAssertEqual(doses.map(\.doseLabel), ["2 Hub", "1 Hub"])
+    }
+
     func testNoTakenDosesIsNoneTakenAndAllMatch() {
         let summary = summarize(day: 7, cycles: threeCycles(), logs: [])
         XCTAssertTrue(summary.noneTaken)
@@ -291,6 +387,31 @@ final class TakenMedsOnDayLogicTests: XCTestCase {
             status: .taken,
             confirmedAt: "t",
             doseLabel: dose
+        )
+    }
+
+    private func legacy(_ id: String, date: String, doseLabel: String? = nil) -> DoseLog {
+        DoseLog(
+            id: id,
+            medicationId: "m1",
+            scheduleId: "s1",
+            plannedFor: ScheduleLogic.plannedForIso(dateKey: date, timeOfDay: "07:30"),
+            status: .taken,
+            confirmedAt: "t",
+            doseLabel: doseLabel
+        )
+    }
+
+    private func doseChange(id: String, previous: String, new: String, date: String) -> MedicationChange {
+        MedicationChange(
+            id: id,
+            medicationId: "m1",
+            nameSnapshot: "Estrogel",
+            field: .dose,
+            previousValue: previous,
+            newValue: new,
+            effectiveDate: date,
+            loggedAt: "t"
         )
     }
 }
