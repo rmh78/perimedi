@@ -252,7 +252,7 @@ Activating the already selected cycle day again SHALL clear the dashed line, the
 - **THEN** the dashed line, the badge, every outline, and the day inspector bar are gone
 
 ### Requirement: A selected day shows a docked inspector bar
-While a cycle day is selected, Trends SHALL show one fixed-height bar docked above the bottom navigation. The bar SHALL hide when no day is selected and SHALL leave no empty reserved space. The bar SHALL name “Day D” (German: “Tag D”), show one compact line per selected symptom, and show one medications line. The bar height SHALL stay the same while the selected day changes.
+While a cycle day is selected, Trends SHALL show one fixed-height bar docked above the bottom navigation. The bar SHALL hide when no day is selected and SHALL leave no empty reserved space. The bar SHALL name “Day D” (German: “Tag D”), show one medications line above the symptoms, and offer All cycles and a clear control. The bar height SHALL stay the same while the selected day changes.
 
 #### Scenario: Day 7 shows the docked bar
 - **WHEN** the user selects cycle day 7
@@ -263,7 +263,7 @@ While a cycle day is selected, Trends SHALL show one fixed-height bar docked abo
 - **THEN** the docked bar is gone
 
 ### Requirement: The inspector bar summarises symptoms
-Each selected symptom SHALL appear as “Name strength (logged/reaching)”, joined in chart order. Strength SHALL be the logged value, a min–max range, or an em dash when that symptom has no score on the day. The bar SHALL keep one reserved line when one symptom is shown and two reserved lines when two or more are shown.
+Each selected symptom SHALL appear in chart order with its name, a strength pill or an em dash, and a logged/reaching count. Strength SHALL be the logged value or a min–max range. The bar SHALL keep one reserved symptom line when one symptom is shown and two reserved lines when two or more are shown.
 
 #### Scenario: Day 7 names each shown symptom
 - **WHEN** hot flushes, low mood, and sleep are shown and the user selects day 7

@@ -200,6 +200,9 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(meds.contains("Estrogel"), meds)
         XCTAssertTrue(meds.contains("2 pump") || meds.contains("2 Hub"), meds)
         XCTAssertTrue(meds.contains("1 pump") || meds.contains("1 Hub"), meds)
+        let medsFrame = robot.element("trends.inspector.meds").frame
+        let symptomsFrame = robot.element("trends.inspector.symptoms").frame
+        XCTAssertLessThan(medsFrame.maxY, symptomsFrame.minY + 1, "medications should sit above symptoms")
         XCTAssertFalse(robot.exists("trends.detail.hot_flash"))
         XCTAssertFalse(robot.exists("trends.detail.sleep"))
         XCTAssertFalse(robot.exists("trends.detail.mood"))

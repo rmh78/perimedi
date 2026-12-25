@@ -35,45 +35,45 @@ struct TrendsDayInspectorBar: View {
                 Button(action: onOpen) {
                     Text(app.t("trends.inspector.all"))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(PeriColor.ink)
+                        .foregroundStyle(PeriColor.blush800)
                         .lineLimit(1)
+                        .padding(.horizontal, PeriSpace.row)
+                        .padding(.vertical, PeriSpace.hairline * 3)
+                        .background(Capsule().fill(PeriColor.blush50))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(A11yID.trendsInspectorAll)
                 Button(action: onClear) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(PeriColor.inkMuted)
-                        .frame(minWidth: PeriSpace.minControl, minHeight: PeriSpace.row)
-                        .contentShape(Rectangle())
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(PeriColor.blush800)
+                        .frame(width: PeriSpace.minControl, height: PeriSpace.minControl)
+                        .background(Circle().fill(PeriColor.blush50))
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(app.t("trends.inspector.clear"))
                 .accessibilityIdentifier(A11yID.trendsInspectorClear)
             }
-            Text(symptoms)
-                .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
-                .lineLimit(symptomLines, reservesSpace: true)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(A11yID.trendsInspectorSymptoms)
-                .accessibilityValue(symptoms)
             Text(medications)
                 .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
+                .foregroundStyle(PeriColor.ink)
                 .lineLimit(1, reservesSpace: true)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(A11yID.trendsInspectorMeds)
                 .accessibilityValue(medications)
+            Rectangle()
+                .fill(PeriColor.blush100)
+                .frame(height: PeriSpace.hairline)
+            symptomsBlock(tallies, lineLimit: symptomLines, accessibilityValue: symptoms)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11yID.trendsInspector)
-        .accessibilityValue([header, symptoms, medications].joined(separator: "\n"))
+        .accessibilityValue([header, medications, symptoms].joined(separator: "\n"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, onOpen)
         .padding(.horizontal, 12)
@@ -91,6 +91,73 @@ struct TrendsDayInspectorBar: View {
         .padding(.top, PeriSpace.row)
         .padding(.bottom, PeriSpace.row)
         .background(PeriColor.cream)
+    }
+
+    private func symptomsBlock(
+        _ tallies: [TrendsDaySymptomTally],
+        lineLimit: Int,
+        accessibilityValue: String
+    ) -> some View {
+        reservedSymptomLines(lineLimit)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .hidden()
+            .overlay(alignment: .topLeading) {
+                WrappingHStack(spacing: PeriSpace.row, lineSpacing: PeriSpace.row / 2) {
+                    ForEach(tallies, id: \.symptomId) { tally in
+                        symptomChip(tally)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier(A11yID.trendsInspectorSymptoms)
+            .accessibilityValue(accessibilityValue)
+    }
+
+    private func reservedSymptomLines(_ lineLimit: Int) -> some View {
+        VStack(alignment: .leading, spacing: PeriSpace.row / 2) {
+            ForEach(0..<lineLimit, id: \.self) { _ in
+                symptomChip(slotTally)
+            }
+        }
+    }
+
+    private func symptomChip(_ tally: TrendsDaySymptomTally) -> some View {
+        let scored = tally.minStrength != nil
+        let strength = TrendsDayInspectorLogic.strengthCopy(
+            min: tally.minStrength,
+            max: tally.maxStrength
+        )
+        return HStack(alignment: .center, spacing: PeriSpace.row / 2) {
+            Text(tally.name)
+                .font(.caption)
+                .foregroundStyle(PeriColor.ink)
+                .lineLimit(1)
+            Text(strength)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(scored ? PeriColor.blush800 : PeriColor.inkMuted)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, PeriSpace.row)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(scored ? PeriColor.blush100 : Color.clear))
+            Text("(\(tally.loggedCount)/\(tally.reachingCount))")
+                .font(.caption)
+                .foregroundStyle(PeriColor.inkMuted)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .fixedSize()
+    }
+
+    private var slotTally: TrendsDaySymptomTally {
+        TrendsDaySymptomTally(
+            symptomId: "slot",
+            name: "Slot",
+            strengths: [1, 2],
+            reachingCount: 3
+        )
     }
 
     private func headerCopy(day: Int, hasChange: Bool) -> String {
