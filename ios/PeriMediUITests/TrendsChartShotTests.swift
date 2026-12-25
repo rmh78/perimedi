@@ -6,7 +6,7 @@ import XCTest
 final class TrendsChartShotTests: PeriMediUITestCase {
     override func setUp() {
         super.setUp()
-        executionTimeAllowance = 240
+        executionTimeAllowance = 300
     }
 
     func testTrendsCharts() {
@@ -65,6 +65,31 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertEqual(robot.value(of: "trends.series.anxiety"), "on")
         robot.tap("sheet.close")
         robot.waitGone(id: "sheet.trends")
+        XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
+        robot.tap("trends.dot.hot_flash.2026-03-01.7")
+        robot.waitFor(id: "trends.inspector")
+        let four = robot.value(of: "trends.inspector.symptoms")
+        XCTAssertTrue(four.contains("Hot flushes"), four)
+        XCTAssertTrue(four.contains("Low mood"), four)
+        XCTAssertTrue(four.contains("Sleep"), four)
+        XCTAssertTrue(four.contains("Anxiety"), four)
+        let fourHeight = robot.element("trends.inspector").frame.height
+        XCTAssertGreaterThan(fourHeight, 60)
+        XCTAssertLessThan(fourHeight, 160)
+        showOverflowSymptoms()
+        if !robot.exists("trends.inspector") {
+            robot.tap("trends.dot.hot_flash.2026-03-01.7")
+        }
+        robot.waitFor(id: "trends.inspector")
+        let overflow = robot.app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '+'")).firstMatch
+        XCTAssertTrue(overflow.waitForExistence(timeout: 3), "missing overflow count")
+        XCTAssertTrue(overflow.label.hasPrefix("+"), overflow.label)
+        let overflowSymptoms = robot.value(of: "trends.inspector.symptoms")
+        XCTAssertTrue(overflowSymptoms.contains("Anxiety"), overflowSymptoms)
+        XCTAssertTrue(overflowSymptoms.contains("Exhaustion"), overflowSymptoms)
+        let overflowHeight = robot.element("trends.inspector").frame.height
+        XCTAssertEqual(overflowHeight, fourHeight, accuracy: 1.0)
+        hideOverflowSymptoms()
         XCTAssertEqual(robot.value(of: "trends.status"), "ids:hot_flash,mood,sleep,anxiety")
 
         launch(flag: "-en", clear: false)
@@ -200,6 +225,9 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         XCTAssertTrue(meds.contains("Estrogel"), meds)
         XCTAssertTrue(meds.contains("2 pump") || meds.contains("2 Hub"), meds)
         XCTAssertTrue(meds.contains("1 pump") || meds.contains("1 Hub"), meds)
+        let medsFrame = robot.element("trends.inspector.meds").frame
+        let symptomsFrame = robot.element("trends.inspector.symptoms").frame
+        XCTAssertLessThan(medsFrame.maxY, symptomsFrame.minY + 1, "medications should sit above symptoms")
         XCTAssertFalse(robot.exists("trends.detail.hot_flash"))
         XCTAssertFalse(robot.exists("trends.detail.sleep"))
         XCTAssertFalse(robot.exists("trends.detail.mood"))
@@ -336,6 +364,28 @@ final class TrendsChartShotTests: PeriMediUITestCase {
         let start = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.62 : 0.38))
         let end = robot.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.42 : 0.58))
         start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    private func showOverflowSymptoms() {
+        robot.tap("trends.change")
+        robot.waitFor(id: "sheet.trends")
+        for id in ["heart", "joints", "irritability", "exhaustion", "sexual", "bladder", "vaginal_dryness"] {
+            robot.tap("trends.series.\(id)")
+            XCTAssertEqual(robot.value(of: "trends.series.\(id)"), "on")
+        }
+        robot.tap("sheet.close")
+        robot.waitGone(id: "sheet.trends")
+    }
+
+    private func hideOverflowSymptoms() {
+        robot.tap("trends.change")
+        robot.waitFor(id: "sheet.trends")
+        for id in ["heart", "joints", "irritability", "exhaustion", "sexual", "bladder", "vaginal_dryness"] {
+            robot.tap("trends.series.\(id)")
+            XCTAssertEqual(robot.value(of: "trends.series.\(id)"), "off")
+        }
+        robot.tap("sheet.close")
+        robot.waitGone(id: "sheet.trends")
     }
 
     private func showDoseChart() {

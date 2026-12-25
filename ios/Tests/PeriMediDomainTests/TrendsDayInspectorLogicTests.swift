@@ -76,6 +76,52 @@ final class TrendsDayInspectorLogicTests: XCTestCase {
         XCTAssertEqual(TrendsDayInspectorLogic.symptomLineLimit(selectedCount: 4), 2)
     }
 
+    func testThreeFittingChipsKeepEveryChip() {
+        let widths = [90.0, 80.0, 70.0]
+        XCTAssertEqual(
+            TrendsDayInspectorLogic.visibleSymptomChipCount(
+                chipWidths: widths,
+                overflowWidths: [24, 24, 24],
+                availableWidth: 200,
+                spacing: 8,
+                lineLimit: 2
+            ),
+            3
+        )
+    }
+
+    func testFourChipsThatNeedThreeLinesHideTheOverflowCount() {
+        let widths = [120.0, 120.0, 120.0, 120.0]
+        let visible = TrendsDayInspectorLogic.visibleSymptomChipCount(
+            chipWidths: widths,
+            overflowWidths: [24, 24, 28, 28],
+            availableWidth: 200,
+            spacing: 8,
+            lineLimit: 2
+        )
+        XCTAssertEqual(visible, 2)
+        XCTAssertEqual(widths.count - visible, 2)
+        XCTAssertLessThanOrEqual(
+            TrendsDayInspectorLogic.wrappedLineCount(
+                widths: Array(widths.prefix(visible)) + [24],
+                availableWidth: 200,
+                spacing: 8
+            ),
+            2
+        )
+    }
+
+    func testASingleReservedLineKeepsOneChipAndTheOverflowCount() {
+        let visible = TrendsDayInspectorLogic.visibleSymptomChipCount(
+            chipWidths: [90, 90],
+            overflowWidths: [24, 24],
+            availableWidth: 140,
+            spacing: 8,
+            lineLimit: 1
+        )
+        XCTAssertEqual(visible, 1)
+    }
+
     func testSheetRowsAreNewestFirstAndNameMissingCycles() {
         let rows = TrendsDayInspectorLogic.symptomCycleRows(
             day: 7,

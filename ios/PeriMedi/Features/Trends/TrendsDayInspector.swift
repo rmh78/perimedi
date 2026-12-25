@@ -35,45 +35,45 @@ struct TrendsDayInspectorBar: View {
                 Button(action: onOpen) {
                     Text(app.t("trends.inspector.all"))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(PeriColor.ink)
+                        .foregroundStyle(PeriColor.blush800)
                         .lineLimit(1)
+                        .padding(.horizontal, PeriSpace.row)
+                        .padding(.vertical, PeriSpace.hairline * 3)
+                        .background(Capsule().fill(PeriColor.blush50))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(A11yID.trendsInspectorAll)
                 Button(action: onClear) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(PeriColor.inkMuted)
-                        .frame(minWidth: PeriSpace.minControl, minHeight: PeriSpace.row)
-                        .contentShape(Rectangle())
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(PeriColor.blush800)
+                        .frame(width: PeriSpace.minControl, height: PeriSpace.minControl)
+                        .background(Circle().fill(PeriColor.blush50))
+                        .contentShape(Rectangle().inset(by: -4))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(app.t("trends.inspector.clear"))
                 .accessibilityIdentifier(A11yID.trendsInspectorClear)
             }
-            Text(symptoms)
-                .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
-                .lineLimit(symptomLines, reservesSpace: true)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(A11yID.trendsInspectorSymptoms)
-                .accessibilityValue(symptoms)
             Text(medications)
                 .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
+                .foregroundStyle(PeriColor.ink)
                 .lineLimit(1, reservesSpace: true)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(A11yID.trendsInspectorMeds)
                 .accessibilityValue(medications)
+            Rectangle()
+                .fill(PeriColor.blush100)
+                .frame(height: PeriSpace.hairline)
+            symptomsBlock(tallies, lineLimit: symptomLines, accessibilityValue: symptoms)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11yID.trendsInspector)
-        .accessibilityValue([header, symptoms, medications].joined(separator: "\n"))
+        .accessibilityValue([header, medications, symptoms].joined(separator: "\n"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, onOpen)
         .padding(.horizontal, 12)
@@ -91,6 +91,91 @@ struct TrendsDayInspectorBar: View {
         .padding(.top, PeriSpace.row)
         .padding(.bottom, PeriSpace.row)
         .background(PeriColor.cream)
+    }
+
+    private func symptomsBlock(
+        _ tallies: [TrendsDaySymptomTally],
+        lineLimit: Int,
+        accessibilityValue: String
+    ) -> some View {
+        reservedSymptomLines(lineLimit)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .hidden()
+            .overlay(alignment: .topLeading) {
+                TrendsSymptomChipLayout(
+                    spacing: PeriSpace.row,
+                    lineSpacing: PeriSpace.row / 2,
+                    lineLimit: lineLimit,
+                    chipCount: tallies.count
+                ) {
+                    ForEach(tallies, id: \.symptomId) { tally in
+                        symptomChip(tally)
+                    }
+                    if !tallies.isEmpty {
+                        ForEach(1...tallies.count, id: \.self) { hidden in
+                            overflowBadge(hidden)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier(A11yID.trendsInspectorSymptoms)
+            .accessibilityValue(accessibilityValue)
+    }
+
+    private func reservedSymptomLines(_ lineLimit: Int) -> some View {
+        VStack(alignment: .leading, spacing: PeriSpace.row / 2) {
+            ForEach(0..<lineLimit, id: \.self) { _ in
+                symptomChip(slotTally)
+            }
+        }
+    }
+
+    private func symptomChip(_ tally: TrendsDaySymptomTally) -> some View {
+        let scored = tally.minStrength != nil
+        let strength = TrendsDayInspectorLogic.strengthCopy(
+            min: tally.minStrength,
+            max: tally.maxStrength
+        )
+        return HStack(alignment: .center, spacing: PeriSpace.row / 2) {
+            Text(tally.name)
+                .font(.caption)
+                .foregroundStyle(PeriColor.ink)
+                .lineLimit(1)
+            Text(strength)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(scored ? PeriColor.blush800 : PeriColor.inkMuted)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, PeriSpace.row)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(scored ? PeriColor.blush100 : Color.clear))
+            Text("(\(tally.loggedCount)/\(tally.reachingCount))")
+                .font(.caption)
+                .foregroundStyle(PeriColor.inkMuted)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .fixedSize()
+    }
+
+    private func overflowBadge(_ hidden: Int) -> some View {
+        Text("+\(hidden)")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(PeriColor.inkMuted)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private var slotTally: TrendsDaySymptomTally {
+        TrendsDaySymptomTally(
+            symptomId: "slot",
+            name: "Slot",
+            strengths: [1, 2],
+            reachingCount: 3
+        )
     }
 
     private func headerCopy(day: Int, hasChange: Bool) -> String {
@@ -118,6 +203,101 @@ struct TrendsDayInspectorBar: View {
             medications: store.medications,
             medicationChanges: store.medicationChanges
         )
+    }
+}
+
+private struct TrendsSymptomChipLayout: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+    var lineLimit: Int
+    var chipCount: Int
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(in: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let arranged = arrange(in: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            if let frame = arranged.frames[index] {
+                subview.place(
+                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                    proposal: ProposedViewSize(frame.size)
+                )
+            } else {
+                subview.place(
+                    at: CGPoint(x: bounds.minX - 1000, y: bounds.minY),
+                    proposal: .zero
+                )
+            }
+        }
+    }
+
+    private func arrange(in maxWidth: CGFloat, subviews: Subviews) -> (frames: [CGRect?], size: CGSize) {
+        let chips = Array(subviews.prefix(chipCount))
+        let badges = Array(subviews.dropFirst(chipCount))
+        let chipWidths = chips.map { Double($0.sizeThatFits(.unspecified).width) }
+        let overflowWidths = badges.map { Double($0.sizeThatFits(.unspecified).width) }
+        let visible = TrendsDayInspectorLogic.visibleSymptomChipCount(
+            chipWidths: chipWidths,
+            overflowWidths: overflowWidths,
+            availableWidth: Double(maxWidth),
+            spacing: Double(spacing),
+            lineLimit: lineLimit
+        )
+        let hidden = chipCount - visible
+        var frames: [CGRect?] = Array(repeating: nil, count: subviews.count)
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+        for index in 0..<visible {
+            place(
+                chips[index],
+                at: &x,
+                y: &y,
+                rowHeight: &rowHeight,
+                usedWidth: &usedWidth,
+                maxWidth: maxWidth,
+                into: &frames,
+                index: index
+            )
+        }
+        if hidden > 0, hidden <= badges.count {
+            place(
+                badges[hidden - 1],
+                at: &x,
+                y: &y,
+                rowHeight: &rowHeight,
+                usedWidth: &usedWidth,
+                maxWidth: maxWidth,
+                into: &frames,
+                index: chipCount + hidden - 1
+            )
+        }
+        return (frames, CGSize(width: min(usedWidth, maxWidth), height: y + rowHeight))
+    }
+
+    private func place(
+        _ subview: LayoutSubview,
+        at x: inout CGFloat,
+        y: inout CGFloat,
+        rowHeight: inout CGFloat,
+        usedWidth: inout CGFloat,
+        maxWidth: CGFloat,
+        into frames: inout [CGRect?],
+        index: Int
+    ) {
+        let size = subview.sizeThatFits(.unspecified)
+        if x > 0, x + size.width > maxWidth {
+            x = 0
+            y += rowHeight + lineSpacing
+            rowHeight = 0
+        }
+        frames[index] = CGRect(origin: CGPoint(x: x, y: y), size: size)
+        x += size.width + spacing
+        rowHeight = max(rowHeight, size.height)
+        usedWidth = max(usedWidth, x - spacing)
     }
 }
 

@@ -79,6 +79,47 @@ public enum TrendsDayInspectorLogic {
         selectedCount <= 1 ? 1 : 2
     }
 
+    public static func wrappedLineCount(
+        widths: [Double],
+        availableWidth: Double,
+        spacing: Double
+    ) -> Int {
+        guard !widths.isEmpty else { return 0 }
+        var lines = 1
+        var x = 0.0
+        for width in widths {
+            if x > 0, x + width > availableWidth {
+                lines += 1
+                x = 0
+            }
+            x += width + spacing
+        }
+        return lines
+    }
+
+    public static func visibleSymptomChipCount(
+        chipWidths: [Double],
+        overflowWidths: [Double],
+        availableWidth: Double,
+        spacing: Double,
+        lineLimit: Int
+    ) -> Int {
+        let count = chipWidths.count
+        guard count > 0, lineLimit > 0 else { return 0 }
+        if wrappedLineCount(widths: chipWidths, availableWidth: availableWidth, spacing: spacing) <= lineLimit {
+            return count
+        }
+        for visible in stride(from: count - 1, through: 0, by: -1) {
+            let hidden = count - visible
+            let overflowWidth = hidden <= overflowWidths.count ? overflowWidths[hidden - 1] : overflowWidths.last ?? 0
+            let widths = Array(chipWidths.prefix(visible)) + [overflowWidth]
+            if wrappedLineCount(widths: widths, availableWidth: availableWidth, spacing: spacing) <= lineLimit {
+                return visible
+            }
+        }
+        return 0
+    }
+
     public static func symptomCycleRows(
         day: Int,
         symptom: SymptomDayChart,
