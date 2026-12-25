@@ -304,11 +304,18 @@ Cycles shorter than the selected day SHALL be omitted. Matching taken sets SHALL
 - **THEN** the empty cycle’s dates are followed by No medications logged
 
 ### Requirement: The day inspector opens a Day D sheet
-Tapping the docked bar or “All cycles ›” (German: “Alle Zyklen ›”) SHALL open a sheet titled “Day D” (German: “Tag D”). The sheet SHALL list medications for every remaining cycle, newest first, then any dose or schedule change on that day. It SHALL then list each selected symptom with one row per remaining cycle, newest first, naming the strength or “No entry” (German: “Kein Eintrag”). Cycle dates on those rows SHALL omit a trailing colon, and the matching value SHALL sit on the same row at ordinary text sizes. A logged strength SHALL read as “Strength N” (German: “Stärke N”). A symptom with no score on any remaining cycle SHALL show one line equivalent to “No entries in these cycles” (German: “Keine Einträge in diesen Zyklen”) instead of repeating “No entry” for each cycle. Close SHALL dismiss that sheet. German symptom copy SHALL use Symptome and SHALL NOT use Beschwerde.
+Tapping the docked bar or “All cycles ›” (German: “Alle Zyklen ›”) SHALL open a sheet titled “Day D” (German: “Tag D”). The sheet SHALL list medications for every remaining cycle, newest first, then any dose or schedule change on that day. It SHALL then list each selected symptom with one row per remaining cycle, newest first, naming the strength or “No entry” (German: “Kein Eintrag”). Close SHALL dismiss that sheet. German symptom copy SHALL use Symptome and SHALL NOT use Beschwerde.
 
 #### Scenario: All cycles opens the Day 7 sheet
 - **WHEN** day 7 is selected and the user opens All cycles
 - **THEN** the sheet title is Day 7, medications and symptoms are listed newest cycle first, and Close dismisses it
+
+### Requirement: The Day D sheet aligns cycle rows
+The Day D sheet SHALL name each remaining cycle with a date that has no trailing colon. At ordinary text sizes, that cycle’s value SHALL sit on the same row. A logged strength SHALL read “Strength N” (German: “Stärke N”). A symptom with no score on any remaining cycle SHALL show one line equivalent to “No entries in these cycles” (German: “Keine Einträge in diesen Zyklen”).
+
+#### Scenario: Cycle dates omit a trailing colon
+- **WHEN** the Day D sheet lists remaining cycles
+- **THEN** each cycle date has no trailing colon, and the matching medication or symptom value sits on that same row
 
 #### Scenario: A quiet symptom collapses on the Day D sheet
 - **WHEN** a selected symptom has no score on any remaining cycle for the open day
