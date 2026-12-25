@@ -49,7 +49,7 @@ struct TrendsDayInspectorBar: View {
                         .foregroundStyle(PeriColor.blush800)
                         .frame(width: PeriSpace.minControl, height: PeriSpace.minControl)
                         .background(Circle().fill(PeriColor.blush50))
-                        .contentShape(Circle())
+                        .contentShape(Rectangle().inset(by: -4))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(app.t("trends.inspector.clear"))
@@ -102,9 +102,19 @@ struct TrendsDayInspectorBar: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .hidden()
             .overlay(alignment: .topLeading) {
-                WrappingHStack(spacing: PeriSpace.row, lineSpacing: PeriSpace.row / 2) {
+                TrendsSymptomChipLayout(
+                    spacing: PeriSpace.row,
+                    lineSpacing: PeriSpace.row / 2,
+                    lineLimit: lineLimit,
+                    chipCount: tallies.count
+                ) {
                     ForEach(tallies, id: \.symptomId) { tally in
                         symptomChip(tally)
+                    }
+                    if !tallies.isEmpty {
+                        ForEach(1...tallies.count, id: \.self) { hidden in
+                            overflowBadge(hidden)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,6 +161,14 @@ struct TrendsDayInspectorBar: View {
         .fixedSize()
     }
 
+    private func overflowBadge(_ hidden: Int) -> some View {
+        Text("+\(hidden)")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(PeriColor.inkMuted)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
     private var slotTally: TrendsDaySymptomTally {
         TrendsDaySymptomTally(
             symptomId: "slot",
@@ -185,6 +203,101 @@ struct TrendsDayInspectorBar: View {
             medications: store.medications,
             medicationChanges: store.medicationChanges
         )
+    }
+}
+
+private struct TrendsSymptomChipLayout: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+    var lineLimit: Int
+    var chipCount: Int
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(in: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let arranged = arrange(in: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            if let frame = arranged.frames[index] {
+                subview.place(
+                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                    proposal: ProposedViewSize(frame.size)
+                )
+            } else {
+                subview.place(
+                    at: CGPoint(x: bounds.minX - 1000, y: bounds.minY),
+                    proposal: .zero
+                )
+            }
+        }
+    }
+
+    private func arrange(in maxWidth: CGFloat, subviews: Subviews) -> (frames: [CGRect?], size: CGSize) {
+        let chips = Array(subviews.prefix(chipCount))
+        let badges = Array(subviews.dropFirst(chipCount))
+        let chipWidths = chips.map { Double($0.sizeThatFits(.unspecified).width) }
+        let overflowWidths = badges.map { Double($0.sizeThatFits(.unspecified).width) }
+        let visible = TrendsDayInspectorLogic.visibleSymptomChipCount(
+            chipWidths: chipWidths,
+            overflowWidths: overflowWidths,
+            availableWidth: Double(maxWidth),
+            spacing: Double(spacing),
+            lineLimit: lineLimit
+        )
+        let hidden = chipCount - visible
+        var frames: [CGRect?] = Array(repeating: nil, count: subviews.count)
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+        for index in 0..<visible {
+            place(
+                chips[index],
+                at: &x,
+                y: &y,
+                rowHeight: &rowHeight,
+                usedWidth: &usedWidth,
+                maxWidth: maxWidth,
+                into: &frames,
+                index: index
+            )
+        }
+        if hidden > 0, hidden <= badges.count {
+            place(
+                badges[hidden - 1],
+                at: &x,
+                y: &y,
+                rowHeight: &rowHeight,
+                usedWidth: &usedWidth,
+                maxWidth: maxWidth,
+                into: &frames,
+                index: chipCount + hidden - 1
+            )
+        }
+        return (frames, CGSize(width: min(usedWidth, maxWidth), height: y + rowHeight))
+    }
+
+    private func place(
+        _ subview: LayoutSubview,
+        at x: inout CGFloat,
+        y: inout CGFloat,
+        rowHeight: inout CGFloat,
+        usedWidth: inout CGFloat,
+        maxWidth: CGFloat,
+        into frames: inout [CGRect?],
+        index: Int
+    ) {
+        let size = subview.sizeThatFits(.unspecified)
+        if x > 0, x + size.width > maxWidth {
+            x = 0
+            y += rowHeight + lineSpacing
+            rowHeight = 0
+        }
+        frames[index] = CGRect(origin: CGPoint(x: x, y: y), size: size)
+        x += size.width + spacing
+        rowHeight = max(rowHeight, size.height)
+        usedWidth = max(usedWidth, x - spacing)
     }
 }
 

@@ -263,11 +263,15 @@ While a cycle day is selected, Trends SHALL show one fixed-height bar docked abo
 - **THEN** the docked bar is gone
 
 ### Requirement: The inspector bar summarises symptoms
-Each selected symptom SHALL appear in chart order with its name, a strength pill or an em dash, and a logged/reaching count. Strength SHALL be the logged value or a min–max range. The bar SHALL keep one reserved symptom line when one symptom is shown and two reserved lines when two or more are shown.
+Each selected symptom SHALL appear in chart order with its name, a strength pill or an em dash, and a logged/reaching count. Strength SHALL be the logged value or a min–max range. The bar SHALL keep one reserved symptom line when one symptom is shown and two reserved lines when two or more are shown. When those chips do not fit the reserved lines, the last visible line SHALL show a muted +N for the hidden count.
 
 #### Scenario: Day 7 names each shown symptom
 - **WHEN** hot flushes, low mood, and sleep are shown and the user selects day 7
 - **THEN** the bar lists those three symptoms with strength and logged/reaching counts
+
+#### Scenario: Extra chips show a hidden count
+- **WHEN** more symptom chips are shown than fit in the reserved lines
+- **THEN** the last visible line shows +N for the chips that do not fit
 
 ### Requirement: Taken medications use the stored dose
 The medications line SHALL name each taken medication and the dose stored on that taken log. When that stored dose is missing, the line SHALL use the dose that was active that day. Two taken slots of the same medication and dose on that cycle day SHALL collapse, and a count greater than one SHALL appear on that item. German copy SHALL use Hub for a pump unit.
