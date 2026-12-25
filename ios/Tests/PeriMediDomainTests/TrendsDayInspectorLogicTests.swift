@@ -84,6 +84,13 @@ final class TrendsDayInspectorLogicTests: XCTestCase {
         )
         XCTAssertEqual(rows.map(\.cycleStart), ["2026-03-01", "2026-02-01", "2026-01-04"])
         XCTAssertEqual(rows.map(\.strength), [2, nil, 1])
+        XCTAssertFalse(TrendsDayInspectorLogic.symptomHasNoEntries(rows))
+        XCTAssertTrue(
+            TrendsDayInspectorLogic.symptomHasNoEntries([
+                TrendsDaySymptomCycleRow(cycleStart: "2026-03-01", strength: nil),
+                TrendsDaySymptomCycleRow(cycleStart: "2026-02-01", strength: nil),
+            ])
+        )
     }
 
     func testCyclesShorterThanTheDayAreOmittedFromTheTally() {

@@ -104,6 +104,27 @@ final class TrendsTakenMedsCopyTests: XCTestCase {
         )
     }
 
+    func testSheetCycleValueOmitsTheDateAndColon() throws {
+        let filled = TakenMedsCycleLine(
+            cycleStart: "2026-03-01",
+            items: [TakenMedItem(medicationId: "m1", name: "Estrogel", doseLabel: "2 pumps", count: 1)]
+        )
+        let empty = TakenMedsCycleLine(cycleStart: "2026-02-01", items: [])
+        let english = try app(language: .en)
+        XCTAssertEqual(TrendsTakenMedsCopy.cycleDate(filled.cycleStart, app: english), "Mar 1")
+        XCTAssertEqual(TrendsTakenMedsCopy.cycleValue(filled, app: english), "Estrogel 2 pumps")
+        XCTAssertEqual(TrendsTakenMedsCopy.cycleValue(empty, app: english), "No medications logged")
+        XCTAssertFalse(TrendsTakenMedsCopy.cycleValue(filled, app: english).contains(":"))
+        let german = try app(language: .de)
+        let germanDate = TrendsTakenMedsCopy.cycleDate(filled.cycleStart, app: german)
+        XCTAssertFalse(germanDate.hasSuffix(":"), germanDate)
+        XCTAssertTrue(TrendsTakenMedsCopy.cycleValue(filled, app: german).contains("2 Hub"))
+        XCTAssertEqual(
+            TrendsTakenMedsCopy.cycleValue(empty, app: german),
+            "Keine Medikamente eingetragen"
+        )
+    }
+
     func testNoneTakenUsesTheShortEmptyCopy() throws {
         let summary = TakenMedsOnDaySummary(
             day: 7,

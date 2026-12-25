@@ -310,6 +310,17 @@ Tapping the docked bar or “All cycles ›” (German: “Alle Zyklen ›”) S
 - **WHEN** day 7 is selected and the user opens All cycles
 - **THEN** the sheet title is Day 7, medications and symptoms are listed newest cycle first, and Close dismisses it
 
+### Requirement: The Day D sheet aligns cycle rows
+The Day D sheet SHALL name each remaining cycle with a date that has no trailing colon. At ordinary text sizes, that cycle’s value SHALL sit on the same row. A logged strength SHALL read “Strength N” (German: “Stärke N”). A symptom with no score on any remaining cycle SHALL show one line equivalent to “No entries in these cycles” (German: “Keine Einträge in diesen Zyklen”).
+
+#### Scenario: Cycle dates omit a trailing colon
+- **WHEN** the Day D sheet lists remaining cycles
+- **THEN** each cycle date has no trailing colon, and the matching medication or symptom value sits on that same row
+
+#### Scenario: A quiet symptom collapses on the Day D sheet
+- **WHEN** a selected symptom has no score on any remaining cycle for the open day
+- **THEN** that symptom’s Day D block shows “No entries in these cycles” in English or “Keine Einträge in diesen Zyklen” in German, and does not list a “No entry” row for each cycle
+
 ### Requirement: The Day D sheet shows a filled-in strength
 If a strength was filled in for display, the Day D sheet SHALL show that filled-in wording as the more precise dose. Stored dose text SHALL stay unchanged.
 

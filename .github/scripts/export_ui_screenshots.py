@@ -32,6 +32,8 @@ EXPECTED = (
     "trends-charts-12-en",
     "trends-charts-de",
     "trends-charts-en",
+    "trends-day-sheet-de",
+    "trends-day-sheet-en",
 )
 
 
