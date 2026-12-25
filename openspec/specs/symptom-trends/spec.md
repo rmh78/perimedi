@@ -483,7 +483,7 @@ The card SHALL name the medication and the scale. The name SHALL always show. Ba
 - **THEN** the dose card shows `0.5–2 pumps`, or `0,5–2 Hub` in German
 
 ### Requirement: A missing or unreadable dose is not a guessed bar
-A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar.
+A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL be a mark, not a guessed bar. A taken log with no stored dose SHALL plot from the reconstructed historical dose when that dose can be read on the chart scale.
 
 #### Scenario: A missing dose day is a gap
 - **WHEN** a medication has a taken dose on cycle day 2 and none on cycle day 3
@@ -492,6 +492,41 @@ A day with no logged dose SHALL be a gap, not zero. Unreadable dose text SHALL b
 #### Scenario: Unreadable dose is a mark
 - **WHEN** a taken dose is logged with text the system cannot read
 - **THEN** that day shows a mark and the copy says the amount is not shown
+
+### Requirement: A legacy taken log resolves its historical dose
+When a taken log has no stored dose, the dose card SHALL reconstruct the dose that was active on that day from stored dose changes, then from the medication’s current dose. A stored non-empty dose SHALL stay unchanged. The reconstructed dose SHALL follow the same scale and unreadable rules as a stored dose.
+
+#### Scenario: A legacy log with no dose changes uses the current dose
+- **WHEN** a taken log has no stored dose, the medication has a current dose, and no dose change is stored
+- **THEN** that day plots the current dose
+
+#### Scenario: Historical dose changes set the day’s bar
+- **WHEN** taken logs have no stored dose and stored dose changes step the medication from `2 Hub` to `1,5 Hub` and later to `1,125 mg`
+- **THEN** each day’s bar uses the dose that was active on that day
+
+#### Scenario: A day before the first dose change uses the previous dose
+- **WHEN** a taken log with no stored dose is dated before the first stored dose change and that change has a previous dose
+- **THEN** that day plots the previous dose
+
+#### Scenario: The last same-day dose edit wins
+- **WHEN** two stored dose changes share one effective day and a taken log with no stored dose falls on or after that day
+- **THEN** the later of those two edits is the dose used from that day
+
+#### Scenario: A stored dose stays as stored
+- **WHEN** a taken log stores a non-empty dose
+- **THEN** the dose card uses that stored dose even when later dose changes or the current medication dose differ
+
+#### Scenario: An empty reconstruction stays a mark
+- **WHEN** a taken log has no stored dose, the medication’s current dose is empty, and no dose change is stored
+- **THEN** that day shows a mark and the copy says the amount is not shown
+
+#### Scenario: A clarification still reconstructs the earlier dose
+- **WHEN** a taken log has no stored dose, a later clarification-only dose edit exists, and the medication’s current dose differs from that earlier dose
+- **THEN** the day before that clarification plots the previous dose, and the chart does not mark the clarification as a dose change
+
+#### Scenario: Whitespace-only stored dose is treated as missing
+- **WHEN** a taken log stores only whitespace and the medication has a current dose
+- **THEN** that day plots the reconstructed dose rather than a mark
 
 ### Requirement: Dose cards keep the day ruler
 The dashed day ruler and the existing change triangles SHALL run through the dose cards. The docked day bar SHALL stay fixed-height.
@@ -508,8 +543,8 @@ Copy SHALL read “Bar height = logged dose” (German: “Balkenhöhe = eingetr
 - **THEN** the axis copy, unreadable copy, empty-day copy, and empty-card copy match the English and German strings named in this requirement
 
 ### Requirement: Dose cards give no medical advice
-German copy SHALL keep Symptom and Hub. The cards SHALL NOT give medical advice or causal wording. A taken log with no stored dose SHALL NOT invent a historical dose.
+German copy SHALL keep Symptom and Hub. The cards SHALL NOT give medical advice or causal wording.
 
-#### Scenario: A legacy taken log keeps no invented dose
-- **WHEN** a taken log has no stored dose
-- **THEN** the dose card does not invent a historical dose for that log
+#### Scenario: Dose cards do not advise a treatment change
+- **WHEN** a dose card is shown
+- **THEN** the card does not tell the user she should change a dose or start HRT

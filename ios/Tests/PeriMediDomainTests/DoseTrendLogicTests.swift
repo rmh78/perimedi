@@ -245,22 +245,185 @@ final class DoseTrendLogicTests: XCTestCase {
         XCTAssertNil(amount(chart, day: 2))
     }
 
-    func testLegacyLogWithoutAStoredDoseIsNotInvented() {
-        let log = DoseLog(
-            id: "legacy",
-            medicationId: "m1",
-            plannedFor: "2026-03-02T07:30:00",
-            status: .taken,
-            doseLabel: nil
-        )
+    func testLegacyLogWithoutAStoredDoseFallsBackToTheCurrentDose() {
         let chart = DoseTrendLogic.charts(
             cycles: [cycle],
             medications: [med],
-            doseLogs: [log],
+            doseLogs: [legacy("2026-03-02")],
+            changes: [],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(chart.scaleUnit, .pump)
+        XCTAssertEqual(amount(chart, day: 2), 1)
+    }
+
+    func testWhitespaceOnlyLegacyDoseFallsBackToTheCurrentDose() {
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [med],
+            doseLogs: [legacy("2026-03-02", doseLabel: "   ")],
+            changes: [],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 2), 1)
+    }
+
+    func testLegacyLogsFollowHistoricalDoseSteps() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "1,125 mg",
+            createdAt: "t"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [
+                legacy("2026-03-02"),
+                legacy("2026-03-06"),
+                legacy("2026-03-11"),
+            ],
+            changes: [
+                doseChange(
+                    id: "step-down",
+                    previous: "2 Hub",
+                    new: "1,5 Hub",
+                    date: "2026-03-05"
+                ),
+                doseChange(
+                    id: "unit-switch",
+                    previous: "1,5 Hub",
+                    new: "1,125 mg",
+                    date: "2026-03-10"
+                ),
+            ],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(chart.scaleUnit, .pump)
+        XCTAssertEqual(amount(chart, day: 2), 2)
+        XCTAssertEqual(amount(chart, day: 6), 1.5)
+        XCTAssertEqual(kind(chart, day: 11), .unreadable)
+        XCTAssertEqual(chart.marks.map(\.id), ["step-down", "unit-switch"])
+    }
+
+    func testLegacyLogBeforeTheFirstDoseChangeUsesPreviousValue() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "1,5 Hub",
+            createdAt: "t"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [legacy("2026-03-02"), legacy("2026-03-06")],
+            changes: [
+                doseChange(
+                    id: "step-down",
+                    previous: "2 Hub",
+                    new: "1,5 Hub",
+                    date: "2026-03-05"
+                ),
+            ],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 2), 2)
+        XCTAssertEqual(amount(chart, day: 6), 1.5)
+    }
+
+    func testSameDayDoseChangesUseTheLastEdit() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "1 Hub",
+            createdAt: "t"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [legacy("2026-03-04"), legacy("2026-03-05")],
+            changes: [
+                doseChange(id: "first", previous: "1 Hub", new: "2 Hub", date: "2026-03-05"),
+                doseChange(id: "second", previous: "2 Hub", new: "1 Hub", date: "2026-03-05"),
+            ],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 4), 1)
+        XCTAssertEqual(amount(chart, day: 5), 1)
+    }
+
+    func testStoredDoseLabelWinsOverChangesAndTheCurrentDose() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "1 Hub",
+            createdAt: "t"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [taken("2026-03-06", "2 Hub")],
+            changes: [
+                doseChange(
+                    id: "step-down",
+                    previous: "2 Hub",
+                    new: "1 Hub",
+                    date: "2026-03-05"
+                ),
+            ],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 6), 2)
+    }
+
+    func testLegacyLogWithNoResolvableDoseStaysUnreadable() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "   ",
+            createdAt: "t"
+        )
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [legacy("2026-03-02")],
             changes: [],
             selectedIds: ["m1"]
         )[0]
         XCTAssertEqual(kind(chart, day: 2), .unreadable)
+        XCTAssertNil(amount(chart, day: 2))
+    }
+
+    func testClarificationChangeStillResolvesALegacyDose() {
+        let medication = Medication(
+            id: "m1",
+            name: "Estrogel",
+            form: .CREAM,
+            doseLabel: "2 Hub",
+            createdAt: "t"
+        )
+        let clarification = doseChange(
+            id: "clarify",
+            previous: "1 Hub",
+            new: "1 Hub (0.75 mg)",
+            date: "2026-03-05"
+        )
+        XCTAssertEqual(DoseTrendLogic.visibleChanges([clarification]).map(\.id), [])
+        let chart = DoseTrendLogic.charts(
+            cycles: [cycle],
+            medications: [medication],
+            doseLogs: [legacy("2026-03-02"), legacy("2026-03-06")],
+            changes: [clarification],
+            selectedIds: ["m1"]
+        )[0]
+        XCTAssertEqual(amount(chart, day: 2), 1)
+        XCTAssertEqual(amount(chart, day: 6), 1)
+        XCTAssertTrue(chart.marks.isEmpty)
     }
 
     func testStoredClarificationIsNotAVisibleDoseChange() {
@@ -313,6 +476,29 @@ final class DoseTrendLogicTests: XCTestCase {
             plannedFor: "\(day)T07:30:00",
             status: .taken,
             doseLabel: dose
+        )
+    }
+
+    private func legacy(_ day: String, doseLabel: String? = nil) -> DoseLog {
+        DoseLog(
+            id: "legacy-\(day)",
+            medicationId: "m1",
+            plannedFor: "\(day)T07:30:00",
+            status: .taken,
+            doseLabel: doseLabel
+        )
+    }
+
+    private func doseChange(id: String, previous: String, new: String, date: String) -> MedicationChange {
+        MedicationChange(
+            id: id,
+            medicationId: "m1",
+            nameSnapshot: "Estrogel",
+            field: .dose,
+            previousValue: previous,
+            newValue: new,
+            effectiveDate: date,
+            loggedAt: "t"
         )
     }
 
