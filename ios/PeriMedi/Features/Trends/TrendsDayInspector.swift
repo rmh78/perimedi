@@ -150,6 +150,7 @@ struct TrendsDayDetailSheet: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var store: Store
     @Environment(\.dialogClose) private var dialogClose
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var chart: SymptomTrendChart
     var day: Int
     var summary: TakenMedsOnDaySummary
@@ -160,7 +161,7 @@ struct TrendsDayDetailSheet: View {
             identifier: A11yID.sheetTrendsDay,
             onClose: { dialogClose() }
         ) {
-            VStack(alignment: .leading, spacing: PeriSpace.pad) {
+            VStack(alignment: .leading, spacing: 0) {
                 medicationsSection()
                 symptomsSection()
             }
@@ -169,51 +170,89 @@ struct TrendsDayDetailSheet: View {
 
     private func medicationsSection() -> some View {
         let marks = TrendsDayInspectorLogic.changeMarks(day: day, charts: chart.charts)
-        return VStack(alignment: .leading, spacing: PeriSpace.row) {
-            Text(app.t("trends.inspector.meds"))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(PeriColor.ink)
-            ForEach(summary.cycleLines, id: \.cycleStart) { line in
-                Text(TrendsTakenMedsCopy.cycleLine(line, app: app, doseLogs: store.doseLogs))
-                    .font(.caption)
-                    .foregroundStyle(PeriColor.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if !marks.isEmpty {
-                tickCopy(marks)
+        return VStack(alignment: .leading, spacing: 6) {
+            sectionKicker(app.t("trends.inspector.meds"))
+            insetCard {
+                VStack(alignment: .leading, spacing: PeriSpace.row) {
+                    cycleGrid(ids: summary.cycleLines.map(\.cycleStart)) { start in
+                        if let line = summary.cycleLines.first(where: { $0.cycleStart == start }) {
+                            Text(TrendsTakenMedsCopy.cycleValue(line, app: app, doseLogs: store.doseLogs))
+                                .font(.footnote)
+                                .foregroundStyle(PeriColor.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    if !marks.isEmpty {
+                        Rectangle()
+                            .fill(PeriColor.blush100)
+                            .frame(height: PeriSpace.hairline)
+                        tickCopy(marks)
+                    }
+                }
             }
         }
+        .padding(.bottom, PeriSpace.pad + 6)
     }
 
     private func symptomsSection() -> some View {
-        VStack(alignment: .leading, spacing: PeriSpace.pad) {
-            Text(app.t("trends.inspector.symptoms"))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(PeriColor.ink)
-            ForEach(chart.charts, id: \.id) { symptom in
-                symptomBlock(symptom)
+        VStack(alignment: .leading, spacing: 6) {
+            sectionKicker(app.t("trends.inspector.symptoms"))
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(chart.charts, id: \.id) { symptom in
+                    symptomCard(symptom)
+                }
             }
         }
     }
 
-    private func symptomBlock(_ symptom: SymptomDayChart) -> some View {
+    private func symptomCard(_ symptom: SymptomDayChart) -> some View {
         let rows = TrendsDayInspectorLogic.symptomCycleRows(
             day: day,
             symptom: symptom,
             cycles: chart.cycles
         )
-        return VStack(alignment: .leading, spacing: PeriSpace.row) {
-            Text(app.symptomTitle(symptom.id))
+        let value = rows.map { rowValue($0, symptomId: symptom.id) }.joined(separator: "\n")
+        return insetCard {
+            VStack(alignment: .leading, spacing: PeriSpace.row) {
+                Text(app.symptomTitle(symptom.id))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(PeriColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if TrendsDayInspectorLogic.symptomHasNoEntries(rows) {
+                    Text(app.t("trends.detail.empty"))
+                        .font(.caption)
+                        .foregroundStyle(PeriColor.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    cycleGrid(ids: rows.map(\.cycleStart)) { start in
+                        if let row = rows.first(where: { $0.cycleStart == start }) {
+                            symptomValue(row)
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(app.symptomTitle(symptom.id))
+        .accessibilityValue(value)
+        .accessibilityIdentifier(A11yID.trendsDetail(symptom.id))
+    }
+
+    @ViewBuilder
+    private func symptomValue(_ row: TrendsDaySymptomCycleRow) -> some View {
+        if let strength = row.strength {
+            Text(app.t("trends.detail.strength", ["strength": "\(strength)"]))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(PeriColor.ink)
-            Text(rows.map { rowCopy($0) }.joined(separator: "\n"))
+                .foregroundStyle(PeriColor.blush800)
+                .padding(.horizontal, PeriSpace.row)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(PeriColor.blush100))
+        } else {
+            Text(app.t("trends.detail.none"))
                 .font(.caption)
-                .foregroundStyle(PeriColor.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(A11yID.trendsDetail(symptom.id))
-                .accessibilityValue(rows.map { rowValue($0, symptomId: symptom.id) }.joined(separator: "\n"))
+                .foregroundStyle(PeriColor.inkMuted)
         }
     }
 
@@ -231,19 +270,65 @@ struct TrendsDayDetailSheet: View {
             .font(.caption)
             .foregroundStyle(PeriColor.inkMuted)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier(A11yID.trendsTickCopy(chart.charts.first?.id ?? "change"))
             .accessibilityValue(value)
     }
 
-    private func rowCopy(_ row: TrendsDaySymptomCycleRow) -> String {
-        let date = DateCopy.shortDay(row.cycleStart, locale: app.locale.language.locale)
-        let value: String
-        if let strength = row.strength {
-            value = app.t("trends.detail.strength", ["strength": "\(strength)"])
+    private func sectionKicker(_ title: String) -> some View {
+        Text(title.uppercased(with: app.locale.language.locale))
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(PeriColor.inkMuted)
+            .tracking(0.6)
+    }
+
+    private func insetCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(PeriColor.blush25)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(PeriColor.blush200, lineWidth: PeriSpace.hairline)
+            )
+    }
+
+    @ViewBuilder
+    private func cycleGrid<Value: View>(
+        ids: [String],
+        @ViewBuilder value: @escaping (String) -> Value
+    ) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(ids, id: \.self) { start in
+                    VStack(alignment: .leading, spacing: 2) {
+                        cycleDate(start)
+                        value(start)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         } else {
-            value = app.t("trends.detail.none")
+            Grid(alignment: .leading, horizontalSpacing: PeriSpace.row, verticalSpacing: 6) {
+                ForEach(ids, id: \.self) { start in
+                    GridRow(alignment: .firstTextBaseline) {
+                        cycleDate(start)
+                        value(start)
+                    }
+                }
+            }
         }
-        return app.t("trends.detail.row", ["date": date, "value": value])
+    }
+
+    private func cycleDate(_ start: String) -> some View {
+        Text(TrendsTakenMedsCopy.cycleDate(start, app: app))
+            .font(.caption)
+            .foregroundStyle(PeriColor.inkMuted)
+            .monospacedDigit()
+            .gridColumnAlignment(.leading)
     }
 
     private func rowValue(_ row: TrendsDaySymptomCycleRow, symptomId: String) -> String {
@@ -282,7 +367,7 @@ enum TrendsTakenMedsCopy {
     }
 
     static func cycleLine(_ line: TakenMedsCycleLine, app: AppModel, doseLogs: [DoseLog]? = nil) -> String {
-        let date = DateCopy.shortDay(line.cycleStart, locale: app.locale.language.locale)
+        let date = cycleDate(line.cycleStart, app: app)
         if line.items.isEmpty {
             return app.t("trends.takenMeds.cycleEmpty", ["date": date])
         }
@@ -290,6 +375,17 @@ enum TrendsTakenMedsCopy {
             "dates": date,
             "list": itemList(line.items, app: app, doseLogs: doseLogs),
         ])
+    }
+
+    static func cycleDate(_ start: String, app: AppModel) -> String {
+        DateCopy.shortDay(start, locale: app.locale.language.locale)
+    }
+
+    static func cycleValue(_ line: TakenMedsCycleLine, app: AppModel, doseLogs: [DoseLog]? = nil) -> String {
+        if line.items.isEmpty {
+            return app.t("trends.takenMeds.none")
+        }
+        return itemList(line.items, app: app, doseLogs: doseLogs)
     }
 
     static func itemList(_ items: [TakenMedItem], app: AppModel, doseLogs: [DoseLog]? = nil) -> String {

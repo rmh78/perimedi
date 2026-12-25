@@ -92,6 +92,10 @@ public enum TrendsDayInspectorLogic {
         }
     }
 
+    public static func symptomHasNoEntries(_ rows: [TrendsDaySymptomCycleRow]) -> Bool {
+        rows.allSatisfy { $0.strength == nil }
+    }
+
     public static func changeMarks(day: Int, charts: [SymptomDayChart]) -> [SymptomChangeMark] {
         var seen: Set<String> = []
         var marks: [SymptomChangeMark] = []
